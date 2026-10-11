@@ -167,7 +167,7 @@ $deflaultcontent["Ah Counter"] = '<!-- wp:paragraph -->
 
 <!-- wp:list -->
 <ul class="wp-block-list"><!-- wp:list-item -->
-<li>Request a copy of the Ah Counter’s log from your sergeant at arms. If a log is not available, be prepared to take notes.</li>
+<li>Request a copy of the Ah Counterâ€™s log from your sergeant at arms. If a log is not available, be prepared to take notes.</li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
@@ -175,7 +175,7 @@ $deflaultcontent["Ah Counter"] = '<!-- wp:paragraph -->
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
-<li>In the Ah Counter’s log, record overlong pauses, overused words and filler sounds relied upon too often by all speakers. Examples include: <em>and, but, so, you know,</em> <em>ah, um.</em></li>
+<li>In the Ah Counterâ€™s log, record overlong pauses, overused words and filler sounds relied upon too often by all speakers. Examples include: <em>and, but, so, you know,</em> <em>ah, um.</em></li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
@@ -355,7 +355,7 @@ $deflaultcontent["Topics Master"] = '<!-- wp:paragraph -->
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>The Topics Master delivers the Table Topics<sup>® </sup>portion of the meeting, which helps train members to quickly organize and express their thoughts in an impromptu setting. As Topics Master, you:</p>
+<p>The Topics Master delivers the Table Topics<sup>Â® </sup>portion of the meeting, which helps train members to quickly organize and express their thoughts in an impromptu setting. As Topics Master, you:</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:list -->
@@ -1382,10 +1382,10 @@ $new['post_content'] = '
 <li>Motions proposed to the committee requiring a vote:</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
-<li>*Officer Name* moved that “exact words after ‘I move that.’” The motion was adopted.</li>
+<li>*Officer Name* moved that â€œexact words after â€˜I move that.â€™â€ The motion was adopted.</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
-<li>*Officer Name* moved that “exact words after ‘I move that.’” The motion was lost.</li>
+<li>*Officer Name* moved that â€œexact words after â€˜I move that.â€™â€ The motion was lost.</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
 <li>President/presiding officer discusses any unfinished and new items of Club Executive Committee:<!-- wp:list -->
@@ -1980,7 +1980,7 @@ function toastmasters_advanced() {
 		toastmasters_advanced_user( $userdata );
 	} // end for each member
 	/*
-	II. Advanced Communicator Silver (ACS)
+	II.â€‚Advanced Communicator Silver (ACS)
 	4 Received Advanced Communicator Bronze
 	(Or received Able Toastmaster award or __________________________________________________________
 	Advanced Toastmaster Bronze award)
@@ -1992,7 +1992,7 @@ function toastmasters_advanced() {
 	Presentation Name Date Presented
 	1. _________________________________________________________________________________________________
 	2. _________________________________________________________________________________________________
-	III. Advanced Communicator Gold (ACG)
+	III.â€‚Advanced Communicator Gold (ACG)
 	4 Received Advanced Communicator Silver
 	(Or received Able Toastmaster Bronze or __________________________________________________________
 	Advanced Toastmaster Silver)
@@ -2018,7 +2018,7 @@ function toastmasters_advanced() {
 	periods do not qualify. The six months must be completed at the time you submit this application.)
 	Office held ______________________________________________________________ in Club No. _______________
 	Served six months as follows (check one and fill in year)
-	______ July 1 – December 31, ______ ______ January 1 – June 30, ______
+	______ July 1 â€“ December 31, ______ ______ January 1 â€“ June 30, ______
 	Date you helped prepare a Club Success Plan for your club ________________________ ____________
 	(must coincide with above officer term)
 	4 While serving in above officer term, participated in a district-sponsored club-officer training program.
@@ -2046,8 +2046,8 @@ function toastmasters_advanced() {
 	2. _________________________________________________________________________________________________
 	II. Advanced Leader Silver (ALS)
 	4 Received Advanced Leader Bronze award
-	(or “old” Competent Leader award)
-	4 Served a complete term* (July 1 – June 30) as a district officer (district governor, lieutenant governor, public relations officer,
+	(or â€œoldâ€ Competent Leader award)
+	4 Served a complete term* (July 1 â€“ June 30) as a district officer (district governor, lieutenant governor, public relations officer,
 	secretary, treasurer, division governor, area governor). (Applicants in undistricted clubs need not complete this requirement.)
 	(*Term must be completed at the time you submit this application.)
 	Office held ______________________________________________________________ District No. _______________
@@ -2322,7 +2322,7 @@ function wp4t_cl_progress( $userdata ) {
 		'Help Organize a Club Membership Campaign or Contest',
 		'Help Organize a Club PR Campaign',
 		'Help Produce a Club Newsletter',
-		'Assist the Club’s Webmaster',
+		'Assist the Clubâ€™s Webmaster',
 	);
 	$goal = 1;
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
@@ -4521,7 +4521,7 @@ label {
 		else 
 		{
 			if(is_multisite()) {
-				$sql = "SELECT blog_id FROM $wpdb->blogs WHERE domain='$row->domain' ";  error_log('tm-reports.php line 10171 '.$sql);
+				$sql = "SELECT blog_id FROM $wpdb->blogs WHERE domain='$row->domain' "; // error_log('tm-reports.php line 10171 '.$sql);
 				//echo $sql;
 				$blog_id = $wpdb->get_var($sql);
 				if($blog_id) {

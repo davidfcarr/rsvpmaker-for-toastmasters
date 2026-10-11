@@ -473,7 +473,7 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
     // Use anchored regex so role names containing 'role' (e.g. Controller) are not corrupted.
     $role = preg_replace( '/^_?role[\s_]+/i', '', $role ); // remove _role_ / role_ / 'role ' prefix
     $role = preg_replace( '/_?\d+$/', '', $role );          // remove trailing _1, _2, etc.
-    $role = trim( str_replace( '_', ' ', $role ) );          // underscores → spaces
+    $role = trim( str_replace( '_', ' ', $role ) );          // underscores â†’ spaces
     if(empty($role_count)) {
         if(!empty($increment))
         {
@@ -612,7 +612,7 @@ function wp4t_cleanup_old_role_block_agendas() {
         add_action( 'before_delete_post', 'rsvpmaker_delete_entries', 10, 1 );
     }
 
-    error_log( 'wp4t_cleanup_old_role_block_agendas deleted: ' . $deleted );
+    // error_log( 'wp4t_cleanup_old_role_block_agendas deleted: ' . $deleted );
 
     return $deleted;
 }

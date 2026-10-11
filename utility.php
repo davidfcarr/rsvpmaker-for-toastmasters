@@ -632,7 +632,7 @@ function wp4t_awe_rest_user_options( $role, $post_id ) {
 
 
 		$avatar_subject = ! empty( $member->user_email ) ? $member->user_email : $member->ID;
-		$avatar_url = get_avatar_url( $avatar_subject, ['size' => 30,'default' => 'blank'] );
+		$avatar_url = wp4t_safe_get_avatar_url( $avatar_subject, ['size' => 30,'default' => 'blank'] );
 
 
 
@@ -668,6 +668,29 @@ return $options;
 
 
 
+}
+
+if ( ! function_exists( 'wp4t_safe_get_avatar_url' ) ) {
+	function wp4t_safe_get_avatar_url( $avatar_subject, $args = array() ) {
+		global $wpdb;
+
+		if ( ! isset( $args['default'] ) ) {
+			$args['default'] = 'blank';
+		}
+
+		$prev_suppress = false;
+		if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'suppress_errors' ) ) {
+			$prev_suppress = $wpdb->suppress_errors( true );
+		}
+
+		$url = get_avatar_url( $avatar_subject, $args );
+
+		if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'suppress_errors' ) ) {
+			$wpdb->suppress_errors( $prev_suppress );
+		}
+
+		return $url;
+	}
 }
 
 
@@ -6142,7 +6165,7 @@ function wpt_mobile_translations() {
 
 
 
-	"Pathways 360° Evaluation" => __("Pathways 360° Evaluation",'rsvpmaker-for-toastmasters'),
+	"Pathways 360Â° Evaluation" => __("Pathways 360Â° Evaluation",'rsvpmaker-for-toastmasters'),
 
 
 
@@ -6734,9 +6757,9 @@ function toastmasters_fix_agenda_attribute_type() {
 
 
 
-		// Nothing to do — still mark as complete so we don't check again.
+		// Nothing to do â€” still mark as complete so we don't check again.
 
-		error_log( 'toastmasters_fix_agenda_attribute_type: no posts found needing update.' );
+		// error_log( 'toastmasters_fix_agenda_attribute_type: no posts found needing update.' );
 
 		update_option( 'toastmasters_agenda_attribute_version', 1 );
 
@@ -6860,31 +6883,31 @@ function toastmasters_fix_agenda_attribute_type() {
 
 
 
-	error_log(
-
-
-
-		sprintf(
-
-
-
-			'toastmasters_fix_agenda_attribute_type: migration complete. %d of %d posts updated.',
-
-
-
-			$updated_count,
-
-
-
-			count( $posts )
-
-
-
-		)
-
-
-
-	);
+	// error_log(
+// 
+// 
+// 
+		// sprintf(
+// 
+// 
+// 
+			// 'toastmasters_fix_agenda_attribute_type: migration complete. %d of %d posts updated.',
+// 
+// 
+// 
+			// $updated_count,
+// 
+// 
+// 
+			// count( $posts )
+// 
+// 
+// 
+		// )
+// 
+// 
+// 
+	// );
 
 
 
@@ -7194,9 +7217,9 @@ function wpt_public_profile($id,$contactmethods,$attributes, $is_officer = false
 
 	if(!wp4t_is_club_member() && !$public_profile && !$is_officer) {
 
-		error_log('wpt_public_profile: user ' . $id . ' does not have a public profile and is not an officer, returning null '.var_export($data->public_profile,true) . ' '.var_export(get_user_meta($id,'public_profile',true), true).' '.var_export($data,true));
+		// error_log('wpt_public_profile: user ' . $id . ' does not have a public profile and is not an officer, returning null '.var_export($data->public_profile,true) . ' '.var_export(get_user_meta($id,'public_profile',true), true).' '.var_export($data,true));
 
-		error_log('wp4t_is_club_member '.var_export(wp4t_is_club_member(), true));
+		// error_log('wp4t_is_club_member '.var_export(wp4t_is_club_member(), true));
 
 		return null;
 
@@ -7239,7 +7262,7 @@ function wpt_public_profile($id,$contactmethods,$attributes, $is_officer = false
 	}
 
 	$avatar_subject = ! empty( $data->user_email ) ? $data->user_email : $id;
-	$profile['avatar'] = get_avatar_url($avatar_subject,[
+	$profile['avatar'] = wp4t_safe_get_avatar_url($avatar_subject,[
 
 		'size' => isset($attributes['pictureSize']) ? intval($attributes['pictureSize']) : 200
 

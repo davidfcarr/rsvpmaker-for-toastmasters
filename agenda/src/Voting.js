@@ -243,16 +243,8 @@ export default function Voting({post_id}) {
                         {currentBallot.deleted.length ? <div><p>Deleted:</p>{currentBallot.deleted.map((deletedcontestant,index) => {return <p key={'deleted'+index} style={{textDecoration:'line-through'}}><button style={styles.plusbutton} onClick={() => {updateContestBallot(c, (ballot) => ({...ballot, contestants: [...ballot.contestants, deletedcontestant], deleted: ballot.deleted.filter((_, i) => i !== index)}));}}><span style={styles.buttonText}>+</span></button> {deletedcontestant}</p>})}</div> : null}
                         <p><SelectCtrl label="Member to Add" value={candidate} options={[memberDefault,...votingdata.memberlist]} onChange={(choice) => { if(!choice) return; updateContestBallot(c, (ballot) => ({...ballot, contestants: [...ballot.contestants, choice]}), true); } } /></p>
                         <div style={{display: 'flex',flex:1,flexDirection:'row'}}><div><TextControl label="Type Choice to Add" value={guest} onChange={ (value) => { setGuest(value); } } /></div><div style={{padding: '20px'}}><button style={styles.plusbutton} onClick={() => { const nextGuest = guest ? guest.trim() : ''; if(!nextGuest) return; updateContestBallot(c, (ballot) => ({...ballot, contestants: [...ballot.contestants, nextGuest]}), true); setGuest(''); }}><span style={styles.buttonText}>+</span></button></div></div>                    
-                        <p><ToggleControl label={mytranslate('Require Signature',votingdata)} help={
-                                (true == currentBallot.signature_required)
-                                    ? mytranslate('Vote must be "signed" by a logged in member',votingdata)
-                                    : mytranslate('Anonymous voting is allowed',votingdata)
-                            }
-                            checked={ currentBallot.signature_required }
-                        onChange={ () => { const ballotCopy = {...currentBallot}; ballotCopy.signature_required = !currentBallot.signature_required; console.log('modified ballot',ballotCopy); const ballots = {...votingdata.ballot}; ballots[c] =ballotCopy; console.log('modified ballots',ballots); const votingCopy = {...votingdata, ballot: ballots}; console.log('modified voting data',votingCopy); setVotingdata(votingCopy);}} /></p>
                         {ballotIsClosed ? <p style={{fontStyle:'italic'}}>{mytranslate('Voting closed. This ballot cannot be reopened.',votingdata)}</p> : null}
                         {currentBallot.status == 'publish' ? <div><p><button disabled={savingPublishFor !== ''} aria-busy={savingPublishFor === c} style={{...styles.button,opacity:savingPublishFor !== '' ? 0.7 : 1,cursor:savingPublishFor !== '' ? 'wait' : 'pointer'}} onClick={() => { const update = {...currentBallot,status:'draft'}; const bigUpdate = {...votingdata.ballot}; bigUpdate[c] = update; const startedAt = Date.now(); setSavingPublishFor(c); console.log('ballot update for '+c,bigUpdate); sendVotingUpdate({ballot:bigUpdate,post_id:post_id,identifier:identifier},{onSettled:() => clearSavingStateWithMinimumDelay(startedAt,() => setSavingPublishFor(''))});} }><span style={styles.buttonText}>{savingPublishFor === c ? mytranslate('Unpublishing...',votingdata) : 'Unpublish'}</span></button>
-                        {canCloseSignedBallot ? <button disabled={closingBallot} aria-busy={closingBallot} style={{...styles.button,opacity:closingBallot ? 0.7 : 1,cursor:closingBallot ? 'wait' : 'pointer'}} onClick={() => { const startedAt = Date.now(); setClosingBallot(true); sendVotingUpdate({close_ballot:currentBallot.ballot_post_id,post_id:post_id,identifier:identifier},{onSettled:() => clearSavingStateWithMinimumDelay(startedAt,() => setClosingBallot(false))});}}><span style={styles.buttonText}>{closingBallot ? mytranslate('Closing...',votingdata) : mytranslate('Close Voting',votingdata)}</span></button> : null}
                         </p>
                         {savingPublishFor === c ? <p style={{fontStyle:'italic'}}>{mytranslate('Saving ballot status...',votingdata)}</p> : null}
                         {closingBallot && canCloseSignedBallot ? <p style={{fontStyle:'italic'}}>{mytranslate('Saving closed ballot...',votingdata)}</p> : null}
@@ -278,13 +270,6 @@ export default function Voting({post_id}) {
                             }
                             checked={ everyMeeting }
                         onChange={ () => { setEveryMeeting(previousValue => !previousValue);}} /></p>
-            <p><ToggleControl label={mytranslate('Require Signature',votingdata)}                            help={
-                    (signatureRequired)
-                        ? mytranslate('Vote must be "signed" by a logged in member',votingdata)
-                        : mytranslate('Anonymous voting is allowed',votingdata)
-                }
-                checked={ signatureRequired }
-            onChange={ () => { setSignatureRequired(prev => !prev) }} /></p>
             <p><ToggleControl label={mytranslate('Make choices Yes/No/Abstain',votingdata)}                            help={
                                 (yesNo)
                                     ? mytranslate('Choices will default to Yes/No/Abstain',votingdata)
@@ -294,6 +279,7 @@ export default function Voting({post_id}) {
                         onChange={ () => { setYesNo(previousValue => !previousValue);}} /></p>
             <button disabled={addingBallot} aria-busy={addingBallot} style={{...styles.button,opacity:addingBallot ? 0.7 : 1,cursor:addingBallot ? 'wait' : 'pointer'}} onClick={() => { const ballotName = newBallot ? newBallot.trim() : ''; if(!ballotName || addingBallot) return; const newBallotEntry = {...votingdata.ballot}; newBallotEntry[ballotName] = {...votingdata.ballot.Template,signature_required:signatureRequired,everyMeeting: everyMeeting,contestants: (yesNo) ? ['Yes','No','Abstain'] : [] }; console.log('newBallotEntry',newBallotEntry); setVotingdata({...votingdata,ballot:newBallotEntry}); const startedAt = Date.now(); setAddingBallot(true); sendVotingUpdate({ballot:newBallotEntry,post_id:post_id,identifier:identifier},{onSettled:() => clearSavingStateWithMinimumDelay(startedAt,() => setAddingBallot(false))}); setNewBallot('');}}><span style={styles.buttonText}>{addingBallot ? mytranslate('Adding ballot...',votingdata) : mytranslate('Add Ballot',votingdata)}</span></button>
             {addingBallot ? <p style={{fontStyle:'italic'}}>{mytranslate('Saving new ballot...',votingdata)}</p> : null}
+            <p><a href="/wp-admin/edit.php?post_type=tmminutes&page=toastmasters_member_votes">{mytranslate('Add/Close Member-only Votes',votingdata)}</a> - {mytranslate('Login required to vote on budget, new members, other club business',votingdata)}.</p>
             </div>
             {contestlist.map(
                 (c, cindex) => {
@@ -315,14 +301,6 @@ export default function Voting({post_id}) {
                         </div>
                 }
             )}
-            {(votingdata.open_club_ballots && votingdata.open_club_ballots.length) ? <div>
-                <p style={styles.h2}>{mytranslate('Close Ballots (Signed Votes)',votingdata)}</p>
-                <p>{mytranslate('Once you have received the required number of votes, close the voting. Voting results will be saved as a club minutes document on the website.',votingdata)}</p>
-                <SelectCtrl label={mytranslate('Select Ballot to Close',votingdata)} value={close} options={[{'value':0,'label':'Select Ballot to Close'},...votingdata.open_club_ballots]} onChange={(choice) => { setClose(choice); console.log('setClose',close); } } />
-                <p><button disabled={closingBallot} aria-busy={closingBallot} style={{...styles.button,opacity:closingBallot ? 0.7 : 1,cursor:closingBallot ? 'wait' : 'pointer'}} onClick={() => { if(closingBallot) return; const update = {...votingdata,close_ballot:close}; setVotingdata(update); const startedAt = Date.now(); setClosingBallot(true); sendVotingUpdate({close_ballot:close,post_id:post_id,identifier:identifier},{onSettled:() => clearSavingStateWithMinimumDelay(startedAt,() => setClosingBallot(false))}); setClose({'value':0,'label':'Select Ballot to Close'}) } }><span style={styles.buttonText}>{closingBallot ? mytranslate('Closing...',votingdata) : mytranslate('Close',votingdata)}</span></button></p>
-                {closingBallot ? <p style={{fontStyle:'italic'}}>{mytranslate('Saving closed ballot...',votingdata)}</p> : null}
-                </div> : null
-            }
             <p style={styles.h2}>{mytranslate('Reset',votingdata)}</p>
             <p><button disabled={resettingBallot} aria-busy={resettingBallot} style={{...styles.button,opacity:resettingBallot ? 0.7 : 1,cursor:resettingBallot ? 'wait' : 'pointer'}} onClick={() => { if(resettingBallot) return; const startedAt = Date.now(); setResettingBallot(true); sendVotingUpdate({reset:true,post_id:post_id,identifier:identifier},{onSettled:() => clearSavingStateWithMinimumDelay(startedAt,() => setResettingBallot(false))});} }><span style={styles.buttonText}>{resettingBallot ? mytranslate('Resetting...',votingdata) : mytranslate('Reset Ballot',votingdata)}</span></button></p>
             {resettingBallot ? <p style={{fontStyle:'italic'}}>{mytranslate('Saving reset...',votingdata)}</p> : null}

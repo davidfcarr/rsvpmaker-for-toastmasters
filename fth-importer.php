@@ -116,12 +116,12 @@ function wp4t_import_fth_content($title,$content,$rewrite,$return = false) {
     $html = preg_replace('/> +/',">",$html);
     $html = preg_replace('/ {2,}/'," ",$html);
         $front_id = get_option('page_on_front');
-        error_log('importer $rewrite: '.$rewrite);
+        // error_log('importer $rewrite: '.$rewrite);
         if('replace' == $rewrite) {
             $lines = explode("\n",$html);
             $first = array_shift($lines);
             $first .= "\n".array_shift($lines);
-            error_log("importer first lines: $first");
+            // error_log("importer first lines: $first");
             array_unshift($lines,$first,wp4t_get_tm_guest_registration());
             //array_unshift($lines,wp4t_get_tm_guest_registration());     
             $html = implode("\n",$lines);
@@ -186,7 +186,7 @@ function wp4t_grab_fth_content($s, $page = '') {
     if (is_wp_error($response)) {
         $error_message = $response->get_error_message();
         echo '<p>Error: unable to import source content: ' . $error_message . '</p>';
-        error_log("wp_remote_get error for $s: " . $error_message);
+        // error_log("wp_remote_get error for $s: " . $error_message);
         return false; // Or handle the error gracefully
     }
 
@@ -198,7 +198,7 @@ function wp4t_grab_fth_content($s, $page = '') {
         $headers = wp_remote_retrieve_headers($response);
         $redirect_url = isset($headers['location']) ? $headers['location'] : 'N/A';
         echo '<p>Error: unable to import source content, redirect to ' . $redirect_url . '</p>';
-        error_log("HTTP Error/Redirect ($response_code) for $s. Redirect Location: " . $redirect_url);
+        // error_log("HTTP Error/Redirect ($response_code) for $s. Redirect Location: " . $redirect_url);
         
         // Return early or return status details depending on your needs
         return false; 
@@ -714,7 +714,7 @@ if(isset($_GET['import_agenda'])) {
     echo '</form>';
     echo "<h1>Instructions</h1>";
     printf('<p>From the FreeToastHost admin console, navigate to Meeting Agenda Settings and choose the agenda template you want to copy.</p><p><img width="500" src="%s" /></p>',plugins_url( 'images/toastmost-import-agenda.png', __FILE__ ));
-    printf('<p>Copy all content displayed and paste it into the text box above. On Windows, the copy all command is CTRL + A; on Macs, Command (⌘) + A.</p><p>Do not worry about copying too much. The import tool will filter for just the agenda content.</p><p><img width="500" src="%s" /></p>',plugins_url( 'images/fth-copyall.png', __FILE__ ));
+    printf('<p>Copy all content displayed and paste it into the text box above. On Windows, the copy all command is CTRL + A; on Macs, Command (âŒ˜) + A.</p><p>Do not worry about copying too much. The import tool will filter for just the agenda content.</p><p><img width="500" src="%s" /></p>',plugins_url( 'images/fth-copyall.png', __FILE__ ));
 } // end import agenda UI
 else {
     global $wpdb;

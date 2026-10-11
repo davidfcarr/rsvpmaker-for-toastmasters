@@ -122,7 +122,7 @@ function toastmasters_css_js() {
 		wp_enqueue_script( 'wp-tinymce' );
 	}
 	if ( (strpos($_SERVER['REQUEST_URI'],'profile.php') !== false) || (strpos($_SERVER['REQUEST_URI'],'user') !== false) ) {
-		error_log('loading profile editor '.sanitize_text_field($_SERVER['REQUEST_URI']));
+		// error_log('loading profile editor '.sanitize_text_field($_SERVER['REQUEST_URI']));
 		wp_enqueue_editor();
 		wp_register_script( 'wp4t-profile-description-editor', plugins_url( 'rsvpmaker-for-toastmasters/profile-description-editor.js' ), array( 'jquery', 'editor' ), $version, true );
 		wp_enqueue_script( 'wp4t-profile-description-editor' );

@@ -216,25 +216,25 @@ function wp4t_minutes_post_type() {
 
         'not_found_in_trash'    => __( 'No minutes found in Trash.', 'rsvpmaker-for-toastmasters' ),
 
-        'featured_image'        => _x( 'Minutes Cover Image', 'Overrides the ΓÇ£Featured ImageΓÇ¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
+        'featured_image'        => _x( 'Minutes Cover Image', 'Overrides the Î“Ã‡Â£Featured ImageÎ“Ã‡Â¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
 
-        'set_featured_image'    => _x( 'Set cover image', 'Overrides the ΓÇ£Set featured imageΓÇ¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
+        'set_featured_image'    => _x( 'Set cover image', 'Overrides the Î“Ã‡Â£Set featured imageÎ“Ã‡Â¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
 
-        'remove_featured_image' => _x( 'Remove cover image', 'Overrides the ΓÇ£Remove featured imageΓÇ¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
+        'remove_featured_image' => _x( 'Remove cover image', 'Overrides the Î“Ã‡Â£Remove featured imageÎ“Ã‡Â¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
 
-        'use_featured_image'    => _x( 'Use as cover image', 'Overrides the ΓÇ£Use as featured imageΓÇ¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
+        'use_featured_image'    => _x( 'Use as cover image', 'Overrides the Î“Ã‡Â£Use as featured imageÎ“Ã‡Â¥ phrase for this post type. Added in 4.3', 'rsvpmaker-for-toastmasters' ),
 
-        'archives'              => _x( 'Minutes archives', 'The post type archive label used in nav menus. Default ΓÇ£Post ArchivesΓÇ¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
+        'archives'              => _x( 'Minutes archives', 'The post type archive label used in nav menus. Default Î“Ã‡Â£Post ArchivesÎ“Ã‡Â¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
 
-        'insert_into_item'      => _x( 'Insert into minutes item', 'Overrides the ΓÇ£Insert into postΓÇ¥/ΓÇ¥Insert into pageΓÇ¥ phrase (used when inserting media into a post). Added in 4.4', 'rsvpmaker-for-toastmasters' ),
+        'insert_into_item'      => _x( 'Insert into minutes item', 'Overrides the Î“Ã‡Â£Insert into postÎ“Ã‡Â¥/Î“Ã‡Â¥Insert into pageÎ“Ã‡Â¥ phrase (used when inserting media into a post). Added in 4.4', 'rsvpmaker-for-toastmasters' ),
 
-        'uploaded_to_this_item' => _x( 'Uploaded to this minutes item', 'Overrides the ΓÇ£Uploaded to this postΓÇ¥/ΓÇ¥Uploaded to this pageΓÇ¥ phrase (used when viewing media attached to a post). Added in 4.4', 'rsvpmaker-for-toastmasters' ),
+        'uploaded_to_this_item' => _x( 'Uploaded to this minutes item', 'Overrides the Î“Ã‡Â£Uploaded to this postÎ“Ã‡Â¥/Î“Ã‡Â¥Uploaded to this pageÎ“Ã‡Â¥ phrase (used when viewing media attached to a post). Added in 4.4', 'rsvpmaker-for-toastmasters' ),
 
-        'filter_items_list'     => _x( 'Filter minutes list', 'Screen reader text for the filter links heading on the post type listing screen. Default ΓÇ£Filter posts listΓÇ¥/ΓÇ¥Filter pages listΓÇ¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
+        'filter_items_list'     => _x( 'Filter minutes list', 'Screen reader text for the filter links heading on the post type listing screen. Default Î“Ã‡Â£Filter posts listÎ“Ã‡Â¥/Î“Ã‡Â¥Filter pages listÎ“Ã‡Â¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
 
-        'items_list_navigation' => _x( 'Minutes list navigation', 'Screen reader text for the pagination heading on the post type listing screen. Default ΓÇ£Posts list navigationΓÇ¥/ΓÇ¥Pages list navigationΓÇ¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
+        'items_list_navigation' => _x( 'Minutes list navigation', 'Screen reader text for the pagination heading on the post type listing screen. Default Î“Ã‡Â£Posts list navigationÎ“Ã‡Â¥/Î“Ã‡Â¥Pages list navigationÎ“Ã‡Â¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
 
-        'items_list'            => _x( 'Minutes list', 'Screen reader text for the items list heading on the post type listing screen. Default ΓÇ£Posts listΓÇ¥/ΓÇ¥Pages listΓÇ¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
+        'items_list'            => _x( 'Minutes list', 'Screen reader text for the items list heading on the post type listing screen. Default Î“Ã‡Â£Posts listÎ“Ã‡Â¥/Î“Ã‡Â¥Pages listÎ“Ã‡Â¥. Added in 4.4', 'rsvpmaker-for-toastmasters' ),
 
     );     
 
@@ -2998,7 +2998,7 @@ function wp4t_tm_agenda_content($post_id = 0) {
 
 		if(!$post_id) {
 
-			error_log('no agenda content, post_id 0');
+			// error_log('no agenda content, post_id 0');
 
 			return '';
 
@@ -6498,7 +6498,7 @@ if(!$next || ($next->ts_start > time() + HOUR_IN_SECONDS))
 
 		$results = $wpdb->get_results($sql);
 
-		error_log($sql.var_export($results,true));
+		// error_log($sql.var_export($results,true));
 
 		foreach($results as $row) {
 
@@ -6516,7 +6516,7 @@ if(!$next || ($next->ts_start > time() + HOUR_IN_SECONDS))
 
 			$meeting_leader_id = get_post_meta($post_id,$meeting_leader_tag,true);
 
-			error_log('Meeting leader id: '.$meeting_leader_id.' Meeting leader tag: '.$meeting_leader_tag.' Post ID: '.$post_id.' Post meta: '.var_export($row,true) );
+			// error_log('Meeting leader id: '.$meeting_leader_id.' Meeting leader tag: '.$meeting_leader_tag.' Post ID: '.$post_id.' Post meta: '.var_export($row,true) );
 
 			$mail['from'] = get_option('admin_email');
 
@@ -6538,7 +6538,7 @@ if(!$next || ($next->ts_start > time() + HOUR_IN_SECONDS))
 
 					rsvpmailer($mail);
 
-					error_log(var_export($mail,true));	
+					// error_log(var_export($mail,true));	
 
 				}
 
@@ -11079,22 +11079,33 @@ function wp4t_name2fields( $name ) {
 }
 
 function wp4t_get_user_by_tmid( $id ) {
+	$id = (int) preg_replace( '/[^0-9]/', '', $id );
 
-	$args  = array(
+	if ( ! $id ) {
 
-		'meta_key'     => 'toastmasters_id',
+		return;
 
-		'meta_compare' => '=',
+	}
 
-		'meta_value'   => $id,
+	global $wpdb;
 
+	$user_id = $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = %s ORDER BY umeta_id DESC LIMIT 1",
+			'toastmasters_id',
+			(string) $id
+		)
 	);
 
-	$users = get_users( $args );
+	if ( $user_id ) {
 
-	if ( $users ) {
+		$user = get_userdata( (int) $user_id );
 
-		return $users[0];
+		if ( $user ) {
+
+			return $user;
+
+		}
 
 	}
 
@@ -13382,7 +13393,7 @@ function toastmasters_planner() {
 
 					$o .= sprintf( '<option value="%s">%s (currently assigned)</option>', $assigned_role, wp4t_clean_role( $assigned_role ) );
 
-				$prompt = 'âœ“';//assigned, no specific prompt
+				$prompt = 'Ã¢Å“â€œ';//assigned, no specific prompt
 
 				if ( strpos( $assigned_role, 'Speaker' ) && ! get_post_meta( $date->ID, '_project' . $assigned_role, true ) ) {
 
@@ -15230,7 +15241,7 @@ function wp4toast_template( $user_id = 1, $autorenew = false, $blog_id = 0 ) {
 
 	if ( $id = $wpdb->get_var( $sql ) ) {
 		$debug .= 'template already exists '.$id."\n";
-		error_log($debug);
+		// error_log($debug);
 		wp4t_contest_templates ();
 		return '<p>Template already installed</p>';
 	}
@@ -15383,13 +15394,13 @@ function wp4toast_template( $user_id = 1, $autorenew = false, $blog_id = 0 ) {
 
 	wp4t_contest_templates ();
 
-	error_log($debug);
+	// error_log($debug);
 
 	return $debug.'<p>End of template processing</p>';
 }
 
 function wp4t_contest_templates () {
-error_log('start wp4t_contest_templates');
+// error_log('start wp4t_contest_templates');
 $v = 5;
 $contest_template_titles = array(
 	'Contest',
@@ -15414,7 +15425,7 @@ $contest_count = (int) $wpdb->get_var(
 );
 
 if($version >= $v && $contest_count > 0) {
-	error_log('abort wp4t_contest_templates '.$version);
+	// error_log('abort wp4t_contest_templates '.$version);
 	return $version;
 }
 
@@ -15424,7 +15435,7 @@ $contest_templates['Contest'] = '<!-- wp:wp4toastmasters/help /-->
 
 <!-- wp:wp4toastmasters/agendaedit {"uid":"note5474","editable":"","defaultContent":"Sgt. at Arms calls the meeting to the order."} /-->
 
-<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces the Contest Master."} /-->
+<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces theÂ Contest Master."} /-->
 
 <!-- wp:wp4toastmasters/role {"role":"Contest Master","count":"1","wp4t_agenda_note":"Delivers opening remarks","time_allowed":"5"} /-->
 
@@ -15454,7 +15465,7 @@ $contest_templates['International Speech Contest'] = '<!-- wp:wp4toastmasters/he
 
 <!-- wp:wp4toastmasters/agendaedit {"uid":"note5474","editable":"","defaultContent":"Sgt. at Arms calls the meeting to the order."} /-->
 
-<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces the Contest Master."} /-->
+<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces theÂ Contest Master."} /-->
 
 <!-- wp:wp4toastmasters/role {"role":"Contest Master","count":"1","wp4t_agenda_note":"Delivers opening remarks","time_allowed":"5"} /-->
 
@@ -15498,7 +15509,7 @@ $contest_templates['Tall Tales Speech Contest'] = '<!-- wp:wp4toastmasters/help 
 
 <!-- wp:wp4toastmasters/agendaedit {"uid":"note5474","editable":"","defaultContent":"Sgt. at Arms calls the meeting to the order."} /-->
 
-<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces the Contest Master."} /-->
+<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces theÂ Contest Master."} /-->
 
 <!-- wp:wp4toastmasters/role {"role":"Contest Master","count":"1","wp4t_agenda_note":"Delivers opening remarks","time_allowed":"5"} /-->
 
@@ -15520,7 +15531,7 @@ $contest_templates['Table Topics Contest'] = '<!-- wp:wp4toastmasters/help /-->
 
 <!-- wp:wp4toastmasters/agendaedit {"uid":"note5474","editable":"","defaultContent":"Sgt. at Arms calls the meeting to the order."} /-->
 
-<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces the Contest Master."} /-->
+<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces theÂ Contest Master."} /-->
 
 <!-- wp:wp4toastmasters/role {"role":"Contest Master","count":"1","wp4t_agenda_note":"Delivers opening remarks","time_allowed":"5"} /-->
 
@@ -15542,7 +15553,7 @@ $contest_templates['Evaluation Contest'] = '<!-- wp:wp4toastmasters/help /-->
 
 <!-- wp:wp4toastmasters/agendaedit {"uid":"note5474","editable":"","defaultContent":"Sgt. at Arms calls the meeting to the order."} /-->
 
-<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces the Contest Master."} /-->
+<!-- wp:wp4toastmasters/agendaedit {"uid":"note9971","editable":"","defaultContent":"President or Presiding Officer introduces theÂ Contest Master."} /-->
 
 <!-- wp:wp4toastmasters/role {"role":"Contest Master","count":"1","wp4t_agenda_note":"Delivers opening remarks","time_allowed":"5"} /-->
 
@@ -15598,7 +15609,7 @@ foreach($contest_templates as $title => $default) {
 
 	$templateID = wp_insert_post( $post );
 
-	error_log('inserted template '.$title.': '.$templateID);
+	// error_log('inserted template '.$title.': '.$templateID);
 
 	if ( $parent_id = wp_is_post_revision( $templateID ) ) {
 
@@ -15794,7 +15805,7 @@ $sql .= "CREATE TABLE `$speech_history_table` (
 
 	$storedversion = get_option('rsvptoast_db');
 
-	error_log('tm db check '.$storedversion);
+	// error_log('tm db check '.$storedversion);
 
 	$version = hash('sha256',$sql);
 
@@ -15804,7 +15815,7 @@ $sql .= "CREATE TABLE `$speech_history_table` (
 
 	dbDelta( $sql );
 
-	error_log('tm db update '.$version);
+	// error_log('tm db update '.$version);
 
 	// establish custom roles
 

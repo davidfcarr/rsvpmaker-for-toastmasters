@@ -5,7 +5,7 @@ Email routines
 add_action( 'wp4toast_reminders_cron', 'wp4toast_reminders_cron', 10, 1 );
 function wp4toast_reminders_cron( $meeting_hours ) {
 	wp_suspend_cache_addition(true);
-	error_log('wp4toast_reminders_cron: ' . $meeting_hours);
+	// error_log('wp4toast_reminders_cron: ' . $meeting_hours);
 	wp4t_email_with_without_role( $meeting_hours );
 	wp_suspend_cache_addition(false);
 	rsvp_memory_peak_limit(0.9,'wp4toast_reminders_cron');
@@ -137,12 +137,14 @@ function wp4t_email_with_without_role( $meeting_hours, $test = false ) {
 			$meeting_hours .= time();
 		}
 	} elseif ( ! strpos( $meeting_hours, ':' ) ) {
+		// error_log( 'Invalid meeting_hours format: ' . $meeting_hours );
 		return;
 	} else {
 		$p    = explode( ':', $meeting_hours );
 		$next = get_post( $p[0] );
 	}
 	if ( empty( $next ) ) {
+		// error_log( 'No upcoming meeting found for meeting_hours: ' . $meeting_hours );
 		return;
 	}
 	$t      = (!empty($next->ts_start)) ? (int) $next->ts_start : get_rsvpmaker_timestamp( $next->ID );
@@ -161,6 +163,7 @@ function wp4t_email_with_without_role( $meeting_hours, $test = false ) {
 	$members   = wp4t_get_club_members();
 	if(get_post_meta($next->ID,'_nomeeting',true)) {
 		if(!get_post_meta($next->ID,'_nomeeting_notice_sent',true)) {
+			// error_log( 'Sending no-meeting notice for meeting_hours: ' . $meeting_hours );
 			$mail['subject'] = $next->post_title . ' - ' . $date;
 			$mail['html'] = do_blocks($next->post_content);
 			foreach($members as $member) {
@@ -286,7 +289,7 @@ function wp4t_email_with_without_role( $meeting_hours, $test = false ) {
 		$testtext        = ( $test ) ? "<p>$email</p>" : '';
 		if(empty($ical_sent))
 			$mail["ical"] = rsvpmaker_to_ical_email ($next->ID, $mail["from"], $mail['to'], $ical_message);
-		error_log('ical agenda reminder: ' . $mail['ical']);
+		// error_log('ical agenda reminder: ' . $mail['ical']);
         $mail['html'] = str_replace('[wpt_open_roles]',$content,$reminder_body[$index]);
         $mail['html'] = str_replace('[rsvpdate]',$date,$mail['html']);
         $mail['html'] = str_replace('[rsvptitle]',$next->post_title,$mail['html']);
@@ -350,7 +353,7 @@ function wp4t_email_with_without_role( $meeting_hours, $test = false ) {
 	if(!$test)
 		update_post_meta( $post->ID, '_reminder_email', 'Role reminders ' . implode( ',', $reminders ) . ' prompt: ' . implode( ',', $wp4t_norole ).rsvpmaker_date('r') );
 	update_post_meta( $post->ID, '_reminder_email_log', $log );
-	error_log('wp4t_email_with_without_role: ' . print_r($log,true));
+	// error_log('wp4t_email_with_without_role: ' . print_r($log,true));
 	$post = $waspost;
 	return $output;
 }

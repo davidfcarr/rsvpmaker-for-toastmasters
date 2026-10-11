@@ -269,7 +269,7 @@ class Toast_Manual_Lookup extends WP_REST_Controller {
 			$manual = $type . ' Level 1 Mastering Fundamentals';
 		}
 		if ( strpos( $manual, 'ways 360' ) ) {
-			$projects = '<option value="Pathways 360 Level 5 Demonstrating Expertise 99">Pathways 360° Evaluation</option>';
+			$projects = '<option value="Pathways 360 Level 5 Demonstrating Expertise 99">Pathways 360Â° Evaluation</option>';
 		} else {
 			$projects = '<option value="">Select Project</option>' . $pa[ $manual ];
 		}
@@ -1925,7 +1925,7 @@ function wpt_get_agendadata($post_id = 0, $render = true) {
 							if($assignment['ID'] > 0) {
 								$member = get_userdata( (int) $assignment['ID'] );
 								$avatar_subject = ( $member && ! empty( $member->user_email ) ) ? $member->user_email : $assignment['ID'];
-								$assignment['avatar'] = get_avatar_url( $avatar_subject, ['size' => 48,'default' => 'blank'] );
+								$assignment['avatar'] = wp4t_safe_get_avatar_url( $avatar_subject, ['size' => 48,'default' => 'blank'] );
 							}
 						}							
 						else
@@ -2131,7 +2131,7 @@ class WP4T_Mobile_Agenda extends WP_REST_Controller {
 	public function handle( $request ) {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
 		global $current_user, $wpdb;
-		error_log($current_user->display_name.' mobile request '.$request['user_code']);
+		// error_log($current_user->display_name.' mobile request '.$request['user_code']);
 		$json = file_get_contents('php://input');
 		if($json) {
 			$data = json_decode($json);
@@ -3344,7 +3344,7 @@ class WP4T_Evaluation extends WP_REST_Controller {
 			if($speaker) {
 				$mail['to'] = $speaker->user_email;
 			}
-			error_log('data '.var_export($data,true));
+			// error_log('data '.var_export($data,true));
 			$name = sanitize_text_field($data->evaluate->name);
 			$manual = sanitize_text_field($data->evaluate->manual);
 			$project_text = ($data->evaluate->project) ? wp4t_get_project_text($data->evaluate->project) : '';
@@ -3557,7 +3557,7 @@ class WP4T_Timer_Image extends WP_REST_Controller {
 			);
 			$fileInfo = wp_check_filetype($_FILES["colorimage"]["name"],$allowedMimes);
 			if (empty($fileInfo['ext']) || !$fileInfo['type']) {
-				error_log('timer file upload error '.var_export($_FILES,true));
+				// error_log('timer file upload error '.var_export($_FILES,true));
 				wp_die('invalid file type');
 			}
 			$check = getimagesize($_FILES["colorimage"]["tmp_name"]);
