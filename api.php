@@ -2983,10 +2983,12 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 		}
 		$status = 'updated post id '.$post_id.' count: '.$count;
 		$updated['name'] = $name;
+		$updated['status'] = 'updated ';
 		$control = ['role','blockindex','roleindex','name','post_id','start','count'];
 		foreach($item as $type => $value) {
-			if($type == "ID")
-			$status .= ' item '.var_export($item,true).' '; 
+			if($type == "ID") {
+				$status .= ' item '.var_export($item,true).' ';
+			}
 			if(empty($type) || in_array($type,$control))
 				continue;
 			elseif('ID' == $type)
