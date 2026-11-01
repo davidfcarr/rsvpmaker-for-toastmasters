@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action('rsvpmaker_autoreply','wpt_email_handler_automation',15,7);
 add_action('admin_menu','wpt_email_menu');
 function wpt_email_menu () {
@@ -1066,7 +1070,7 @@ function wpt_get_hosts() {
         return array(1 => $basedomain);
     $hosts = array($basedomain);
     if(is_multisite()) {
-        $sql = "SELECT * FROM $wpdb->blogs WHERE `domain` NOT LIKE '%".$wpdb->esc_like($basedomain)."'";
+        $sql = $wpdb->prepare("SELECT * FROM $wpdb->blogs WHERE `domain` NOT LIKE %s", '%'.$wpdb->esc_like($basedomain).'%');
         $results = $wpdb->get_results($sql);
         foreach($results as $site) {
             $hosts[$site->blog_id] = $site->domain;
@@ -1086,7 +1090,7 @@ function wpt_get_subdomains() {
     $basedomain = parse_url( get_site_url(), PHP_URL_HOST );
     $subdomains = array();
     if(is_multisite()) {
-        $sql = "SELECT * FROM $wpdb->blogs WHERE `domain` LIKE '%".$wpdb->esc_like($basedomain)."'";
+        $sql = $wpdb->prepare("SELECT * FROM $wpdb->blogs WHERE `domain` LIKE %s", '%'.$wpdb->esc_like($basedomain).'%');
         $results = $wpdb->get_results($sql);
         foreach($results as $site) {
             $subdomains[$site->blog_id] = str_replace('.'.$basedomain,'',$site->domain);
@@ -1209,7 +1213,7 @@ function wp4t_rsvpmaker_relay_bot_check( ) {
     }
     elseif($active) {
         $output .= '<p>'.rsvpmaker_relay_get_pop( 'bot', true ).'</p>';
-        $sql = "SELECT count(*) FROM $wpdb->postmeta WHERE meta_key='rsvprelay_to' ";
+        $sql = $wpdb->prepare( "SELECT count(*) FROM $wpdb->postmeta WHERE meta_key=%s", 'rsvprelay_to' );
         $in_q = $wpdb->get_var($sql);
         if($in_q)   
             $output .= sprintf("<p>%d messages queued for delivery</p>", (int)$in_q);    

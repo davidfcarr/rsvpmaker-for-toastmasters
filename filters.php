@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_filter( 'jetpack_seo_meta_tags', 'wp4t_members_only_jetpack' );
 add_filter( 'excerpt_more', 'toast_excerpt_more' );
 add_filter( 'user_contactmethods', 'wp4t_awesome_contactmethod', 1000, 1 );

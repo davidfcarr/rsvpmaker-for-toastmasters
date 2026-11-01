@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( isset( $_GET['word_agenda'] ) ) {
 	global $post;
 	header( 'Content-Type: application/msword' );

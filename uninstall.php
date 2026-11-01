@@ -4,10 +4,10 @@ if(! defined('WP_UNINSTALL_PLUGIN'))
 global $wpdb;
 $tables = array( 'rsvp_dates', 'rsvp_volunteer_time', 'rsvpmaker', 'rsvpmaker_event','rsvp_mailer_blocked' );
 foreach ( $tables as $slug ) {
-	$sql = 'DROP TABLE IF EXISTS ' . $wpdb->prefix . $slug;
+	$sql = $wpdb->prepare( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . '%i', $slug );
 	$wpdb->query( $sql );
 }
-$sql = 'SELECT ID FROM ' . $wpdb->posts . " WHERE post_type='rsvpmaker' OR post_type='rsvpmaker_template' OR post_type='rsvpemail' OR post_type='rsvpmaker_form' ";
+$sql = $wpdb->prepare('SELECT ID FROM ' . $wpdb->posts . " WHERE post_type=%s OR post_type=%s OR post_type=%s OR post_type=%s", 'rsvpmaker', 'rsvpmaker_template', 'rsvpemail', 'rsvpmaker_form');
 $items = $wpdb->get_results( $sql );
 if($items)
 foreach($items as $item)

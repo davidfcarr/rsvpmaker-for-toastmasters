@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /*
 * Speech and role history
 */
@@ -98,26 +102,26 @@ function wp4t_history_report_sql( $report_type, $history_table, $speech_history_
 
     switch ( $report_type ) {
         case 'path':
-            return "SELECT user_id, manual, count(manual) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, manual ORDER BY user_id, manual" . $limitsql;
+            return "SELECT user_id, manual, count(manual) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, manual ORDER BY user_id, manual " . absint( $limitsql );
         case 'countbyrole':
-            return "SELECT user_id, role, count(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, role ORDER BY user_id, role " . $limitsql;
+            return "SELECT user_id, role, count(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, role ORDER BY user_id, role " . absint( $limitsql );
         case 'countspeeches':
-            return "SELECT user_id, role, count(*) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, role ORDER BY tally DESC " . $limitsql;
+            return "SELECT user_id, role, count(*) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, role ORDER BY tally DESC " . absint( $limitsql );
         case 'mostactive':
-            return "SELECT user_id, count(role) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id ORDER BY count(role) DESC" . $limitsql;
+            return "SELECT user_id, count(role) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id ORDER BY count(role) DESC " . absint( $limitsql );
         case 'speaker':
         case 'latest':
         default:
-            return "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where ORDER BY datetime DESC " . $limitsql;
+            return "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where ORDER BY datetime DESC " . absint( $limitsql );
     }
 }
 
 function wp4toastmasters_history() {
     $nonce = wp_create_nonce( 'wp4t_tm_export' );
 	$timelord = rsvpmaker_nonce('query');
-	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export Summary</a>', admin_url( 'admin.php' ), 'import_export', $nonce,$timelord );
-	$export_role = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s&role=1">Export Role Report</a>', admin_url( 'admin.php' ), 'import_export', $nonce,$timelord );
-    $sidebar = sprintf('<div>Export Options (Spreadsheet/CSV)<br>%s<br>%s</div>',$export_link,$export_role);
+	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export Summary</a>', esc_url( admin_url( 'admin.php' ) ), 'import_export', esc_attr( $nonce ), esc_attr( $timelord ) );
+	$export_role = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s&role=1">Export Role Report</a>', esc_url( admin_url( 'admin.php' ) ), 'import_export', esc_attr( $nonce ), esc_attr( $timelord ) );
+    $sidebar = sprintf('<div>Export Options (Spreadsheet/CSV)<br>%s<br>%s</div>', wp_kses_post( $export_link ), wp_kses_post( $export_role ) );
     wpt_rsvpmaker_admin_heading(__('Reports','rsvpmaker-for-toastmasters'),__FUNCTION__,'',$sidebar);
     $last_update_all = get_transient('tm_history_update_all');
     if(empty($_GET['rsvp_print']) && (empty($last_update_all) || isset($_GET['refresh_cache']))) {
@@ -152,13 +156,20 @@ if(is_multisite()) {
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
   ";
 	dbDelta( $sql );
+    $member_ids = [];
     foreach($members as $member)
-        $and[] = 'user_id='.$member->ID;
-    $syncwhere = 'WHERE 1 AND ('.implode(' OR ',$and).')';
-    $last_update = $wpdb->get_var("SELECT MAX(timestamp) from $history_table");
+        $member_ids[] = absint( $member->ID );
+    
+    if ( ! empty( $member_ids ) ) {
+        $placeholders = implode( ',', array_fill( 0, count( $member_ids ), '%d' ) );
+        $syncwhere = 'WHERE 1 AND (user_id IN (' . $placeholders . '))';
+    } else {
+        $syncwhere = 'WHERE 1 AND (1=0)';
+    }
+    $last_update = $wpdb->get_var( "SELECT MAX(timestamp) from $history_table" );
     if(empty($last_update))
         $last_update = '2000-01-01 00:00:00';
-    $sql = "SELECT * from $history_table_core $syncwhere AND timestamp > '$last_update' ORDER BY datetime DESC";
+    $sql = $wpdb->prepare("SELECT * from $history_table_core WHERE 1 AND (user_id IN (" . implode(',', array_fill(0, count($member_ids), '%d')) . ")) AND timestamp > %s ORDER BY datetime DESC", ...array_merge($member_ids, [$last_update]));
     $results = $wpdb->get_results($sql);
     printf('<p>%s %d %s</p>', esc_html__('Processing','rsvpmaker-for-toastmasters'),sizeof($results), esc_html__('new records','rsvpmaker-for-toastmasters'));
     foreach($results as $row) {
@@ -168,7 +179,7 @@ if(is_multisite()) {
     set_transient('tm_history_cache_updated',time(),12 * HOUR_IN_SECONDS);
     }
     else
-        printf('<p>%s %s <a href="%s">(%s)</a></p>', esc_html__('Cache updated','rsvpmaker-for-toastmasters'),rsvpmaker_date($rsvp_options['long_date'].' '.$rsvp_options['time_format'], $history_cache_updated), admin_url('admin.php?page=toastmasters_reports&refresh_cache=1'), esc_html__('Refresh Cache','rsvpmaker-for-toastmasters'));
+        printf('<p>%s %s <a href="%s">(%s)</a></p>', esc_html__('Cache updated','rsvpmaker-for-toastmasters'), esc_html( rsvpmaker_date($rsvp_options['long_date'].' '.$rsvp_options['time_format'], $history_cache_updated) ), esc_url( admin_url('admin.php?page=toastmasters_reports&refresh_cache=1') ), esc_html__('Refresh Cache','rsvpmaker-for-toastmasters'));
 }
 
     $startover = isset($_GET['startover']);
@@ -200,7 +211,7 @@ if(is_multisite()) {
         if(isset($_GET['type']) && ($_GET['type'] == 'speaker'))
         {
             $speakerchecked = checked( true, true, false );
-            $where .= " AND role LIKE '%Speaker%' ";
+            $where .= $wpdb->prepare( " AND role LIKE %s ", $wpdb->esc_like('%Speaker%') );
             $filters[] = 'speaker roles only';
             $sql = wp4t_history_report_sql( 'speaker', $history_table, $speech_history_table, $where, $limitsql );
             $results = $wpdb->get_results($sql);
@@ -216,7 +227,7 @@ if(is_multisite()) {
             if(!empty($manualsort)) {
             ksort($manualsort);
             foreach($manualsort as $manual => $content)
-                $output .= '<h2>'.$manual.'</h2>'.$content;
+                $output .= '<h2>' . esc_html( $manual ) . '</h2>' . $content;
             }
             $output .= '<p>Sort by manual not found</p>';
         }
@@ -224,7 +235,7 @@ if(is_multisite()) {
         {
             $pathchecked = checked( true, true, false );
             $filters[] = 'speech by path';
-            $where .= " AND role LIKE '%Speaker%' ";
+            $where .= $wpdb->prepare(" AND role LIKE %s ", $wpdb->esc_like('Speaker'));
             $sql = wp4t_history_report_sql( 'path', $history_table, $speech_history_table, $where, $limitsql );
             $results = $wpdb->get_results($sql);
             $msort = array();
@@ -256,7 +267,7 @@ if(is_multisite()) {
         {
             $countspeecheschecked = checked( true, true, false );
             $filters[] = 'count speeches';
-            $where .= " AND role = 'speaker' ";
+            $where .= $wpdb->prepare(" AND role = %s ", 'speaker');
             $sql = wp4t_history_report_sql( 'countspeeches', $history_table, $speech_history_table, $where, $limitsql );
             $results = $wpdb->get_results($sql);
             foreach($results as $row) {
@@ -304,7 +315,7 @@ if(is_multisite()) {
         <option value="all">%s</option>
         </select><br>
         <button>' . esc_html__( 'Filter', 'rsvpmaker-for-toastmasters' ) . '</button>
-        </form>', esc_url( admin_url('admin.php') ), wp4t_awe_user_dropdown('user_id',$user_id, true, 'All Members'), $latestchecked, $speakerchecked, $pathchecked, $mostactivechecked, $countbyrolechecked, $countspeecheschecked, $notallchecked, $allchecked, $nodatechecked, $datechecked, esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );    
+        </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'All Members') ), $latestchecked, $speakerchecked, $pathchecked, $mostactivechecked, $countbyrolechecked, $countspeecheschecked, $notallchecked, $allchecked, $nodatechecked, $datechecked, esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
         if(!isset($_GET['refresh_cache']))
         printf('<p>Missing records? <a href="%s">%s</a></p>', esc_url( admin_url('admin.php?page=toastmasters_reports&refresh_cache=1') ), esc_html__('Refresh','rsvpmaker-for-toastmasters') );
     }
@@ -357,7 +368,7 @@ function wp4toastmasters_history_edit() {
                 $delete[] = intval($p[1]);
         }
         if(!empty($edit) || !empty($delete))
-        printf('<h3>Form Starts Here</h3><form method="post" action="%s">',admin_url('admin.php?page=wp4toastmasters_history_edit'));
+        printf('<h3>Form Starts Here</h3><form method="post" action="%s">', esc_url( admin_url('admin.php?page=wp4toastmasters_history_edit') ) );
         if(!empty($edit)) {
             foreach($edit as $history_id) {
                 $history_id = absint( $history_id );
@@ -372,11 +383,11 @@ function wp4toastmasters_history_edit() {
                     $detailsform = wp4t_speaker_details_history($row->post_id, $field, $row, $row->id );
                 }
                 $wp4t_awe_user_dropdown = wp4t_awe_user_dropdown( $field, $row->user_id );
-                printf('<div><h3>%s</h3><div> %s %s </div></div>', esc_html( $role ), $wp4t_awe_user_dropdown, $detailsform);
+                printf('<div><h3>%s</h3><div> %s %s </div></div>', esc_html( $role ), wp_kses_post( $wp4t_awe_user_dropdown ), wp_kses_post( $detailsform ) );
             }
         }
         if(!empty($delete)) {
-            echo '<h3>'.__('Confirm: Delete These Records?','rsvpmaker-for-toastmasters').'</h3>';
+            echo '<h3>' . esc_html__('Confirm: Delete These Records?','rsvpmaker-for-toastmasters') . '</h3>';
             foreach($delete as $history_id) {
                 $history_id = absint( $history_id );
                 $row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $history_table WHERE id=%d", $history_id ) );
@@ -390,7 +401,7 @@ function wp4toastmasters_history_edit() {
     }
     if(!empty($_POST['select']))
        {
-        printf('<p><a href="%s">%s</a></p>',admin_url('admin.php?page=wp4toastmasters_history_edit'), esc_html__('Refresh','rsvpmaker-for-toastmasters'));
+        printf('<p><a href="%s">%s</a></p>', esc_url( admin_url('admin.php?page=wp4toastmasters_history_edit') ), esc_html__('Refresh','rsvpmaker-for-toastmasters'));
         return;
        } 
     $output = '<h2>Select Records</h2>';
@@ -399,9 +410,16 @@ function wp4toastmasters_history_edit() {
     else
         $user_id = 0;
         $members = wp4t_get_club_members();
+        $member_ids = [];
         foreach($members as $member)
-            $and[] = 'user_id='.$member->ID;
-        $where = 'WHERE 1 AND ('.implode(' OR ',$and).')';
+            $member_ids[] = absint( $member->ID );
+        if ( ! empty( $member_ids ) ) {
+            $placeholders = implode( ',', array_fill( 0, count( $member_ids ), '%d' ) );
+            $where = "WHERE 1 AND (user_id IN ($placeholders))";
+            $where = $wpdb->prepare( $where, ...$member_ids );
+        } else {
+            $where = 'WHERE 1 AND (1=0)';
+        }
         $allchecked = '';
         $notallchecked = '';
         $datechecked = '';
@@ -421,18 +439,18 @@ function wp4toastmasters_history_edit() {
         if(isset($_GET['type']) && ($_GET['type'] == 'speaker'))
         {
             $speakerchecked = checked( true, true, false );
-            $where .= " AND role LIKE '%Speaker%' ";
+            $where .= $wpdb->prepare( " AND role LIKE %s ", '%' . $wpdb->esc_like('Speaker') . '%' );
             $filters[] = 'speaker roles only';        
         }
         else 
             $latestchecked = checked( true, true, false );
-        $sql = "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where ORDER BY datetime DESC ".$limitsql;
+        $sql = $wpdb->prepare( "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where ORDER BY datetime DESC LIMIT %d", absint( preg_replace('/[^0-9]/', '', $limitsql) ) );
         $results = $wpdb->get_results($sql);
         foreach($results as $row) {
-            $controls = sprintf('<input type="radio" name="select[%d]" value="edit:%s"> %s <input type="radio" name="select[%d]" value="delete:%s"> %s ',$row->id,$row->id, esc_html__('Edit','rsvpmaker-for-toastmasters'),$row->id,$row->id, esc_html__('Delete','rsvpmaker-for-toastmasters') );
-            $output .= sprintf('<p>%s<strong>%s</strong>, %s %s %s</p>',$controls,wp4t_get_member_name($row->user_id),$row->role,rsvpmaker_date($rsvp_options['long_date'],rsvpmaker_strtotime($row->datetime)), $row->domain);
+            $controls = sprintf('<input type="radio" name="select[%d]" value="edit:%s"> %s <input type="radio" name="select[%d]" value="delete:%s"> %s ', esc_attr( $row->id ), esc_attr( $row->id ), esc_html__('Edit','rsvpmaker-for-toastmasters'), esc_attr( $row->id ), esc_attr( $row->id ), esc_html__('Delete','rsvpmaker-for-toastmasters') );
+            $output .= sprintf('<p>%s<strong>%s</strong>, %s %s %s</p>', $controls, esc_html( wp4t_get_member_name($row->user_id) ), esc_html( $row->role ), esc_html( rsvpmaker_date($rsvp_options['long_date'],rsvpmaker_strtotime($row->datetime)) ), esc_html( $row->domain ) );
             if(strpos($row->role,'peaker'))
-                $output .= sprintf('<p class="speech_details">Title: <em>%s</em>, Path/Level: %s, Project: %s</p>',$row->title,$row->manual,$row->project);
+                $output .= sprintf('<p class="speech_details">Title: <em>%s</em>, Path/Level: %s, Project: %s</p>', esc_html( $row->title ), esc_html( $row->manual ), esc_html( $row->project ) );
         }
     
     $output = '<form style="margin-bottom: 100px;" method="post" action="'.esc_url( admin_url('admin.php?page=wp4toastmasters_history_edit') ).'">'.$output.'
@@ -457,7 +475,7 @@ function wp4toastmasters_history_edit() {
     <option value="all">%s</option>
     </select><br>
     <button>Filter</button>
-    </form>',admin_url('admin.php'), wp4t_awe_user_dropdown('user_id',$user_id, true, 'Overview'), $latestchecked, $speakerchecked, $notallchecked, $allchecked, $nodatechecked, $datechecked, $since, $limit, $limit, esc_html__('No limit','rsvpmaker-for-toastmasters') );
+    </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'Overview') ), $latestchecked, $speakerchecked, $notallchecked, $allchecked, $nodatechecked, $datechecked, esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
     echo wp_kses_post( $output );
 }
 function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $function, $manual = '',$project_key='',$title='',$intro='', $domain='', $role_count = 0, $was = 0) {
@@ -481,7 +499,7 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
             $role_count = $increment;
         }
         else {
-            $sql = "SELECT rolecount from $history_table WHERE domain='$domain' AND post_id=$post_id ORDER BY rolecount DESC";
+            $sql = $wpdb->prepare( "SELECT rolecount from $history_table WHERE domain=%s AND post_id=%d ORDER BY rolecount DESC", $domain, absint( $post_id ) );
             $role_count = (int) $wpdb->get_var($sql);
             $role_count++;
             $increment = $role_count;
@@ -524,7 +542,7 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
         $title = sanitize_text_field(stripslashes($title));
         $intro = wp_kses_post(stripslashes($intro));
         // Check if there is already a speech record for this history_id
-		$speech_id = $wpdb->get_var("SELECT speech_id from $speech_history_table WHERE history_id=$id");
+		$speech_id = $wpdb->get_var( $wpdb->prepare( "SELECT speech_id from $speech_history_table WHERE history_id=%d", absint( $id ) ) );
 		if($speech_id) {
             $sql = $wpdb->prepare("UPDATE $speech_history_table SET `manual`=%s, project_key=%s, project=%s, title=%s, intro=%s, history_id=%d WHERE speech_id=%d",$manual,$project_key,wp4t_get_project_text($project_key),$title,$intro,$id,$speech_id);
 		}
@@ -548,10 +566,10 @@ function wp4t_refresh_tm_history() {
     $history_table = $wpdb->base_prefix.'tm_history';
 	$events_table = $wpdb->prefix . 'rsvpmaker_event';
     // Backfill recent published agendas into history tables for reporting.
-    $sql = "SELECT * FROM $wpdb->posts JOIN $events_table ON $wpdb->posts.ID=$events_table.event WHERE post_content LIKE '%wp:wp4toastmasters%' AND post_status='publish' AND date < NOW() ORDER BY date DESC LIMIT 0, 5";
+    $sql = $wpdb->prepare( "SELECT * FROM $wpdb->posts JOIN $events_table ON $wpdb->posts.ID=$events_table.event WHERE post_content LIKE %s AND post_status=%s AND date < NOW() ORDER BY date DESC LIMIT 0, 5", '%' . $wpdb->esc_like('wp:wp4toastmasters') . '%', 'publish' );
     $results = $wpdb->get_results($sql);
     foreach($results as $row) {
-        $sql = "SELECT id FROM $history_table WHERE post_id=$row->ID";
+        $sql = $wpdb->prepare( "SELECT id FROM $history_table WHERE post_id=%d", absint( $row->ID ) );
         $found = $wpdb->get_var($sql);
         if(!$found) {
             wp4t_update_user_role_archive( $row->ID, $row->date );
@@ -673,7 +691,7 @@ function wpt_history_get_roles() {
     $toast_roles[] = 'Best Evaluator';
     $history_table = $wpdb->base_prefix.'tm_history';
     $domain = sanitize_text_field($_SERVER['SERVER_NAME']);
-    $sql = "SELECT distinct role FROM $history_table WHERE domain='$domain' AND role != 'Speaker' AND role != 'Attended' ORDER BY role ";
+    $sql = $wpdb->prepare( "SELECT distinct role FROM $history_table WHERE domain=%s AND role != %s AND role != %s ORDER BY role ", $domain, 'Speaker', 'Attended' );
     $results = $wpdb->get_results($sql);
     if($results) {
         foreach($results as $row) 
@@ -768,7 +786,7 @@ function wpt_minutes_from_history($history_post_id = '') {
     $history_records = $wpdb->get_results($sql);
     $debug .= '<p>History records: '.var_export($history_records,true).'</p>';
     foreach($history_records as $record) {
-        $debug .= sprintf('<p>Record %s, %s</p>',$record->user_id,$record->role);
+        $debug .= sprintf('<p>Record %s, %s</p>', absint( $record->user_id ), esc_html( $record->role ) );
         if($record->user_id <= 0)
             continue;
         if(!in_array($record->user_id,$present))
@@ -785,13 +803,13 @@ function wpt_minutes_from_history($history_post_id = '') {
         $roletext = '';
         $meta_index = wp4t_fieldbase($record->role,$record->rolecount);
         $name = wp4t_get_member_name($record->user_id);
-        $roletext .= $name;
+        $roletext .= esc_html( $name );
         if(!empty($record->title))
-            $roletext .= '<br>&quot;'.$record->title.'&quot;';
+            $roletext .= '<br>&quot;' . esc_html( $record->title ) . '&quot;';
         if(!empty($record->manual))
-            $roletext .= '<br>'.$record->manual;
+            $roletext .= '<br>' . esc_html( $record->manual );
         if(!empty($record->project))
-            $roletext .= '<br>'.$record->project;
+            $roletext .= '<br>' . esc_html( $record->project );
         $allroles[$record->role][] = $roletext;
     }
     $debug .= '<p>Agenda order: '.implode(', ',$agenda_order).'</p>';
@@ -800,7 +818,7 @@ function wpt_minutes_from_history($history_post_id = '') {
         if(!empty($allroles[$role])) {
             foreach($allroles[$role] as $index => $roleline) {
                 $role = trim(preg_replace('/[^A-Za-z]/',' ',$role));
-                $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", str_replace('role ','',$role),$roleline);
+                $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", esc_html( str_replace('role ','',$role) ), $roleline );
             }
             unset($allroles[$role]);
             }
@@ -812,7 +830,7 @@ function wpt_minutes_from_history($history_post_id = '') {
     foreach($allroles as $index => $rarray) {
         $role = trim(preg_replace('/[^A-Za-z]/',' ',$index));
         foreach($rarray as $roleline) {
-            $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", str_replace('role ','',$role),$roleline);
+            $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", esc_html( str_replace('role ','',$role) ), $roleline );
         }
     }
     } 
@@ -822,7 +840,7 @@ function wpt_minutes_from_history($history_post_id = '') {
 			$participant[] = $user->display_name;
 		}
         $label = esc_html__('Held a role','rsvpmaker-for-toastmasters');
-        $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", $label,implode(', ',$participant));
+        $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", $label, esc_html( implode(', ',$participant) ) );
 	}
 	if ( ! empty( $attended ) ) {
 		foreach ( $attended as $user_id ) {
@@ -831,7 +849,7 @@ function wpt_minutes_from_history($history_post_id = '') {
     			$showed_up[] = $name;
 		}
         $label = esc_html__('No role but marked present','rsvpmaker-for-toastmasters');
-        $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", $label,implode(', ',$showed_up));
+        $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", $label, esc_html( implode(', ',$showed_up) ) );
 	}
     $total_attendance = 0;
     if(!empty($showed_up))
@@ -839,7 +857,7 @@ function wpt_minutes_from_history($history_post_id = '') {
     if(!empty($participant))
         $total_attendance += sizeof($participant);
     
-    $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", esc_html__('Total attendance','rsvpmaker-for-toastmasters'),$total_attendance);
+    $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", esc_html__('Total attendance','rsvpmaker-for-toastmasters'), absint( $total_attendance ) );
 	$members   = array();
 	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
 	foreach ( $blogusers as $user ) {    
@@ -852,7 +870,7 @@ function wpt_minutes_from_history($history_post_id = '') {
     if(!empty($absent)) {
         ksort( $absent );
         $label = esc_html__('Absent','rsvpmaker-for-toastmasters');
-        $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", $label,implode(', ',$absent));
+        $content .= sprintf("<!-- wp:paragraph -->\n<p><strong>%s:</strong> %s</p>\n<!-- /wp:paragraph -->\n\n", $label, esc_html( implode(', ',$absent) ) );
     }
     $content = $notes . $content;
     //wp_die($debug.$content);
@@ -917,9 +935,13 @@ function wp4t_tm_history_lastdid() {
     $m = [];
     $members = wp4t_get_club_members();
     foreach($members as $member) {
-        $m[] = $member->ID;
+        $m[] = absint( $member->ID );
     }
-    $sql = "SELECT * FROM $history_table WHERE user_id IN (".implode(',',$m).") AND datetime > DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 YEAR) ORDER BY datetime";
+    if ( empty( $m ) ) {
+        return [];
+    }
+    $placeholders = implode( ',', array_fill( 0, count( $m ), '%d' ) );
+    $sql = $wpdb->prepare( "SELECT * FROM $history_table WHERE user_id IN ($placeholders) AND datetime > DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 YEAR) ORDER BY datetime", ...$m );
     try {
         $wpdb->show_errors(false);
         $results = $wpdb->get_results($sql);

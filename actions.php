@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action('init','wp4t_init_actions');
 function wp4t_init_actions() {
 	wp4t_role_array();

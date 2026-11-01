@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $post, $current_user, $wpdb;
 show_admin_bar( false );
 $is_timer      = false;
@@ -16,7 +20,7 @@ function wp4t_timer_display_time_stoplight( $content, $name, $speechid ) {
 function wp4t_timer_get_background_image( $key ) {
 	global $wpdb;
 	$o       = '';
-	$results = $wpdb->get_results( "SELECT guid, post_title from $wpdb->posts where post_type='attachment' and post_title like '%$key%' " );
+	$results = $wpdb->get_results( $wpdb->prepare("SELECT guid, post_title from $wpdb->posts where post_type=%s and post_title like %s", 'attachment', '%'.$key.'%') );
 	foreach ( $results as $row ) {
 		$o .= sprintf( '<option value="%s">%s</option>', esc_url( $row->guid ), esc_html( $row->post_title ) );
 	}
@@ -42,7 +46,7 @@ function wp4t_timer_get_stoplight_options( $name, $green, $red, $speechid = '' )
 		return sprintf( '<option value="%s|%s|%s|%s|%s">%s (%s - %s)</option>', esc_attr( $name ), esc_attr( $green ), esc_attr( $yellow ), esc_attr( $red ), esc_attr( $speechid ), esc_html( $name ), esc_html( $green ), esc_html( $red ) );
 }
 if ( is_user_logged_in() ) {
-	$sql      = "SELECT * FROM `$wpdb->postmeta` where post_id=" . $post->ID . '  AND meta_value=' . $current_user->ID . " AND meta_key LIKE '_role_%' ";
+	$sql      = $wpdb->prepare("SELECT * FROM `$wpdb->postmeta` where post_id=%d AND meta_value=%d AND meta_key LIKE %s", $post->ID, $current_user->ID, '_role_%');
 	$role_row = $wpdb->get_row( $sql );
 	if ( $role_row ) {
 		$role = trim( preg_replace( '/[^A-Za-z]/', ' ', $role_row->meta_key ) );

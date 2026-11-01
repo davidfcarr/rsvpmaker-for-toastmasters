@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp4t_add_contest_userlink( $user_id, $link, $post_id = 0 ) {
 	global $post;
 	if ( ! $post_id && isset( $post->ID ) ) {
@@ -179,7 +183,7 @@ function wpt_mycontests() {
 	$output    = $past = '';
 	$displayed = array();
 	$now       = time();
-	$results   = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND meta_value=%d ORDER BY meta_id", $current_user->ID ) );
+	$results   = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key=%s AND meta_value=%d ORDER BY meta_id", 'contest_user', $current_user->ID ) );
 	foreach ( $results as $row ) {
 		if ( in_array( $row->post_id, $displayed ) ) {
 			continue;
@@ -390,7 +394,7 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 		if ( ! empty( $contest_scoring ) ) {
 			update_post_meta( $post->ID, 'toast_contest_name', $scoring_index );
 			update_post_meta( $post->ID, 'toast_contest_scoring', $contest_scoring );
-			printf('<p>Record New contest scoring %s, %d</p>',esc_html( var_export($contest_scoring,true) ),$post->ID);
+			printf('<p>Record New contest scoring %s, %d</p>', esc_html( var_export($contest_scoring,true) ), intval($post->ID));
 			update_post_meta( $post->ID, 'toast_timing', $timing );
 			update_post_meta( $post->ID, 'tm_contest_dashboard_users', $default_dashboard_users );
 			wp4t_add_contest_userlink( $current_user->ID, add_query_arg('scoring','dashboard',get_permalink($post->ID)), $post->ID );
@@ -733,7 +737,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			}
 		}
 		foreach ( $order as $index => $next ) {
-			printf( '<div>#%d %s</div>', $index + 1, esc_html( $next ) );
+			printf( '<div>#%d %s</div>', intval($index) + 1, esc_html( $next ) );
 		}
 	}
 	if ( isset( $_POST['ballot_no_password'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
@@ -787,7 +791,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		$practice_judges  = get_post_meta( $practice_contest, 'tm_scoring_judges', true );
 		$update_practice = false;
 		$checked = checked( ! $nolinks, true, false );
-		echo '<h2>' . esc_html__( 'Voting Links', 'rsvpmaker-for-toastmasters' ) . '</h2><p><input type="checkbox" id="showlinks" value="1" ' . $checked . ' /> ' . esc_html__( 'Show Links', 'rsvpmaker-for-toastmasters' ) . ' </p><p class="votinglink">' . esc_html__( 'Share these personalized voting links with the judges.', 'rsvpmaker-for-toastmasters' ) . ' </p> ';
+		echo '<h2>' . esc_html__( 'Voting Links', 'rsvpmaker-for-toastmasters' ) . '</h2><p><input type="checkbox" id="showlinks" value="1" ' . wp_kses_post( $checked ) . ' /> ' . esc_html__( 'Show Links', 'rsvpmaker-for-toastmasters' ) . ' </p><p class="votinglink">' . esc_html__( 'Share these personalized voting links with the judges.', 'rsvpmaker-for-toastmasters' ) . ' </p> ';
 		wpt_contest_emaillinks_post();
 		if ( empty( $_POST['email_link'] ) ) {
 			echo '<p>To send these links by email, see the Email Links tab, below.</p>';
@@ -853,7 +857,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			update_post_meta( $practice_contest, 'tm_scoring_judges', $practice_judges );
 		}
 		if ( ! empty( $other_judges ) ) {
-			printf( '<p>%d judges only registered for other contest</p>', sizeof( $other_judges ) );
+			printf( '<p>%d judges only registered for other contest</p>', intval( sizeof( $other_judges ) ) );
 		}
 		echo '<div class="votinglink">';
 		$timer_code = get_post_meta( $post->ID, 'tm_timer_code', true );
@@ -1010,13 +1014,13 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 						$name            = wp4t_get_member_name( $value );
 						$open            = 'Open';
 						$selected_option = sprintf( '<option value="%s">%s</option>', esc_attr($user), esc_html($name) );
-						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /> %s<br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_html($name), esc_attr($index), $s, esc_attr($index) );
+						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /> %s<br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_html($name), esc_attr($index), wp_kses_post($s), esc_attr($index) );
 					} else {
 						$user = 0;
 						$name = $value;
 						$open = 'Guest';
 						$email = get_post_meta($post->ID,'judge_email'.$index, true);
-						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /><input type="text" name="judge_name[%s]" value="%s" /><br /><input type="text" name="judge_email[%s]" value="%s" /><br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_attr($index), esc_attr($name), esc_attr($index), esc_attr($email), esc_attr($index), $s, esc_attr($index) );
+						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /><input type="text" name="judge_name[%s]" value="%s" /><br /><input type="text" name="judge_email[%s]" value="%s" /><br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_attr($index), esc_attr($name), esc_attr($index), esc_attr($email), esc_attr($index), wp_kses_post($s), esc_attr($index) );
 					}
 				}
 			}
@@ -1351,8 +1355,8 @@ function toast_scoring_sheet() {
 				$dashboard_users = array();
 			}
 			if ( empty( $ballot_no_password ) && ( $current_user->ID != $judge_name ) && ! in_array( $current_user->ID, $dashboard_users ) ) {
-				echo wpt_mycontests();
-				printf( '<p>You must <a href="%s">login</a> to access this judge\'s voting form. %d</p>', esc_url(wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) )), $post->ID);
+				echo wp_kses_post( wpt_mycontests() );
+				printf( '<p>You must <a href="%s">login</a> to access this judge\'s voting form. %d</p>', esc_url(wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) )), intval($post->ID));
 				return;
 			}
 			$judge_name = wp4t_get_member_name( $judge_name );
@@ -1405,7 +1409,7 @@ function toast_scoring_sheet() {
 		}
 		$message = esc_html__('My choices: ', 'rsvpmaker-for-toastmasters');
 		foreach ( $votes as $index => $vote ) {
-			printf( '<p>#%d %s</p>', $index + 1, esc_html( $vote ) );
+			printf( '<p>#%d %s</p>', intval($index) + 1, esc_html( $vote ) );
 			$message .= '#'.($index+1).' '.esc_html($vote).' ';
 			printf( '<input type="hidden" name="vote[]" value="%s">', esc_attr( $vote ) );
 			if ( empty( $vote ) ) {
@@ -1456,7 +1460,7 @@ function toast_scoring_sheet() {
 		if ( empty( $name ) ) {
 			continue;
 		}
-		printf( '<h3>Contestant #%d %s</h3><input type="hidden" id="contestant%d" value="%s">', $index + 1, esc_html($name), esc_html($index), esc_attr($name) );
+		printf( '<h3>Contestant #%d %s</h3><input type="hidden" id="contestant%d" value="%s">', intval($index) + 1, esc_html($name), esc_attr($index), esc_attr($name) );
 		echo "\n";
 		echo '<table><tr><th class="criteria">Criteria</th><th class="max">Max</th><th class="score">Score</th></tr>';
 		echo "\n";
@@ -1592,7 +1596,7 @@ $myusers_indexed = array();
 function wp4t_check_contest_collaborators() {
 	global $wpdb, $current_user, $myusers_indexed;
 	$myusers = array();
-	$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND meta_value=%d ORDER BY meta_id", $current_user->ID ) );
+	$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key=%s AND meta_value=%d ORDER BY meta_id", 'contest_user', $current_user->ID ) );
 	foreach ( $results as $row ) {
 		$sql       = $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND post_id=%d", $row->post_id );
 		$myresults = $wpdb->get_results( $sql );
@@ -1891,7 +1895,7 @@ function wp4t_contest_user_list_top( $judges, $timer_user, $dashboard_users ) {
 	}
 	$initial = $team;
 	if ( empty( $team ) ) {
-		$sql     = $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='tm_contest_dashboard_users' AND meta_value LIKE %s AND post_id != %d", '%"' . $current_user->ID . '"%', $post->ID );
+		$sql     = $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key=%s AND meta_value LIKE %s AND post_id != %d", 'tm_contest_dashboard_users', '%"' . $current_user->ID . '"%', $post->ID );
 		$results = $wpdb->get_results( $sql );
 		if ( $results ) {
 			foreach ( $results as $row ) {

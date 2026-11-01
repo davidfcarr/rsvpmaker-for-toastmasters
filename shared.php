@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! function_exists( 'dcarr_kses_form' ) ) {
 	function dcarr_kses_form() {
 		return array_merge(

@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /*
 Plugin Name: RSVPMaker for Toastmasters
 Plugin URI: http://wp4toastmasters.com

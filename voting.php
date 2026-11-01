@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $wpdb, $post, $rsvp_options, $current_user, $wp_styles;
 foreach( $wp_styles->queue as $style ) {
     if($style != 'admin-bar')
@@ -292,7 +296,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
         foreach($speakers as $speaker)
             printf('<div><input type="checkbox" name="candidates[]" value="%s" ' . checked( true, true, false ) . '> %s</div>', esc_attr((string) $speaker), esc_html((string) $speaker));
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-        printf('<div id="moreprompt%d"><a href="#" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
+        printf('<div id="moreprompt%d"><a href="#" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', intval( $more ), intval( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), intval( $more ) );
         $more++;
         for($i=0; $i < 10; $i++)
             echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
@@ -324,7 +328,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     foreach($evaluators as $evaluator)
         printf('<div><input type="checkbox" name="candidates[]" value="%s" ' . checked( true, true, false ) . '> %s</div>', esc_attr((string) $evaluator), esc_html((string) $evaluator));
     echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', intval( $more ), intval( $more ), intval( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), intval( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
@@ -339,7 +343,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     printf('<h2>%s</h2>', esc_html__('Set up vote for Table Topics Speaker','rsvpmaker-for-toastmasters'));
     for($i=0; $i < 5; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', intval( $more ), intval( $more ), intval( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), intval( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
@@ -359,7 +363,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
             printf('<h2>%s</h2>', esc_html__('Set up vote for', 'rsvpmaker-for-toastmasters') . ' ' . esc_html($contest));
             for($i=0; $i < 10; $i++)
                 echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-            printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">',$more,$more,$more, esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), $more);
+            printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', intval( $more ), intval( $more ), intval( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), intval( $more ) );
             $more++;
             for($i=0; $i < 10; $i++)
                 echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
@@ -373,7 +377,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     echo '<h2>' . esc_html__('Custom', 'rsvpmaker-for-toastmasters') . '</h2><p>' . esc_html__('Label:', 'rsvpmaker-for-toastmasters') . ' <input type="text" name="openvotes" value="' . esc_attr__('Other Vote for Member', 'rsvpmaker-for-toastmasters') . '"></p><p>' . esc_html__('Choices', 'rsvpmaker-for-toastmasters') . '</p>';
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', intval( $more ), intval( $more ), intval( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), intval( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
@@ -385,7 +389,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     echo '<h2>' . esc_html__('Custom', 'rsvpmaker-for-toastmasters') . '</h2><p>' . esc_html__('Label:', 'rsvpmaker-for-toastmasters') . ' <input type="text" name="openvotes" value="' . esc_attr__('Other Procedural Vote', 'rsvpmaker-for-toastmasters') . '"></p><p>' . esc_html__('Choices', 'rsvpmaker-for-toastmasters') . '</p>';
     echo '<div><input class="candidates" type="text" name="candidates[]" value="Yes"></div>';
     echo '<div><input class="candidates" type="text" name="candidates[]" value="No"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', intval( $more ), intval( $more ), intval( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), intval( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
@@ -425,7 +429,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     
     printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
     echo '<h2>' . esc_html__('Switch Vote Counter Role to Another Member', 'rsvpmaker-for-toastmasters') . '</h2>';
-    echo wp4t_awe_user_dropdown( 'switch_vote_counter', 0, true, 'Select Member' );
+    echo wp_kses_post( wp4t_awe_user_dropdown( 'switch_vote_counter', 0, true, 'Select Member' ) );
     rsvpmaker_nonce();
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
@@ -433,7 +437,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     echo '<p>' . esc_html__('Clear', 'rsvpmaker-for-toastmasters') . ' <input type="checkbox" name="clearvotes" value="1" checked /> ' . esc_html__('Votes', 'rsvpmaker-for-toastmasters') . ' <input type="checkbox" name="clearballots" value="1" checked /> ' . esc_html__('Ballots', 'rsvpmaker-for-toastmasters') . '</p>';
     rsvpmaker_nonce();
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
-    echo '<h2>' . esc_html__('Audit', 'rsvpmaker-for-toastmasters') . '</h2>' . $audit . '<br>' . esc_html($auditsql);
+    echo '<h2>' . esc_html__('Audit', 'rsvpmaker-for-toastmasters') . '</h2>' . wp_kses_post( $audit ) . '<br>' . esc_html($auditsql);
 } // end vote counter controls
 $open = get_post_meta($post->ID,'openvotes'); // get array
 if(is_array($open)) {
@@ -534,7 +538,7 @@ $( '#votecheck' ).text( 'START/STOP VOTE COUNT' );
 				$( '#score_status' ).html( 'Checking for new scores ...' );
 				console.log( 'checking for scores' );
 				$.get(
-					<?php echo "'".rest_url('rsvptm/v1/regularvoting/').$post->ID."'"; ?>,
+					<?php echo "'" . esc_url( rest_url( 'rsvptm/v1/regularvoting/' ) . intval( $post->ID ) ) . "'"; ?>,
 					function( data ) {
 						$( "#scores" ).html( data );
 						$( '#score_status' ).html( 'Updated' );

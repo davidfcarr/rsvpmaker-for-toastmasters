@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function register_rsvptoast_exporter( $exporters ) {
 	$exporters['rsvpmaker-for-toastmasters'] = array(
 		'exporter_friendly_name' => esc_html__( 'RSVPMaker for Toastmasters' ),
@@ -23,7 +27,7 @@ function rsvptoast_exporter( $email_address, $page = 1 ) {
 	$user = get_user_by( 'email', $email_address );
 	if ( empty( $user->ID ) ) {
 		$group_label = 'Toastmasters Profile Fields (archived)';
-		$sql         = 'SELECT * FROM ' . $wpdb->prefix . "users_archive WHERE email='$email_address'";
+		$sql         = $wpdb->prepare('SELECT * FROM ' . $wpdb->prefix . "users_archive WHERE email=%s", $email_address);
 		$row         = $wpdb->get_row( $sql );
 		if ( ! empty( $row->data ) ) {
 			$userdata = (array) unserialize( $row->data );
@@ -115,7 +119,7 @@ function rsvptoast_exporter( $email_address, $page = 1 ) {
 // other data is metadata attached to user record, but we should delete the user archive
 function rsvptoast_eraser( $email_address, $page = 1 ) {
 	global $wpdb;
-	$sql = 'DELETE FROM ' . $wpdb->prefix . "users_archive WHERE email='$email_address'";
+	$sql = $wpdb->prepare('DELETE FROM ' . $wpdb->prefix . "users_archive WHERE email=%s", $email_address);
 	$wpdb->query( $sql );
 	return array(
 		'items_removed'  => true,

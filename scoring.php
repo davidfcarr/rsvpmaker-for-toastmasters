@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -114,7 +119,7 @@ body {
 <div id="scorebody">
 <?php
 if ( isset( $_REQUEST['scoring'] ) ) {
-	echo toast_contest( $_REQUEST['scoring'] );
+	echo wp_kses_post( toast_contest( sanitize_text_field( $_REQUEST['scoring'] ) ) );
 }
 ?>
 </div>

@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp4t_setup_wizard_no_distrations() {
 	if ( ! empty( $_GET['page'] ) && ( $_GET['page'] == 'wp4t_setup_wizard' ) ) {
 		remove_all_actions( 'admin_notices' );
@@ -189,7 +193,7 @@ p {
 					$update['ID'] = $post_id;
 					$result = wp_update_post( $update );
 					if ( empty( $updated_date ) ) {
-						$updated_date = $wpdb->get_var( "SELECT post_modified from $wpdb->posts WHERE ID=" . $post_id );
+						$updated_date = $wpdb->get_var( $wpdb->prepare("SELECT post_modified from $wpdb->posts WHERE ID=%d", $post_id) );
 					}
 					update_post_meta( $post_id, '_updated_from_template', $updated_date );
 					update_post_meta( $post_id, '_rsvp_on', $rsvp );
@@ -526,9 +530,9 @@ function wpt_wizard_prompt() {
 		$cleared = array();
 	}
 	$message = '<div>';
-	$message .= sprintf( '<h2>Try the <a href="%s">Club Website Setup Wizard</a></h2>', admin_url( 'admin.php?page=wp4t_setup_wizard' ) );
-	$message .= sprintf( '<p>Use the <a href="%s">setup wizard</a> to quickly tweak your agenda, invite others to test the site, and begin using your club website productively.</p>', admin_url( 'admin.php?page=wp4t_setup_wizard' ) );
+	$message .= sprintf( '<h2>Try the <a href="%s">Club Website Setup Wizard</a></h2>', esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard' ) ) );
+	$message .= sprintf( '<p>Use the <a href="%s">setup wizard</a> to quickly tweak your agenda, invite others to test the site, and begin using your club website productively.</p>', esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard' ) ) );
 	$message .= '</div>';
-	echo rsvptoast_admin_notice_format( $message, 'wizard', $cleared, 'info' );
+	echo wp_kses_post( rsvptoast_admin_notice_format( $message, 'wizard', $cleared, 'info' ) );
 }
 add_action( 'admin_notices', 'wpt_wizard_prompt', -5 );

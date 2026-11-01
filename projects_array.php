@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $projects['COMPETENT COMMUNICATION 1']      = esc_html__( '1. The Ice Breaker', 'rsvpmaker-for-toastmasters' );
 $project_times['COMPETENT COMMUNICATION 1'] = 6;
 $display_times['COMPETENT COMMUNICATION 1'] = '4 - 6 minutes';

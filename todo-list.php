@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode('wp4t_todolist','wp4t_todolist_short');
 function wp4t_todolist_short () {
     $blog_id = (is_multisite()) ? get_current_blog_id() : 1;
@@ -7,12 +11,12 @@ function wp4t_todolist_short () {
 }
 function wp4t_todolist_screen() {
     $blog_id = (is_multisite()) ? get_current_blog_id() : 1;
-    echo wp4t_todolist($blog_id);
+    echo wp_kses_post( wp4t_todolist($blog_id) );
     if(isset($_GET['weekly_reminder'])) {
         wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'wp4t_todolist_cron', array($blog_id, true) );
     }
     elseif(! wp_next_scheduled ( 'wp4t_todolist_cron', array($blog_id, true) )) {
-        printf('<p><a href="%s">Send Weekly Reminder</a></p>',admin_url('admin.php?page=wp4t_todolist_screen&weekly_reminder=1'));
+        printf('<p><a href="%s">Send Weekly Reminder</a></p>', esc_url( admin_url('admin.php?page=wp4t_todolist_screen&weekly_reminder=1') ));
     }
 }
 function wp4t_todolist($blog_id, $send = false) {

@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /*
 Adapted from a code sample by Ohad Raz, http://generatewp.com
 */

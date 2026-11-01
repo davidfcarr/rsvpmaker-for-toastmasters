@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 
 function wp4t_import_fth_content($title,$content,$rewrite,$return = false) {
     global $site;
@@ -273,7 +277,7 @@ function wp4t_grab_fth_content($s, $page = '') {
             $line = str_replace('<','[',$line);
             $line = str_replace('>',']',$line);
             $line = str_replace("'",'"',$line);
-            printf('<p>Imported iframe %s</p>',htmlentities($line));
+            printf('<p>Imported iframe %s</p>', esc_html( htmlentities($line) ) );
             $html .= '<!-- wp:group {"layout":{"type":"constrained"}} --><div class="wp-block-group"><!-- wp:shortcode -->'.$line.'<!-- /wp:shortcode --></div><!-- /wp:group -->'."\n";            
         }
         elseif(strpos($line,'<table') !== false || strpos($line,'<ol') !== false  || strpos($line,'<ul') !== false) {
@@ -335,7 +339,7 @@ function wp4t_grab_fth_content($s, $page = '') {
                 $update['ID'] = $front_id;
                 $result = wp_update_post($update);    
             }
-            printf('<h1>Home Page</h1><p>Updating home page. <a href="%s" target="_blank">Edit</a></p>',admin_url("post.php?post=$front_id&action=edit"));    
+            printf('<h1>Home Page</h1><p>Updating home page. <a href="%s" target="_blank">Edit</a></p>', esc_url( admin_url("post.php?post=$front_id&action=edit") ) );    
         } else {
             $update['post_title'] = 'Imported Home Page';
             $update['post_type'] = 'page';
@@ -361,7 +365,7 @@ function wp4t_grab_fth_content($s, $page = '') {
         if('/meetourmembers.html'== $link) {
             preg_match_all('/<img.*?>/',$inner,$matches);
             if(!empty($matches) && !empty($matches[0])) {
-                printf('<p>%d membership page images saved to <a href="%s" target="_blank">media library</a></p>',sizeof($matches[0]),admin_url('upload.php'));
+                printf('<p>%d membership page images saved to <a href="%s" target="_blank">media library</a></p>', intval( sizeof($matches[0]) ), esc_url( admin_url('upload.php') ) );
             }
         }
         else {
@@ -443,7 +447,7 @@ function wp4t_fth_importer_image($img) {
             return $imghtml;
         }
         else
-            printf('<p><strong>Error importing image %s</strong><br />%s</p>',esc_html($image_slug).'_'.$imgcount.'.png',$src);
+            printf('<p><strong>Error importing image %s</strong><br />%s</p>', esc_html( $image_slug.'_'.$imgcount.'.png' ), esc_html( $src ) );
     }
     else {
         $download_images .= sprintf('<span style="display: inline-block; margin: 10px;"><a href="%s" download="%s.png" target="_blank">%s</a></span>',$match[1], $image_slug.'_'.$imgcount, $image);
@@ -468,13 +472,13 @@ function wp4t_fth_importer_docs_options() {
 add_action('admin_init','wp4t_fth_importer_docs_options');
 function wp4t_fth_importer_docs($atts = array()) {
     $action = admin_url('admin.php?page=wp4t_fth_importer_docs');
-    $agenda_action = $action . '&import_agenda=1';
-    $setup_wizard = sprintf(' Setup Wizard: <a href="%s">User Accounts</a> | <a href="%s">Next Steps</a>',admin_url('admin.php?page=wp4t_setup_wizard&setup_wizard=1'),admin_url('admin.php?page=wp4t_setup_wizard&setup_wizard=2'));
+    $agenda_action = esc_url( $action . '&import_agenda=1' );
+    $setup_wizard = sprintf(' Setup Wizard: <a href="%s">User Accounts</a> | <a href="%s">Next Steps</a>', esc_url( admin_url('admin.php?page=wp4t_setup_wizard&setup_wizard=1') ), esc_url( admin_url('admin.php?page=wp4t_setup_wizard&setup_wizard=2') ) );
     
     if(isset($_GET['import_agenda']))
-        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Agenda Content</h1><p>Or Switch to <a href="%s">Import Web Page Content</a>. %s</p></div>',$action,$setup_wizard);
+        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Agenda Content</h1><p>Or Switch to <a href="%s">Import Web Page Content</a>. %s</p></div>', esc_url( $action ), wp_kses_post( $setup_wizard ) );
     else {
-        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Web Page Content</h1><p>Or Switch to <a href="%s">Import Agenda Content</a>. %s</p></div>',$agenda_action,$setup_wizard);
+        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Web Page Content</h1><p>Or Switch to <a href="%s">Import Agenda Content</a>. %s</p></div>', esc_url( $agenda_action ), wp_kses_post( $setup_wizard ) );
         echo '<div style="padding: 20px; text-align: center; color: red;" ><p>The website content importer seems to be experiencing issues with the latest version of Free Toast Host. You still have the option of trying to import agenda content.</p></div>';
     }
 	$toast_roles = array(
@@ -506,9 +510,10 @@ if(isset($_POST['content'])){
     wp4t_import_fth_content($title,$content,$rewrite);
 }
 if(isset($_POST['src'])){
-    echo $src = sanitize_text_field($_POST['src']);
+    $src = sanitize_text_field($_POST['src']);
+    echo esc_url( $src );
     $code = wp4t_fth_importer_image($src);
-    printf('<p>%s<br>%s</p>',$code,htmlentities($code));
+    printf('<p>%s<br>%s</p>', wp_kses_post( $code ), esc_html( htmlentities($code) ) );
 }
   if (!function_exists('is_plugin_active')) {
     include_once(ABSPATH . 'wp-admin/includes/plugin.php');
@@ -577,7 +582,7 @@ if(isset($_POST['src'])){
                 $update['ID'] = $post_id;
                 $result = wp_update_post( $update );
                 if ( empty( $updated_date ) ) {
-                    $updated_date = $wpdb->get_var( "SELECT post_modified from $wpdb->posts WHERE ID=" . $post_id );
+                    $updated_date = $wpdb->get_var( $wpdb->prepare("SELECT post_modified from $wpdb->posts WHERE ID=%d", $post_id) );
                 }
                 update_post_meta( $post_id, '_updated_from_template', $updated_date );
                 update_post_meta( $post_id, '_rsvp_on', $rsvp );
@@ -591,7 +596,7 @@ if(isset($_POST['src'])){
         update_option( 'wp4toastmasters_enable_sync', $sync );
         $permalink = (empty($toupdate)) ? get_permalink($template_id) : get_permalink($toupdate[0]);
         
-        printf('<div class="notice notice-success"><h3>Agenda Saved, %d events updated</h3><a href="%s">View Signup Form</a> | <a href="%s">Edit</a>.</p></div>',sizeof($toupdate),$permalink,admin_url("post.php?post=$template_id&action=edit"));
+        printf('<div class="notice notice-success"><h3>Agenda Saved, %d events updated</h3><a href="%s">View Signup Form</a> | <a href="%s">Edit</a>.</p></div>', intval( sizeof($toupdate) ), esc_url( $permalink ), esc_url( admin_url("post.php?post=$template_id&action=edit") ) );
         return;
     }
     
@@ -666,10 +671,10 @@ if(isset($_POST['src'])){
                 if((strpos($rolematch[1],'Theme') !== false) || (strpos($rolematch[1],'Word of') !== false) || (strpos($rolematch[1],'Words of') !== false))
                     $inputs[$index] = sprintf('<p><input type="text" name="item[%d]" value="%s" /> Minutes <input type="text" name="item_time[%d]" value="%d" /><br /><input type="radio" name="item_type[%d]" value="role" /> Meeting Role <input type="radio" name="item_type[%d]" value="wp4t_agenda_note" /> Agenda Note <input type="radio" name="item_type[%d]" value="wp4t_editable_note" checked /> Editable Note <input type="radio" name="item_type[%d]" value="skip" /> Skip</p>',$index,esc_attr($rolematch[1]),$index,$minutes[1],$index,$index,$index,$index) . sprintf('<p><textarea cols="80" rows="3" name="note[%d]">%s</textarea></p>',$index,$note);
                 else
-                    $inputs[$index] = sprintf('<p><input type="text" name="item[%d]" value="%s" /> Minutes <input type="text" name="item_time[%d]" value="%d" /><br /><input type="radio" name="item_type[%d]" value="role" /> Meeting Role <input type="radio" name="item_type[%d]" value="wp4t_agenda_note" checked /> Agenda Note <input type="radio" name="item_type[%d]" value="wp4t_editable_note" /> Editable Note <input type="radio" name="item_type[%d]" value="skip" /> Skip</p>',$index,esc_attr($rolematch[1]),$index,$minutes[1],$index,$index,$index,$index) . sprintf('<p><textarea cols="80" rows="3" name="note[%d]">%s</textarea></p>',$index,$note);
+                    $inputs[$index] = sprintf('<p><input type="text" name="item[%d]" value="%s" /> Minutes <input type="text" name="item_time[%d]" value="%d" /><br /><input type="radio" name="item_type[%d]" value="role" /> Meeting Role <input type="radio" name="item_type[%d]" value="wp4t_agenda_note" checked /> Agenda Note <input type="radio" name="item_type[%d]" value="wp4t_editable_note" /> Editable Note <input type="radio" name="item_type[%d]" value="skip" /> Skip</p>', $index, esc_attr($rolematch[1]), $index, intval($minutes[1]), $index, $index, $index, $index) . sprintf('<p><textarea cols="80" rows="3" name="note[%d]">%s</textarea></p>', $index, esc_textarea($note));
             }
         }
-        echo implode("\n",$inputs);
+        echo wp_kses_post( implode("\n", $inputs) );
         $templates = rsvpmaker_get_templates();
         $template_id = get_option( 'default_toastmasters_template' );
         if ( $template_id ) {    
@@ -713,8 +718,8 @@ if(isset($_GET['import_agenda'])) {
         echo '<p><button>Submit</button></p>';
     echo '</form>';
     echo "<h1>Instructions</h1>";
-    printf('<p>From the FreeToastHost admin console, navigate to Meeting Agenda Settings and choose the agenda template you want to copy.</p><p><img width="500" src="%s" /></p>',plugins_url( 'images/toastmost-import-agenda.png', __FILE__ ));
-    printf('<p>Copy all content displayed and paste it into the text box above. On Windows, the copy all command is CTRL + A; on Macs, Command (âŒ˜) + A.</p><p>Do not worry about copying too much. The import tool will filter for just the agenda content.</p><p><img width="500" src="%s" /></p>',plugins_url( 'images/fth-copyall.png', __FILE__ ));
+    printf('<p>From the FreeToastHost admin console, navigate to Meeting Agenda Settings and choose the agenda template you want to copy.</p><p><img width="500" src="%s" /></p>', esc_url( plugins_url( 'images/toastmost-import-agenda.png', __FILE__ ) ) );
+    printf('<p>Copy all content displayed and paste it into the text box above. On Windows, the copy all command is CTRL + A; on Macs, Command (âŒ˜) + A.</p><p>Do not worry about copying too much. The import tool will filter for just the agenda content.</p><p><img width="500" src="%s" /></p>', esc_url( plugins_url( 'images/fth-copyall.png', __FILE__ ) ) );
 } // end import agenda UI
 else {
     global $wpdb;
@@ -722,7 +727,7 @@ else {
         $update['ID'] = get_option('page_on_front');
         $update['post_content'] = toastmost_starter_club_homepage();
         wp_update_post($update);
-        printf('<p>Home page reset. <a href="%s">Edit</a></p>',admin_url("post.php?post=$front_id&action=edit"));
+        printf('<p>Home page reset. <a href="%s">Edit</a></p>', esc_url( admin_url("post.php?post=$front_id&action=edit") ) );
         $wpdb->query("delete from $wpdb->postmeta where meta_key='fth_draft'");
         $results = [];
     }
@@ -734,10 +739,10 @@ else {
     foreach($results as $row) {
         $post = get_post($row->post_id);
         if($post && $post->post_status == 'draft') {
-            printf('<p>Imported content <strong>%s</strong> saved as draft. <a href="%s" target="_blank">Edit as a blog post</a> or <a href="%s" target="_blank">Edit as a page</a></p>',$post->post_title,admin_url("post.php?post=$post->ID&action=edit&change_post_type=post"),admin_url("post.php?post=$post->ID&action=edit&change_post_type=page"));
+            printf('<p>Imported content <strong>%s</strong> saved as draft. <a href="%s" target="_blank">Edit as a blog post</a> or <a href="%s" target="_blank">Edit as a page</a></p>', esc_html( $post->post_title ), esc_url( admin_url("post.php?post=$post->ID&action=edit&change_post_type=post") ), esc_url( admin_url("post.php?post=$post->ID&action=edit&change_post_type=page") ) );
         }
         if($post && $post->post_status == 'publish') {
-            printf('<p>Imported content <strong>%s</strong> published. <a href="%s" target="_blank">Edit</a></a></p>',$post->post_title,admin_url("post.php?post=$post->ID&action=edit"));
+            printf('<p>Imported content <strong>%s</strong> published. <a href="%s" target="_blank">Edit</a></a></p>', esc_html( $post->post_title ), esc_url( admin_url("post.php?post=$post->ID&action=edit") ) );
         }
     }    
 ?>
@@ -762,7 +767,7 @@ else {
     }
     
     if(function_exists('toastmost_starter_club_homepage') && current_user_can('manage_network')) {
-        printf('<p style="margin-top: 100px;"><a href="%s">Reset</a></p>',admin_url('admin.php?page=wp4t_fth_importer_docs&reset=1'));
+        printf('<p style="margin-top: 100px;"><a href="%s">Reset</a></p>', esc_url( admin_url('admin.php?page=wp4t_fth_importer_docs&reset=1') ) );
     }
 }
 function wp4t_fth_importer_image_size() {
@@ -775,7 +780,7 @@ function wp4t_fth_importer_image_size() {
 function wp4t_fth_importer_insert_attachment_from_url( $url, $file_name, $parent_post_id = null ) {
     ob_start();
     global $wpdb;
-    $sql = "SELECT ID from $wpdb->posts WHERE guid LIKE '%".$file_name."' ";
+    $sql = $wpdb->prepare("SELECT ID from $wpdb->posts WHERE guid LIKE %s", '%'.$file_name.'%');
     $existing = $wpdb->get_var($sql);
     if($existing)
     {

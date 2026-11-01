@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <html lang="en-US" >
 <head>
 	<meta charset="UTF-8" />

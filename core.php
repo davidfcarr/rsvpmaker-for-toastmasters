@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wpt_tmminutes_sanitize_visibility( $visibility ) {
 	$visibility = is_string( $visibility ) ? strtolower( trim( $visibility ) ) : 'default';
 	$allowed = array( 'default', 'public', 'editors' );
@@ -623,7 +627,7 @@ echo '<p>'.wp_kses_post(wp4t_club_member_mailto()).'</p>';
 
 				$permalink    = rsvpmaker_permalink_query( $row->postID );
 
-				$sql          = "SELECT * FROM `$wpdb->postmeta` where post_id=" . $row->postID . '  AND meta_value=' . $current_user->ID . " AND meta_key LIKE '_role%' ";
+				$sql = $wpdb->prepare("SELECT * FROM `$wpdb->postmeta` where post_id=%d AND meta_value=%d AND meta_key LIKE %s ", $row->postID, $current_user->ID, $wpdb->esc_like('_role%'));
 
 				$role_results = $wpdb->get_results( $sql );
 
@@ -2400,7 +2404,7 @@ function wp4t_reconcile_roleblock( $atts ) {
 
 	for ( $i = $start; $i < ( $count + $start ); $i++ ) {
 
-		$sql = "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id WHERE post_id=$post->ID AND role='$role' AND rolecount=$i ";
+		$sql = $wpdb->prepare("SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id WHERE post_id=%d AND role=%s AND rolecount=%d ", $post->ID, $role, $i);
 
 		$row = $wpdb->get_row($sql);
 
@@ -3822,17 +3826,17 @@ function wp4t_speech_progress() {
 
 	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
 
-	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key LIKE '_role_Speaker%' AND a2.meta_value=" . $user_id . ' 
+	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key LIKE '_role_Speaker%' AND a2.meta_value=%d
 
 	 WHERE date < CURDATE()
 
-	 ORDER BY date DESC';
+	 ORDER BY date DESC";
 
-	$results = $wpdb->get_results( $sql );
+	$results = $wpdb->get_results( $wpdb->prepare( $sql, $user_id ) );
 
 	foreach ( $results as $row ) {
 
-		$manual = $wpdb->get_var( 'SELECT meta_value FROM ' . $wpdb->prefix . "postmeta WHERE meta_key = '_manual" . $row->meta_key . "' AND post_id=" . $row->post_id );
+		$manual = $wpdb->get_var( $wpdb->prepare( 'SELECT meta_value FROM ' . $wpdb->prefix . "postmeta WHERE meta_key = %s AND post_id = %d", '_manual' . $row->meta_key, $row->post_id ) );
 
 		$date   = rsvpmaker_date( 'M jS', rsvpmaker_strtotime( $row->datetime ) );
 
@@ -3862,13 +3866,13 @@ function wp4t_speech_progress() {
 
 	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
 
-	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key NOT LIKE '%Speaker%' AND meta_key NOT LIKE '_edit_last' AND a2.meta_value=" . $user_id . ' 
+	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key NOT LIKE '%Speaker%' AND meta_key NOT LIKE '_edit_last' AND a2.meta_value=%d
 
 	 WHERE a1.date < CURDATE()
 
-	 ORDER BY a1.date DESC';
+	 ORDER BY a1.date DESC";
 
-	$results = $wpdb->get_results( $sql );
+	$results = $wpdb->get_results( $wpdb->prepare( $sql, $user_id ) );
 
 	foreach ( $results as $row ) {
 
@@ -3892,13 +3896,13 @@ function wp4t_speech_progress() {
 
 	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event 
 
-	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key LIKE '_role_Speaker%' AND a2.meta_value=" . $user_id . "  AND concat('',a2.meta_value * 1) = a2.meta_value
+	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key LIKE '_role_Speaker%' AND a2.meta_value=%d  AND concat('',a2.meta_value * 1) = a2.meta_value
 
-	 WHERE a1.date < '" . $now . "'
+	 WHERE a1.date < %s
 
 	 ORDER BY a1.date DESC";
 
-	$results = $wpdb->get_results( $sql );
+	$results = $wpdb->get_results( $wpdb->prepare( $sql, $user_id, $now ) );
 
 	foreach ( $results as $row ) {
 
@@ -4110,7 +4114,7 @@ else
 
 	$sort = 'sort';
 
-$results = $wpdb->get_results( 'SELECT * FROM ' . $wpdb->prefix . 'users_archive ORDER BY '.$sort );
+$results = $wpdb->get_results( $wpdb->prepare('SELECT * FROM ' . $wpdb->prefix . 'users_archive ORDER BY %i', array('sort')) );
 
 printf('<form method="post" action="%s">
 
@@ -5730,7 +5734,7 @@ Sidebar Items Font <input class="fontcontrol" type="number" name="wp4toastmaster
 
 	$label = ( ( $i == 48 ) || ( $i == 72 ) ) ? $i . ' hours (' . ( $i / 24 ) . ' days) before' : $i . ' hours before meeting';
 
-		printf( '<option value="%s" %s>%s</option>', esc_attr($i), $s, selected( $i, $lock, false ), esc_html($label) );
+		printf( '<option value="%s" %s>%s</option>', esc_attr($i), selected( $i, $lock, false ), esc_html($label) );
 
 	}
 
@@ -6492,7 +6496,7 @@ if(!$next || ($next->ts_start > time() + HOUR_IN_SECONDS))
 
 		$msg = '';
 
-		$sql = "SELECT * FROM $wpdb->postmeta WHERE post_id=$next->ID AND meta_key LIKE '_role_Speaker%' AND meta_value > 0 ORDER BY meta_key";
+		$sql = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE %s AND meta_value > 0 ORDER BY meta_key", $next->ID, $wpdb->esc_like('_role_Speaker%'));
 
 		$results = $wpdb->get_results($sql);
 
@@ -8821,7 +8825,7 @@ function wpt_member_signups_suggestions ($user_id = 0, $sortalpha = false) {
 
 		$output .= sprintf('<h4><a href="%s?mode=edit">%s %s</a></h4>', get_permalink($meeting->ID), $meeting->post_title, rsvpmaker_date($rsvp_options['long_date'],$meeting->ts_start));
 
-		$exists = $wpdb->get_var("select meta_key from $wpdb->postmeta where meta_key LIKE '_role_%' and post_id=$meeting->ID and meta_value=$user_id ");
+		$exists = $wpdb->get_var( $wpdb->prepare("select meta_key from $wpdb->postmeta where meta_key LIKE %s and post_id=%d and meta_value=%d ", $wpdb->esc_like('_role_%'), $meeting->ID, $user_id ) );
 
 		if($exists)
 
@@ -8947,7 +8951,7 @@ function wp4t_oneclick_future ($user_id = 0) {
 
 			continue;
 
-		$exists = $wpdb->get_results("select * from $wpdb->postmeta where meta_key LIKE '_role_%' and post_id=$meeting->ID and meta_value=$user_id ");
+		$exists = $wpdb->get_results( $wpdb->prepare("select * from $wpdb->postmeta where meta_key LIKE %s and post_id=%d and meta_value=%d ", $wpdb->esc_like('_role_%'), $meeting->ID, $user_id ) );
 
 		if($exists)
 
@@ -12043,9 +12047,9 @@ class AwesomeWidget extends WP_Widget {
 
 				if ( wp4t_is_club_member() ) {
 
-					printf( '<div><a href="%s">' . esc_html__( 'Edit Member Profile', 'rsvpmaker-for-toastmasters' ) . '</a></div>', wp4t_login_redirect( esc_url(admin_url( 'profile.php#user_login' )) ) );
+					printf( '<div><a href="%s">' . esc_html__( 'Edit Member Profile', 'rsvpmaker-for-toastmasters' ) . '</a></div>', esc_url( wp4t_login_redirect( admin_url( 'profile.php#user_login' ) ) ) );
 
-					printf( '<div><a href="%s">' . esc_html__( 'Member Dashboard', 'rsvpmaker-for-toastmasters' ) . '</a></div>', esc_url(wp4t_login_redirect( admin_url( 'index.php' )) ) );
+					printf( '<div><a href="%s">' . esc_html__( 'Member Dashboard', 'rsvpmaker-for-toastmasters' ) . '</a></div>', esc_url( wp4t_login_redirect( admin_url( 'index.php' ) ) ) );
 
 					if ( class_exists( 'WP_User_Avatar_Setup' ) ) {
 
@@ -12279,7 +12283,7 @@ function wpt_member_access($args) {
 
 				foreach ( $ev as $id => $e ) {
 
-					printf( '<div %s>%s</div>', $class, $e );
+					printf( '<div %s>%s</div>', wp_kses_post( $class ), wp_kses_post( $e ) );
 
 					if ( $count == $showmore ) {
 
@@ -12343,7 +12347,7 @@ function wpt_member_access($args) {
 
 					foreach ( $log as $row ) {
 
-						echo '<div>' . $row->meta_value . '</div>';
+						echo '<div>' . wp_kses_post( $row->meta_value ) . '</div>';
 
 					}
 
@@ -12643,7 +12647,7 @@ function wp4t_signup_sheet_editor() {
 
 	margin: 2px;
 
-	width: ' . $colwidth . '%;
+	width: ' . intval( $colwidth ) . '%;
 
 	vertical-align: top;
 
@@ -12701,7 +12705,7 @@ function wp4t_signup_sheet_editor() {
 
 	</style>
 
-	</head><body><table id="signup"><tr>' . $head . '</tr>' . $cells . "</table>
+	</head><body><table id="signup"><tr>' . wp_kses_post( $head ) . '</tr>' . wp_kses_post( $cells ) . "</table>
 
 	
 
@@ -12851,9 +12855,9 @@ function wp4t_norole(post_id) {
 
 </script>
 
-" . rsvpmaker_nonce('return') . "
+" . wp_kses_post( rsvpmaker_nonce('return') ) . "
 
-<input id='editor_id' type='hidden' value='" . $current_user->ID . "' />
+<input id='editor_id' type='hidden' value='" . intval( $current_user->ID ) . "' />
 
 <form action=\"" . esc_url(site_url()) . '" method="get" style="margin-top: 20px; margin-left: 10px; padding: 10px; border: thin solid #000; width: 300px;" >
 
@@ -12863,7 +12867,7 @@ Number of Meetings Shown:
 
 <select name="limit">
 
-<option value="' . $limit . '">' . esc_html($limit) . '</option>
+<option value="' . intval( $limit ) . '">' . intval( $limit ) . '</option>
 
 <option value="2">2</option>
 
@@ -13063,7 +13067,7 @@ function wp4t_signup_sheet( $atts = array() ) {
 
 	</style>
 
-	</head><body><table id="signup"><tr>' . wp_kses_post($head) . '</tr><tr>' . $cells . '</tr></table></body></html>';
+	</head><body><table id="signup"><tr>' . wp_kses_post($head) . '</tr><tr>' . wp_kses_post($cells) . '</tr></table></body></html>';
 
 		if ( isset( $atts['limit'] ) ) {// shortcode version
 
@@ -13167,11 +13171,11 @@ function wp_ajax_wptoast_role_planner_update() {
 
 		update_post_meta( $post_id, $role, $user_id );
 
-		printf( '<p>Added %s</p>', wp4t_clean_role( $role ) );
+		printf( '<p>Added %s</p>', wp_kses_post( wp4t_clean_role( $role ) ) );
 
 		if ( strpos( $role, 'Speaker' ) ) {
 
-			printf( '<p><a href="%s#%s">* Edit speech details</a></p>', get_permalink( $post_id ), $role );
+			printf( '<p><a href="%s#%s">* Edit speech details</a></p>', esc_url( get_permalink( $post_id ) ), esc_attr( $role ) );
 
 		}
 
@@ -13253,7 +13257,7 @@ function toastmasters_planner() {
 
 	$recent_history = [];
 
-	printf( '<form method="post" action="%s">', admin_url( 'admin.php?page=toastmasters_planner' ) );
+	printf( '<form method="post" action="%s">', esc_url( admin_url( 'admin.php?page=toastmasters_planner' ) ) );
 
 	if ( isset( $_REQUEST['user_id'] ) ) {
 
@@ -13381,15 +13385,15 @@ function toastmasters_planner() {
 
 				if(0 == $index) {
 
-					$o .= sprintf( '<option value="%s" ' . selected( true, true, false ) . '>%s (currently assigned)</option>', $assigned_role, wp4t_clean_role( $assigned_role ) );
+					$o .= sprintf( '<option value="%s" ' . selected( true, true, false ) . '>%s (currently assigned)</option>', esc_attr( $assigned_role ), wp_kses_post( wp4t_clean_role( $assigned_role ) ) );
 
-					printf( '<input type="hidden" id="was%d" name="wasrole[%d]" value="%s" />', $date->ID, $date->ID, $assigned_role );
+					printf( '<input type="hidden" id="was%d" name="wasrole[%d]" value="%s" />', intval( $date->ID ), intval( $date->ID ), esc_attr( $assigned_role ) );
 
 				}
 
 				else
 
-					$o .= sprintf( '<option value="%s">%s (currently assigned)</option>', $assigned_role, wp4t_clean_role( $assigned_role ) );
+					$o .= sprintf( '<option value="%s">%s (currently assigned)</option>', esc_attr( $assigned_role ), wp_kses_post( wp4t_clean_role( $assigned_role ) ) );
 
 				$prompt = 'Ã¢Å“â€œ';//assigned, no specific prompt
 
@@ -13469,17 +13473,17 @@ function toastmasters_planner() {
 
 			if ( ! empty( $suggest ) || ! empty( $olow ) || $picked ) {
 
-				printf( '<p>%s <select class="takerole" id="takerole%d" name="takerole[%d]" post_id="%d">%s</select> <span id="change' . $date->ID . '">%s</span></p>', esc_html__( 'Choices', 'rsvpmaker-for_toastmasters' ), esc_attr($date->ID), esc_attr($date->ID), esc_attr($date->ID), wp_kses($suggest . $o . $olow,dcarr_kses_form()), wp_kses($prompt, dcarr_kses_form()) );
+				printf( '<p>%s <select class="takerole" id="takerole%d" name="takerole[%d]" post_id="%d">%s</select> <span id="change' . intval( $date->ID ) . '">%s</span></p>', esc_html__( 'Choices', 'rsvpmaker-for_toastmasters' ), intval( $date->ID ), intval( $date->ID ), intval( $date->ID ), wp_kses($suggest . $o . $olow,dcarr_kses_form()), wp_kses($prompt, dcarr_kses_form()) );
 
-				printf( '<div class="takerole_speaker" id="takerolespeaker%d">%s</div>', esc_attr($date->ID), wp_kses( wp4t_speaker_details( '_role_Speaker_' . $date->ID ), dcarr_kses_form() ) );
+				printf( '<div class="takerole_speaker" id="takerolespeaker%d">%s</div>', intval( $date->ID ), wp_kses( wp4t_speaker_details( '_role_Speaker_' . $date->ID ), dcarr_kses_form() ) );
 
-				printf( '<p><button class="roleplanupdate button button-primary" datepost="%d">%s</button></p>', esc_attr($date->ID), esc_html__( 'Update', 'rsvpmaker-for_toastmasters' ) );
+				printf( '<p><button class="roleplanupdate button button-primary" datepost="%d">%s</button></p>', intval( $date->ID ), esc_html__( 'Update', 'rsvpmaker-for_toastmasters' ) );
 
 				// submit_button('Update');
 
 			}
 
-			echo '<div id="change' . $date->ID . '"></div>';
+			echo '<div id="change' . intval( $date->ID ) . '"></div>';
 
 		}
 
@@ -13578,7 +13582,7 @@ if(!$profile_blocked) {
 	);
 	printf('<input type="radio" name="public_phone" value="0" %s /> %s</p>',
 		( !$public_phone ) ? checked( true, true, false ) : '',
-		__( 'No', 'rsvpmaker-for-toastmasters' )
+		esc_html__( 'No', 'rsvpmaker-for-toastmasters' )
 	);
 }	
 
@@ -13646,7 +13650,7 @@ if ( current_user_can( 'manage_network' ) ) {
 
 		if ( $key !== false ) {
 
-			echo esc_html__( 'Removing block on', 'rsvpmaker-for-toastmasters' ) . ' ' . $e;
+			echo esc_html__( 'Removing block on', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $e );
 
 			unset( $unsub[ $key ] );
 
@@ -13664,11 +13668,11 @@ if ( current_user_can( 'manage_network' ) ) {
 
 	} elseif ( in_array( $e, $unsub ) ) {
 
-		printf( '%s %s (<a href="%s">%s</a>)', esc_html__( 'Notifications are BLOCKED for', 'rsvpmaker-for-toastmasters' ), $e, admin_url( 'user-edit.php?user_id=' . $user->ID . '&resubcribe=' . $e ), esc_html__( 'remove block' ) );
+		printf( '%s %s (<a href="%s">%s</a>)', esc_html__( 'Notifications are BLOCKED for', 'rsvpmaker-for-toastmasters' ), esc_html( $e ), esc_url( admin_url( 'user-edit.php?user_id=' . intval( $user->ID ) . '&resubcribe=' . urlencode( $e ) ) ), esc_html__( 'remove block' ) );
 
 	} else {
 
-		printf( '%s %s (<a href="%s">%s</a>)', esc_html__( 'Notifications are being sent to', 'rsvpmaker-for-toastmasters' ), $e, site_url( '?rsvpmail_unsubscribe=' . $e ), esc_html__( 'block / unsubscribe' ) );
+		printf( '%s %s (<a href="%s">%s</a>)', esc_html__( 'Notifications are being sent to', 'rsvpmaker-for-toastmasters' ), esc_html( $e ), esc_url( site_url( '?rsvpmail_unsubscribe=' . urlencode( $e ) ) ), esc_html__( 'block / unsubscribe' ) );
 
 	}
 
@@ -13690,7 +13694,7 @@ $checkedyes = checked( $second_language, true, false );
 
 $checkedno = checked( ! $second_language, true, false );
 
-printf('<p><input type="radio" name="second_language_feedback" value="1" %s> Show <input type="radio" name="second_language_feedback" value="0" %s> DO NOT Show additional evaluation form prompts for those speaking a second language.</p><p>When this is checked, the evaluator will be asked to rate you on </p><ul><li>Pace: not too fast or too slow</li><li>Grammar and word usage</li><li>Word tense, gender, and pronouns</li><li>Clear pronunciation</li></ul>',$checkedyes,$checkedno);
+printf('<p><input type="radio" name="second_language_feedback" value="1" %s> Show <input type="radio" name="second_language_feedback" value="0" %s> DO NOT Show additional evaluation form prompts for those speaking a second language.</p><p>When this is checked, the evaluator will be asked to rate you on </p><ul><li>Pace: not too fast or too slow</li><li>Grammar and word usage</li><li>Word tense, gender, and pronouns</li><li>Clear pronunciation</li></ul>',esc_attr($checkedyes),esc_attr($checkedno));
 
 ?>	
 
@@ -13714,7 +13718,7 @@ printf('<p><input type="radio" name="second_language_feedback" value="1" %s> Sho
 
 </tr>',
 
-			get_user_meta( $user->ID, 'joined' . get_current_blog_id(), true )
+	esc_html( get_user_meta( $user->ID, 'joined' . get_current_blog_id(), true ) )
 
 		);
 
@@ -13728,7 +13732,7 @@ printf('<p><input type="radio" name="second_language_feedback" value="1" %s> Sho
 
 </tr>',
 
-			get_user_meta( $user->ID, 'original_join_date', true )
+	esc_html( get_user_meta( $user->ID, 'original_join_date', true ) )
 
 		);
 
@@ -13850,7 +13854,7 @@ p
 
 	$shown = array();
 
-	$results = $wpdb->get_results("SELECT * FROM $wpdb->postmeta WHERE post_id = $event and meta_key LIKE '_role_Speaker_%' ORDER BY meta_key ASC");
+	$results = $wpdb->get_results($wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id = %d and meta_key LIKE '_role_Speaker_%' ORDER BY meta_key ASC", $event));
 
 	if(isset($_GET['debug'])) {
 
@@ -13872,7 +13876,7 @@ p
 
 		$shown[] = $row->meta_value;
 
-		echo '<div style="margin-bottom: 20px; padding: 10px; border: thin dotted #000;">' . wpautop( wp4t_speech_intro_data( $row->meta_value, $event, $row->meta_key ) ) . '</div>';
+		echo '<div style="margin-bottom: 20px; padding: 10px; border: thin dotted #000;">' . wp_kses_post( wpautop( wp4t_speech_intro_data( $row->meta_value, $event, $row->meta_key ) ) ) . '</div>';
 
 	}
 
@@ -13970,7 +13974,7 @@ function wp4t_get_speaker_array( $assigned, $post_id = 0, $backup = false ) {
 
 	} else {
 
-		$field = $wpdb->get_var( "SELECT meta_key from $wpdb->postmeta WHERE post_id=$post_id AND meta_key LIKE '%Speaker%' AND meta_value='" . $assigned . "' " );
+		$field = $wpdb->get_var( $wpdb->prepare( "SELECT meta_key from $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE '%Speaker%' AND meta_value=%s ", $post_id, $assigned ) );
 
 	}
 
@@ -14516,17 +14520,17 @@ function wp4t_user_archive() {
 
 		$index    = preg_replace( '/[^A-Za-z]/', '', $index );
 
-		$id       = $wpdb->get_var( 'SELECT id FROM ' . $wpdb->prefix . 'users_archive WHERE user_id=' . $user->ID );
+		$id       = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . $wpdb->prefix . 'users_archive WHERE user_id=%d', intval( $user->ID ) ) );
 
 		if ( ! $id ) {
 
-			$id = $wpdb->get_var( 'SELECT id FROM ' . $wpdb->prefix . "users_archive WHERE sort='" . $index . "' AND email='" . $user->user_email . "'" );
+			$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . $wpdb->prefix . "users_archive WHERE sort=%s AND email=%s", $index, $user->user_email ) );
 
 		}
 
 		if ( ! $id && isset( $meta['toastmasters_id'] ) ) {
 
-			$id = $wpdb->get_var( 'SELECT id FROM ' . $wpdb->prefix . "users_archive WHERE toastmasters_id='" . $meta['toastmasters_id'] . "'" );
+			$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . $wpdb->prefix . "users_archive WHERE toastmasters_id=%s", $meta['toastmasters_id'] ) );
 
 		}
 
@@ -14542,9 +14546,9 @@ function wp4t_user_archive() {
 
 		if ( isset( $meta['toastmasters_id'] ) && $meta['toastmasters_id'] ) {
 
-			$toastmasters_id = (int) $meta['toastmasters_id'];
+			$toastmasters_id = intval( $meta['toastmasters_id'] );
 
-			$sql             = 'UPDATE ' . $wpdb->prefix . 'users_archive SET toastmasters_id=' . $toastmasters_id . ' WHERE id=' . $id;
+			$sql             = $wpdb->prepare( 'UPDATE ' . $wpdb->prefix . 'users_archive SET toastmasters_id=%d WHERE id=%d', $toastmasters_id, intval( $id ) );
 
 			$wpdb->query( $sql );
 
@@ -15065,7 +15069,7 @@ function wp4t_wp4_email_contacts( $has_assignment = array() ) {
 
 	$nonce = get_post_meta($post->ID,'oneclicknonce',true);
 
-	$sql = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post->ID AND meta_key LIKE '_suggest%' ";
+	$sql = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE '_suggest%' ", $post->ID);
 
 	$results = $wpdb->get_results($sql);
 
@@ -19798,7 +19802,7 @@ function wp4t_tm_security_caps() {
 
 	echo '</form>';
 
-	printf( '<form method="post" action="%s"><h2>Set for User</h2>', $action );
+	printf( '<form method="post" action="%s"><h2>Set for User</h2>', esc_url( $action ) );
 
 	echo wp_kses(wp4t_awe_user_dropdown( 'user_id', 0, true ), dcarr_kses_form() );
 
@@ -20393,13 +20397,13 @@ function wp4t_tm_youtube_tool() {
 
 			if ( $id ) {
 
-				printf( '<p><a href="%s?post=%d&action=edit">%s</a></p>', esc_url(admin_url( 'post.php' ) . '?post=' . $id . '&action=edit' ), $id, esc_html__( 'Edit blog post', 'rsvpmaker-for-toastmasters' ) );
+				printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'post.php?post=' . intval( $id ) . '&action=edit' ) ), esc_html__( 'Edit blog post', 'rsvpmaker-for-toastmasters' ) );
 
 			}
 
 			if ( $status == 'publish' ) {
 
-				printf( '<p><a href="%s">%s</a></p>', get_permalink( $id ), esc_html__( 'View blog post', 'rsvpmaker-for-toastmasters' ) );
+				printf( '<p><a href="%s">%s</a></p>', esc_url( get_permalink( $id ) ), esc_html__( 'View blog post', 'rsvpmaker-for-toastmasters' ) );
 
 			}
 
@@ -20411,9 +20415,9 @@ function wp4t_tm_youtube_tool() {
 
 			$id                        = wp_insert_post( $email_post );
 
-			printf( '<p><a href="%s?post=%d&action=edit">%s</a></p>', esc_url(admin_url( 'post.php' ) . '?post=' . $id . '&action=edit' ), $id, esc_html__( 'Edit email', 'rsvpmaker-for-toastmasters' ) );
+			printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'post.php?post=' . intval( $id ) . '&action=edit' ) ), esc_html__( 'Edit email', 'rsvpmaker-for-toastmasters' ) );
 
-			printf( '<p><a href="%s?list=members">%s</a></p>', esc_url(get_permalink( $id ) . '?list=members' ), esc_html__( 'Preview/send email', 'rsvpmaker-for-toastmasters' ) );
+			printf( '<p><a href="%s">%s</a></p>', esc_url( get_permalink( $id ) . '?list=members' ), esc_html__( 'Preview/send email', 'rsvpmaker-for-toastmasters' ) );
 
 		}
 
@@ -20519,7 +20523,7 @@ function wp4t_tm_youtube_tool() {
 
 			$nameanddetails = '';
 
-			$sql            = "SELECT *, meta_value as user_id FROM $wpdb->postmeta WHERE post_id=$pst->ID AND meta_key LIKE '_role_Speaker%' ORDER BY meta_key";
+				$sql            = $wpdb->prepare("SELECT *, meta_value as user_id FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE '_role_Speaker%' ORDER BY meta_key", $pst->ID);
 
 			$speakers       = $wpdb->get_results( $sql );
 
@@ -21837,7 +21841,7 @@ function wp4t_speaker_evaluator() {
 
 	$high                              = 0;
 
-	$sql                               = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post->ID AND (meta_key LIKE '_role_Speaker%' OR meta_key LIKE '_role_Evaluator%') ";
+	$sql                               = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND (meta_key LIKE '_role_Speaker%' OR meta_key LIKE '_role_Evaluator%') ", $post->ID);
 
 	$results                           = $wpdb->get_results( $sql );
 
@@ -21941,7 +21945,7 @@ function wp4t_evaluation_links() {
 
 		foreach ( $future as $meet ) {
 
-			$sql     = "SELECT * FROM $wpdb->postmeta WHERE post_id=" . $post->ID . " AND meta_key LIKE '_role_Speak%' ORDER BY meta_key";
+			$sql     = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE '_role_Speak%' ORDER BY meta_key", $post->ID);
 
 			$results = $wpdb->get_results( $sql );
 
@@ -22011,7 +22015,7 @@ function wpt_speakers() {
 
 	$tmagendadata['wpt_speakers'] = '';
 
-	$sql                          = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post->ID AND meta_key LIKE '_role_Speaker%' ";
+	$sql                          = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE '_role_Speaker%' ", $post->ID);
 
 	$results                      = $wpdb->get_results( $sql );
 
@@ -22069,7 +22073,7 @@ function wpt_evaluators() {
 
 	$tmagendadata['wpt_evaluators'] = '';
 
-	$sql                            = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post->ID AND meta_key LIKE '_role_Evaluator%' ";
+	$sql                            = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE '_role_Evaluator%' ", $post->ID);
 
 	$results                        = $wpdb->get_results( $sql );
 
@@ -22313,11 +22317,11 @@ class role_history {
 
 	 JOIN ' . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id 
 
-	 WHERE  a1.date < " . $start_date . " AND post_status='publish' AND a2.meta_key LIKE '_role_%' AND a2.meta_value=" . $user_id . ' 
+	 WHERE  a1.date < %s AND post_status='publish' AND a2.meta_key LIKE '_role_%' AND a2.meta_value=%d
 
-	 ORDER BY a1.date DESC';
+	 ORDER BY a1.date DESC";
 
-		$this->full_history = $wpdb->get_results( $sql );
+		$this->full_history = $wpdb->get_results( $wpdb->prepare( $sql, $start_date, $user_id ) );
 
 		if ( $this->full_history ) {
 
@@ -22389,7 +22393,7 @@ class role_history {
 
 			$history_table = $wpdb->base_prefix.'tm_history';
 
-			$sql = "SELECT count(*) FROM `$history_table` WHERE role = 'Speaker' AND user_id=" . $this->user_id;
+				$sql = $wpdb->prepare("SELECT count(*) FROM `$history_table` WHERE role = 'Speaker' AND user_id=%d", intval( $this->user_id ));
 
 			return $wpdb->get_var( $sql );
 
@@ -22836,9 +22840,9 @@ function toastmasters_role_signup() {
 
 		 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
 
-		 WHERE a1.date > " . $startfrom . " AND post_status='publish' AND (post_content LIKE '%role=%' OR post_content LIKE '%wp:wp%') ORDER BY a1.date ";
+		 WHERE a1.date > %s AND post_status='publish' AND (post_content LIKE '%role=%' OR post_content LIKE '%wp:wp%') ORDER BY a1.date";
 
-			$next = $wpdb->get_row( $sql );
+			$next = $wpdb->get_row( $wpdb->prepare( $sql, $startfrom ) );
 
 			if ( $next && ! isset( $_REQUEST['editor_assign'] ) ) {
 
@@ -23298,7 +23302,7 @@ function wpt_bulk_agenda_upgrade_notice() {
 		'wpt_bulk_upgrade_agendas'
 	);
 
-	echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Agenda upgrade recommended', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . sprintf( esc_html__( '%d rsvpmaker or template documents use the old format for Agenda notes. Upgrade them in one click.', 'rsvpmaker-for-toastmasters' ), $candidates ) . '</p><p><a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Upgrade Agendas Now', 'rsvpmaker-for-toastmasters' ) . '</a></p></div>';
+	echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Agenda upgrade recommended', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . sprintf( esc_html__( '%d rsvpmaker or template documents use the old format for Agenda notes. Upgrade them in one click.', 'rsvpmaker-for-toastmasters' ), intval( $candidates ) ) . '</p><p><a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Upgrade Agendas Now', 'rsvpmaker-for-toastmasters' ) . '</a></p></div>';
 }
 
 add_action( 'admin_notices', 'wpt_bulk_agenda_upgrade_notice' );
@@ -23793,7 +23797,7 @@ function wp4t_log_notify($post_id, $test = false) {
 
 	$mail['html'] = '';
 
-	$sql = "select meta_value from $wpdb->postmeta where meta_key='_activity' AND post_id=$post_id ORDER by meta_id DESC ";
+	$sql = $wpdb->prepare("select meta_value from $wpdb->postmeta where meta_key='_activity' AND post_id=%d ORDER by meta_id DESC ", intval( $post_id ));
 
 	$results = $wpdb->get_results($sql);
 
@@ -24343,7 +24347,7 @@ function wpt_clipboard() {
 
 	echo '<div id="clipboard" style="border: thin solid gray; border-radius: 25px; padding:25px;padding-top: 100px;padding-bottom: 100px;">';
 
-	printf('<h3>Role Signup for %s</h3>',$d);
+	printf('<h3>Role Signup for %s</h3>',esc_html($d));
 
 	$action = get_permalink()."?clipboard=".$clipboard['code'].'#clipboard';
 
@@ -24431,7 +24435,7 @@ else
 
 		if(isset($_POST['member']))
 
-			echo 'Oops, looks like you forgot to enter your name';
+			echo esc_html( 'Oops, looks like you forgot to enter your name' );
 
 		printf('<form id="signup" method="post" action="%s">',esc_url($action));
 
@@ -24502,7 +24506,7 @@ else
 
 		rsvpmaker_nonce();
 
-		echo '<input type="hidden" name="post_id" value="'.$post_id.'">';
+		echo '<input type="hidden" name="post_id" value="'.intval($post_id).'">';
 
 		echo '<p><button>Sign Up</button></p></form>';
 
@@ -24536,17 +24540,17 @@ else
 
 		printf('<p><textarea class="signuplink" rows="3" cols="80">Please take a role for our next meeting. No password required with this link %s</textarea></p><div id="status"></div>',esc_url($action));
 
-		printf('<p>These coded links are good until %s</p>',rsvpmaker_date($rsvp_options['time_format'],$clipboard['expiration']));
+		printf('<p>These coded links are good until %s</p>',esc_html(rsvpmaker_date($rsvp_options['time_format'],$clipboard['expiration'])));
 
 		echo '<h3>Personalized Links</h3><p>You may want to message members without a role for this meeting one at a time using these links rather than the generic one above.</p>';
 
 		$wp4t_norole = wpt_norole($post_id, true);
 
-		printf('<p>%d members without a role for this meeting.</p>',sizeof($wp4t_norole));
+		printf('<p>%d members without a role for this meeting.</p>',intval(sizeof($wp4t_norole)));
 
 		foreach($wp4t_norole as $name => $member_id)
 
-			printf('<p><textarea class="signuplink" rows="3" cols="80">Please take a role for our next meeting. Personalized link for %s, no password required with this link %s</textarea></p>',esc_html($name),esc_url(str_replace('#clipboard','&member='.$member_id.'#clipboard',$action)));
+			printf('<p><textarea class="signuplink" rows="3" cols="80">Please take a role for our next meeting. Personalized link for %s, no password required with this link %s</textarea></p>',esc_html($name),esc_url(str_replace('#clipboard','&member='.intval($member_id).'#clipboard',$action)));
 
 	}
 
@@ -24572,7 +24576,7 @@ else
 
 		headers: {
 
-			'X-WP-Nonce': '" . wp_create_nonce( 'wp_rest' ) . "',
+			'X-WP-Nonce': '" . wp_kses_post( wp_create_nonce( 'wp_rest' ) ) . "',
 
 		}
 

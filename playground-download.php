@@ -1,4 +1,8 @@
-<?php 
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+ 
 $file = basename($_GET['file']);
 $file = '/path/to/your/dir/'.$file;
 if(!file_exists($file)){ // file does not exist

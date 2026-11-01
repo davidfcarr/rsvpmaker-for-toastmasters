@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp4t_tm_welcome_screen_assets( $hook ) {
 	if(is_network_admin())
 		return;

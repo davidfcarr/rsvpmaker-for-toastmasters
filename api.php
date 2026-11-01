@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Toast_Norole_Controller extends WP_REST_Controller {
 	public function register_routes() {
 		$namespace = 'rsvptm/v1';
@@ -1258,7 +1262,7 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 		if(isset($data->reset)) {
 			if($authorized) {
 				delete_post_meta($post_id,'tm_ballot');
-				$sql = "DELETE FROM $wpdb->postmeta WHERE post_id=$post_id AND (meta_key LIKE 'myvote%' or meta_key = 'added_votes' or meta_key LIKE '%ballot%' ) ";
+				$sql = $wpdb->prepare("DELETE FROM $wpdb->postmeta WHERE post_id=%d AND (meta_key LIKE %s or meta_key = %s or meta_key LIKE %s)", $post_id, 'myvote%', 'added_votes', '%ballot%');
 				$wpdb->query($sql);	
 				$votingdata['reset'] = $sql;
 			}
@@ -1499,7 +1503,7 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 			}
 			if(!empty($post_id)) {
 				$names = [];
-				$sql = "SELECT first, last from ".$wpdb->prefix."rsvpmaker WHERE event=$post_id ORDER BY first, last";
+				$sql = $wpdb->prepare("SELECT first, last from ".$wpdb->prefix."rsvpmaker WHERE event=%d ORDER BY first, last", $post_id);
 				$rsvps = $wpdb->get_results($sql);
 				if($rsvps) {
 					foreach($rsvps as $rsvp) {
@@ -1508,7 +1512,7 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 							$memberlist[] = array('label'=>$display_name,'value'=>$display_name.' (guest)');
 					}
 				}
-				$sql = "SELECT meta_value as display_name from $wpdb->postmeta WHERE post_id=$post_id and meta_key LIKE '_role_%'";
+				$sql = $wpdb->prepare("SELECT meta_value as display_name from $wpdb->postmeta WHERE post_id=%d and meta_key LIKE %s", $post_id, '_role_%');
 				$guestroles = $wpdb->get_results( $sql );
 				if($guestroles) {
 					foreach($guestroles as $row) {
@@ -3465,8 +3469,14 @@ class WP4T_Evaluation extends WP_REST_Controller {
 		$response['previous_speeches'] = [];
 		$history_table = $wpdb->base_prefix.'tm_history';
 		$speech_history_table = $wpdb->base_prefix.'tm_speech_history';	
-		$userwhere = (isset($_GET['speaker'])) ? 'AND user_id='.intval($_GET['speaker']) : '';
-		$sql = "SELECT user_id as ID, datetime, project_key as project, project as project_text, title, post_id FROM `$history_table` join $speech_history_table ON id=history_id WHERE `role` LIKE 'Speaker' AND `datetime` < NOW() AND `domain` LIKE '".sanitize_text_field($_SERVER['SERVER_NAME'])."' $userwhere order by datetime DESC LIMIT 0,15";
+		$sql = "SELECT user_id as ID, datetime, project_key as project, project as project_text, title, post_id FROM `".$history_table."` join ".$speech_history_table." ON id=history_id WHERE `role` LIKE %s AND `datetime` < NOW() AND `domain` LIKE %s ";
+		$params = array('Speaker', sanitize_text_field($_SERVER['SERVER_NAME']));
+		if(isset($_GET['speaker'])) {
+			$sql .= "AND user_id=%d ";
+			$params[] = intval($_GET['speaker']);
+		}
+		$sql .= "order by datetime DESC LIMIT 0,15";
+		$sql = $wpdb->prepare($sql, ...$params);
 		$p = $wpdb->get_results($sql);
 		foreach($p as $speech) {
 			$speech->name = $label = wp4t_get_member_name($speech->ID);

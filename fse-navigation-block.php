@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp4t_block_theme_menu($owner = 0) {
 	global $wpdb, $current_user;
 	if(!$owner)

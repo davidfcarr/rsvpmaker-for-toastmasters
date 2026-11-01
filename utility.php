@@ -36,11 +36,7 @@ function wp4t_haverole($post_id) {
 
 	$haverole[999999] = 'placeholder';
 
-
-
-	$sql = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post_id AND meta_key LIKE '_role_%' AND meta_value > 0";
-
-
+	$sql = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE %s AND meta_value > 0", $post_id, $wpdb->esc_like('_role_%'));
 
 	$results = $wpdb->get_results($sql);
 
@@ -639,14 +635,9 @@ function wp4t_awe_rest_user_options( $role, $post_id ) {
 		$options[] = array('value' => $member->ID, 'label' => $member->first_name . ' ' . $member->last_name.$status,'name' => $member->first_name . ' ' . $member->last_name, 'avatar' => $avatar_url );
 
 
-
 		}
 
-
-
-		$sql = "select meta_value from $wpdb->postmeta where post_id=$post_id AND meta_key LIKE '_role_%' AND meta_value RLIKE '[A-z]+'";
-
-
+		$sql = $wpdb->prepare("select meta_value from $wpdb->postmeta where post_id=%d AND meta_key LIKE %s AND meta_value RLIKE '[A-z]+'", $post_id, $wpdb->esc_like('_role_%'));
 
 		$guests = $wpdb->get_results($sql);
 
@@ -745,11 +736,7 @@ function future_toastmaster_meetings( $limit = 10 ) {
 
 	$t = time() - (HOUR_IN_SECONDS * 2);
 
-
-
-	$sql = "SELECT *, date as datetime, ID as postID from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status='publish' AND (ts_start > $t OR ts_end > $t) AND post_content LIKE '%wp:wp4toastmasters%' ORDER BY date LIMIT 0,$limit";
-
-
+	$sql = $wpdb->prepare("SELECT *, date as datetime, ID as postID from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status=%s AND (ts_start > %d OR ts_end > %d) AND post_content LIKE %s ORDER BY date LIMIT 0,%d", 'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
 
 	return $wpdb->get_results($sql);
 
@@ -769,11 +756,7 @@ function past_toastmaster_meetings( $limit = 10000, $buffer = 0 ) {
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-
-
-	$sql = "SELECT * from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status='publish' AND date < NOW() AND post_content LIKE '%wp:wp4toastmasters%' ORDER BY date DESC LIMIT 0,$limit";
-
-
+	$sql = $wpdb->prepare("SELECT * from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC LIMIT 0,%d", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
 
 	return $wpdb->get_results($sql);
 
@@ -789,11 +772,7 @@ function last_toastmaster_meeting() {
 
 	global $wpdb;
 
-
-
-	$sql = "SELECT * FROM $wpdb->posts JOIN ".$wpdb->prefix."rsvpmaker_event WHERE post_status='publish' AND date < NOW() AND post_status='publish' AND post_content LIKE LIKE '%wp:wp4toastmasters%' ORDER BY date DESC";
-
-
+	$sql = $wpdb->prepare("SELECT * FROM $wpdb->posts JOIN ".$wpdb->prefix."rsvpmaker_event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
 
 	return $wpdb->get_row($sql);
 
@@ -813,11 +792,7 @@ function next_toastmaster_meeting() {
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-
-
-	$sql = "SELECT * from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status='publish' AND date > NOW() AND post_content LIKE '%wp:wp4toastmasters%' ORDER BY date";
-
-
+	$sql = $wpdb->prepare("SELECT * from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status=%s AND date > NOW() AND post_content LIKE %s ORDER BY date", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
 
 	return $wpdb->get_row($sql);
 
@@ -1794,7 +1769,7 @@ function wp4t_tm_admin_page_top( $headline, $sidebar = '' ) {
 
 
 
-		printf('<p><img src="https://toastmost.org/tmbranding/agenda-rays.png" width="525" height="60" /></p><h1>%s</h1>',$name);
+		printf('<p><img src="https://toastmost.org/tmbranding/agenda-rays.png" width="525" height="60" /></p><h1>%s</h1>', esc_html( $name ) );
 
 
 
@@ -1802,7 +1777,7 @@ function wp4t_tm_admin_page_top( $headline, $sidebar = '' ) {
 
 
 
-	printf( '<div id="wrap" class="%s toastmasters">%s<h1>%s</h1>', $hook, $print, $headline );
+	printf( '<div id="wrap" class="%s toastmasters">%s<h1>%s</h1>', esc_attr( $hook ), wp_kses_post( $print ), esc_html( $headline ) );
 
 
 
@@ -1842,7 +1817,7 @@ if(isset($_GET['rsvp_print']))
 
 
 
-	printf( "\n" . '<hr /><p><small>%s</small></p></div>', $hook );
+	printf( "\n" . '<hr /><p><small>%s</small></p></div>', esc_html( $hook ) );
 
 
 
@@ -4261,7 +4236,7 @@ function wp4t_hour_past($post_id) {
 
 
 
-	$timerow = $wpdb->get_row("select ts_start, ts_end from $event_table WHERE event=$post_id");
+	$timerow = $wpdb->get_row($wpdb->prepare("SELECT ts_start, ts_end FROM $event_table WHERE event = %d", intval($post_id)));
 
 
 
@@ -4375,14 +4350,9 @@ function wpt_rsvpmaker_admin_heading($headline, $function, $tag = '', $sidebar =
 
 	else
 
-
-
-		echo '<h1>'.$headline.'</h1>';
-
-
+		echo '<h1>'. esc_html( $headline ) . '</h1>';
 
 }
-
 
 
 //remove? add_filter('rsvpmaker-admin-heading-help','wpt_rsvpmaker_admin_heading_help',12,3);
@@ -4437,9 +4407,7 @@ function clean_toastmasters_id() {
 
 
 
-		$sql = "update $wpdb->usermeta set meta_value = $row->meta_value WHERE umeta_id=$row->umeta_id";
-
-
+		$sql = $wpdb->prepare("UPDATE $wpdb->usermeta SET meta_value = %d WHERE umeta_id = %d", intval($row->meta_value), intval($row->umeta_id));
 
 		$wpdb->query($sql);
 
@@ -4549,7 +4517,7 @@ $preview = (empty($thumbnail)) ? '' : sprintf('<br>Suggestion <img src="%s" styl
 
 
 
-<p>Club Name<br><input type="text" name="name" style="width: 80%" value="<?php echo get_bloginfo('name'); ?>"></p>
+<p>Club Name<br><input type="text" name="name" style="width: 80%" value="<?php echo esc_attr( get_bloginfo('name') ); ?>"></p>
 
 
 
@@ -4731,9 +4699,7 @@ $absences = wp4t_get_absences_array( $post_id );
 
 
 
-$sql      = "SELECT * FROM `$wpdb->postmeta` where post_id=" . $post_id . " AND meta_value > 0 AND meta_key LIKE '_role_%' ";
-
-
+$sql      = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND meta_value > 0 AND meta_key LIKE %s", intval($post_id), $wpdb->esc_like('_role_%'));
 
 $results  = $wpdb->get_results( $sql );
 
@@ -5016,7 +4982,7 @@ function wp4t_get_to_attributes ($evalme_mode = 'evaluation') {
 
 		$member = intval($_GET['evalme']);
 
-		$key = $wpdb->get_var("SELECT meta_key FROM $wpdb->postmeta WHERE meta_key LIKE '_role_Speaker%' and meta_value=".$member." AND post_id=$post->ID ");
+		$key = $wpdb->get_var($wpdb->prepare("SELECT meta_key FROM $wpdb->postmeta WHERE meta_key LIKE %s AND meta_value = %d AND post_id = %d", $wpdb->esc_like('_role_Speaker%'), intval($member), intval($post->ID)));
 
 
 
@@ -5072,7 +5038,7 @@ global $wpdb;
 
 
 
-return $wpdb->get_var("SELECT meta_value FROM $wpdb->postmeta WHERE post_id=$post_id and meta_value=$user_id AND meta_key LIKE '_role_Speaker%' ");
+return $wpdb->get_var($wpdb->prepare("SELECT meta_value FROM $wpdb->postmeta WHERE post_id = %d AND meta_value = %d AND meta_key LIKE %s", intval($post_id), intval($user_id), $wpdb->esc_like('_role_Speaker%')));
 
 
 
@@ -5228,9 +5194,7 @@ if($version == $model)
 
 
 
-		$sql = "SELECT * FROM $wpdb->postmeta WHERE meta_key LIKE '_$key%' ";
-
-
+		$sql = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE meta_key LIKE %s", $wpdb->esc_like('_' . $key . '%'));
 
 		$results = $wpdb->get_results($sql);
 
@@ -5240,9 +5204,7 @@ if($version == $model)
 
 
 
-			$sql = "update $wpdb->postmeta set meta_key='_role".$row->meta_key."' WHERE meta_id=$row->meta_id";
-
-
+			$sql = $wpdb->prepare("UPDATE $wpdb->postmeta SET meta_key = %s WHERE meta_id = %d", '_role' . $row->meta_key, intval($row->meta_id));
 
 			$wpdb->query($sql);
 
@@ -5256,11 +5218,11 @@ if($version == $model)
 
 
 
-	$wpdb->query("update $wpdb->postmeta set meta_key = '_reminder_email' WHERE meta_key LIKE '_role_reminder_email'");
+	$wpdb->query($wpdb->prepare("UPDATE $wpdb->postmeta SET meta_key = %s WHERE meta_key LIKE %s", '_reminder_email', $wpdb->esc_like('_role_reminder_email')));
 
 
 
-	$results = $wpdb->get_results("SELECT * FROM $wpdb->postmeta WHERE meta_key LIKE '_manual_Speaker%' OR meta_key LIKE '_title_Speaker%' OR meta_key LIKE '_intro_Speaker%' OR meta_key LIKE '_maxtime_Speaker%' OR meta_key LIKE '_display_time_Speaker%'   OR meta_key LIKE '_project_Speaker%'");
+	$results = $wpdb->get_results($wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s", $wpdb->esc_like('_manual_Speaker%'), $wpdb->esc_like('_title_Speaker%'), $wpdb->esc_like('_intro_Speaker%'), $wpdb->esc_like('_maxtime_Speaker%'), $wpdb->esc_like('_display_time_Speaker%'), $wpdb->esc_like('_project_Speaker%')));
 
 
 
@@ -5270,9 +5232,7 @@ if($version == $model)
 
 		$row->meta_key = str_replace('_Speaker','_role_Speaker',$row->meta_key);
 
-
-
-		$wpdb->query("UPDATE $wpdb->postmeta SET meta_key='$row->meta_key' WHERE meta_id=$row->meta_id ");
+		$wpdb->query($wpdb->prepare("UPDATE $wpdb->postmeta SET meta_key = %s WHERE meta_id = %d", $row->meta_key, intval($row->meta_id)));
 
 
 
@@ -5634,9 +5594,7 @@ function wp4t_tm_random_available_check() {
 
 
 
-			$sql     = "SELECT meta_value FROM $wpdb->postmeta WHERE meta_key LIKE '_role_%' AND post_id=$post->ID";
-
-
+			$sql     = $wpdb->prepare("SELECT meta_value FROM $wpdb->postmeta WHERE meta_key LIKE %s AND post_id = %d", $wpdb->esc_like('_role_%'), intval($post->ID));
 
 			$results = $wpdb->get_results( $sql );
 
@@ -5704,17 +5662,14 @@ function wp4t_tm_random_available_check() {
 
 				if ( isset( $_GET['debug'] ) ) {
 
-
-
-					echo '<div style="background-color: #fff;">test user ' . $user->ID . ': <pre>';
-
+					echo '<div style="background-color: #fff;">test user ' . intval( $user->ID ) . ': <pre>';
 
 
 					echo "\npreassigned";
 
 
 
-					print_r( $preassigned );
+					echo '<pre>' . esc_html( print_r( $preassigned, true ) ) . '</pre>';
 
 
 
@@ -5804,11 +5759,11 @@ function wp4t_tm_random_available_check() {
 
 
 
-					echo '<div style="background-color: #fff;">add to array ' . $user->ID;
+					echo '<div style="background-color: #fff;">add to array ' . esc_html( $user->ID );
 
 
 
-					print_r( $random_available );
+					echo '<pre>' . esc_html( print_r( $random_available, true ) ) . '</pre>';
 
 
 
@@ -6601,9 +6556,7 @@ function wpt_all_assignments($post_id) {
 
 
 
-	$sql = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post_id AND (meta_key LIKE '%_role_%' OR meta_key LIKE 'agenda_note_%')";
-
-
+	$sql = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND (meta_key LIKE %s OR meta_key LIKE %s)", intval($post_id), $wpdb->esc_like('%_role_%'), $wpdb->esc_like('agenda_note_%'));
 
 	$results = $wpdb->get_results($sql);
 
@@ -6963,15 +6916,15 @@ function wp4t_tm_member_profile_display($attributes) {
 
 		if($showPicture) {
 
-			echo '<div><img src="'.$profile['avatar'].'" style="width:'.intval($pictureSize).'px;height:auto;border-radius:'.$rounding.';margin:10px;"></div>';
+			echo '<div><img src="'. esc_url( $profile['avatar'] ) .'" style="width:'.intval($pictureSize).'px;height:auto;border-radius:'. esc_attr( $rounding ) .';margin:10px;"></div>';
 
 		}
 
-		echo '<h2 style="font-size:'.esc_attr($nameFontSize).'">'.$profile['display_name'].($showEdAwards && !empty($profile['education_awards']) ? ', '.$profile['education_awards'] : '').'</h2>';
+		echo '<h2 style="font-size:'.esc_attr($nameFontSize).'">'. esc_html( $profile['display_name'] ) . ( $showEdAwards && !empty($profile['education_awards']) ? ', ' . esc_html( $profile['education_awards'] ) : '' ) . '</h2>';
 
 		if(!empty($profile['title']))
 
-			echo '<h3 style="font-size:'.esc_attr($titleFontSize).'">'.$profile['title'].'</h3>';
+			echo '<h3 style="font-size:'.esc_attr($titleFontSize).'">'. esc_html( $profile['title'] ) . '</h3>';
 
 		if(!empty($profile['alias']) && $showEmailAlias)
 			{
@@ -7029,17 +6982,17 @@ function wp4t_tm_member_profile_display($attributes) {
 
 		{
 
-		printf('<div class="contactdetails">Your Data: <a href="%s">%s</a> | <a href="%s">%s</a></div>', admin_url('profile.php'), esc_html(__('Edit Profile','rsvpmaker-for-toastmasters')), admin_url('profile.php#simple-local-avatar-section'), esc_html(__('Edit Profile Picture','rsvpmaker-for-toastmasters')));
+		printf('<div class="contactdetails">Your Data: <a href="%s">%s</a> | <a href="%s">%s</a></div>', esc_url( admin_url('profile.php') ), esc_html(__('Edit Profile','rsvpmaker-for-toastmasters')), esc_url( admin_url('profile.php#simple-local-avatar-section') ), esc_html(__('Edit Profile Picture','rsvpmaker-for-toastmasters')));
 
 		}
 
 	elseif(current_user_can('edit_user', $profile['ID']) && !user_can($profile['ID'],'manage_options') )
 		{
-		printf('<div class="contactdetails">Based on Your Editing Rights: <a href="%s">%s</a> | <a href="%s">%s</a></div>', admin_url('user-edit.php?user_id=' . $profile['ID']), esc_html(__('Edit Profile','rsvpmaker-for-toastmasters')), admin_url('user-edit.php?user_id=' . $profile['ID'] . '#simple-local-avatar-section'), esc_html(__('Edit Profile Picture','rsvpmaker-for-toastmasters')));
+		printf('<div class="contactdetails">Based on Your Editing Rights: <a href="%s">%s</a> | <a href="%s">%s</a></div>', esc_url( admin_url('user-edit.php?user_id=' . $profile['ID']) ), esc_html(__('Edit Profile','rsvpmaker-for-toastmasters')), esc_url( admin_url('user-edit.php?user_id=' . $profile['ID'] . '#simple-local-avatar-section') ), esc_html(__('Edit Profile Picture','rsvpmaker-for-toastmasters')));
 		}
 	}
 
-	isset($_GET['debug']) && printf('<pre>%s</pre>', print_r($profiles_shown, true));
+	isset($_GET['debug']) && printf('<pre>%s</pre>', esc_html( print_r($profiles_shown, true) ) );
 }
 
 function wp4t_tm_member_profile_retrieve($identifier, $attributes) {

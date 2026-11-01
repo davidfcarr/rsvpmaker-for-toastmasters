@@ -45,7 +45,7 @@ foreach($speaker_assignments as $index => $sa) {
 		}
 		else
 			$project = '';
-		printf('<tr><td class="speakernumber">%d</td><td class="speaker-column" style="width: 150px;">%s</td><td class="path-column" style="width: 150px;">%s</td><td class="project-column" style="width: 150px;">%s</td><td class="title-column" style="width: 150px;"><em>%s</em></td><td class="evaluator-column" style="width: 150px;">%s</td></tr>',$index+1,esc_html($sa_name),esc_html($sa_manual),esc_html($project),esc_html($sa_title),esc_html($ea_name));
+		printf('<tr><td class="speakernumber">%d</td><td class="speaker-column" style="width: 150px;">%s</td><td class="path-column" style="width: 150px;">%s</td><td class="project-column" style="width: 150px;">%s</td><td class="title-column" style="width: 150px;"><em>%s</em></td><td class="evaluator-column" style="width: 150px;">%s</td></tr>', intval($index)+1, esc_html($sa_name), esc_html($sa_manual), esc_html($project), esc_html($sa_title), esc_html($ea_name));
 	}
 	else {
 		$sa_text = '<strong>'.esc_html($sa_name).'</strong>';
@@ -61,7 +61,7 @@ foreach($speaker_assignments as $index => $sa) {
 		{
 			$sa_text .= '<br /><a target="_blank" href="'.esc_url(add_query_arg('evalme',$sa['ID'],get_permalink($post->ID))).'">Evaluation Form</a>';
 		}
-		printf('<tr><td>%d</td><td>%s</td><td><strong>%s</strong></td></tr>',$index+1,esc_html($sa_text),esc_html($ea_name));	
+		printf('<tr><td>%d</td><td>%s</td><td><strong>%s</strong></td></tr>', intval($index)+1, esc_html($sa_text), esc_html($ea_name));	
 	}
 }
 ?>

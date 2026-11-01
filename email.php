@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /*
 Email routines
 */
@@ -80,7 +84,7 @@ function wpt_email_tod($meeting_hours = 0) {
 	}
 	*/
 	$nospeakers = true;
-	$results = $wpdb->get_results("SELECT * FROM $wpdb->postmeta WHERE post_id = $next->ID and meta_key LIKE '_role_Speaker_%' ");
+	$results = $wpdb->get_results($wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id = %d and meta_key LIKE %s", $next->ID, '_role_Speaker_%'));
 	foreach ( $results as $row ) {
 		if(!empty($row->meta_key))
 			$nospeakers = false;
@@ -214,7 +218,7 @@ function wp4t_email_with_without_role( $meeting_hours, $test = false ) {
 		if ( ! $member_id || empty( $member->user_email ) ) {
 			continue;
 		}
-		$sql                             = "SELECT * FROM `$wpdb->postmeta` where post_id=" . $next->ID . '  AND meta_value=' . $member_id . " AND meta_key LIKE '_role%' ";
+		$sql                             = $wpdb->prepare("SELECT * FROM `$wpdb->postmeta` where post_id=%d AND meta_value=%d AND meta_key LIKE %s", $next->ID, $member_id, '_role%');
 		$role_results                    = $wpdb->get_results( $sql );
 		$roles                           = array();
 		$reminder_details[ $member_id ] = '';
@@ -480,7 +484,7 @@ function rsvptoast_email( $postdata, $rsvp_html, $rsvp_text ) {
 	$unsub = get_option( 'rsvpmail_unsubscribed' );
 	if ( ! empty( $postdata['guests'] ) ) {
 		// guests
-		$sql    = 'SELECT email FROM `' . $wpdb->prefix . 'users_archive` WHERE `' . $wpdb->prefix . 'users_archive`.guest AND user_id=0 ORDER BY updated DESC'; // limit?
+		$sql    = $wpdb->prepare( 'SELECT email FROM `' . $wpdb->prefix . 'users_archive` WHERE `' . $wpdb->prefix . 'users_archive`.guest AND user_id=%d ORDER BY updated DESC', 0 );
 		$guests = $wpdb->get_results( $sql );
 		if ( ! empty( $guests ) ) {
 			printf( '<p>Sending to %d guests</p>', (int) sizeof( $guests ) );
@@ -925,10 +929,10 @@ function wp4t_backup_speaker_notify( $assigned, $post_id = null ) {
 function wp4t_is_tm_privacy_pending($id_or_email, $return_not_set = false) {
 	global $wpdb;
 	if(is_numeric($id_or_email)) {
-		$sql = "SELECT meta_value fROM $wpdb->usermeta WHERE user_id=$id_or_email AND meta_key='wp4t_tm_privacy_prompt'";
+		$sql = $wpdb->prepare("SELECT meta_value FROM $wpdb->usermeta WHERE user_id=%d AND meta_key=%s", intval($id_or_email), 'wp4t_tm_privacy_prompt');
 	}
 	else { // by email
-		$sql = $wpdb->prepare("SELECT meta_value FROM $wpdb->users JOIN $wpdb->usermeta ON $wpdb->users.ID = $wpdb->usermeta.user_id WHERE user_email LIKE %s AND meta_key='wp4t_tm_privacy_prompt'",$id_or_email);
+		$sql = $wpdb->prepare("SELECT meta_value FROM $wpdb->users JOIN $wpdb->usermeta ON $wpdb->users.ID = $wpdb->usermeta.user_id WHERE user_email LIKE %s AND meta_key=%s", $id_or_email, 'wp4t_tm_privacy_prompt');
 	}
 	//echo $sql;
 	$status = $wpdb->get_var($sql);
@@ -1069,7 +1073,7 @@ function wpt_get_norole_email($post_id) {
 	foreach ( $members as $member ) {
 		if(in_array( $member->ID, $absences ))
 			continue;
-		$sql                             = "SELECT * FROM `$wpdb->postmeta` where post_id=" . $post_id . '  AND meta_value=' . $member->ID . " AND meta_key LIKE '_role%' ";
+		$sql                             = $wpdb->prepare("SELECT * FROM `$wpdb->postmeta` where post_id=%d AND meta_value=%d AND meta_key LIKE %s", $post_id, $member->ID, '_role%');
 		$role_results                    = $wpdb->get_results( $sql );
 		if ( $role_results ) {
 			continue;

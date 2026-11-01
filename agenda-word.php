@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $post;
 header( 'Content-Type: application/msword' );
 header( 'Content-disposition: attachment; filename=' . $post->post_name . '.doc' );
