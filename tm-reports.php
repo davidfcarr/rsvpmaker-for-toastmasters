@@ -1198,7 +1198,7 @@ function toastmasters_reconcile() {
 			$was = sprintf('<input type="hidden" name="history_role_was[%d]" value="%d">',$record->id,$record->user_id);
 			if(empty($allroles[$meta_index]))
 				$allroles[$meta_index] = '';
-			$allroles[$meta_index] .= sprintf('<p><strong>%s</strong><br>%s %s</p>',$record->role,$dropdown,$was);
+			$allroles[$meta_index] .= sprintf('<p><strong>%s</strong><br>%s %s</p>', esc_html( $record->role ), $dropdown, $was);
 			if(!empty($record->speech_id)) {
 				$allroles[$meta_index] .= wp4t_new_speaker_details_history($record->history_id, $record->manual, $record->project_key, $record->project, $record->title );
 			}
@@ -2900,7 +2900,7 @@ function toastmasters_activity_log() {
 	$log          = $wpdb->get_results( $activity_sql );
 	$output       = '';
 	foreach ( $log as $row ) {
-		$output .= '<p>' . $row->meta_value . '</p>';
+		$output .= '<p>' . esc_html( $row->meta_value ) . '</p>';
 	}
 	?>
 <p><em><?php esc_html_e( 'Optionally, you can filter by the name of a member or by a keyword such as "edited" or "withdrawn."', 'rsvpmaker-for-toastmasters' ); ?></em></p>
@@ -4171,10 +4171,10 @@ function wp4t_get_tm_stats( $user_id = 0 ) {
 				}
 				// $speech_details .= '<br />'.var_export($roledata,true);
 				if ( ! empty( $row->title ) ) {
-					$speech_details .= '<br />' . $row->title;
+					$speech_details .= '<br />' . esc_html( $row->title );
 				}
 				if ( !empty($row->intro) ) {
-					$speech_details .= '<br />' . $row->intro;
+					$speech_details .= '<br />' . esc_html( $row->intro );
 				}
 				if ( $domain != $_SERVER['SERVER_NAME'] ) {
 					$speech_details .= '<br /><em>' . $domain . '</em>';
@@ -6156,7 +6156,7 @@ function wpt_dues_report() {
 			foreach ( $members as $member ) {
 				$names[ $member->ID ]  = get_user_meta( $member->ID, 'first_name', true ) . ' ' . get_user_meta( $member->ID, 'last_name', true );
 				$emails[ $member->ID ] = $member->user_email;
-				$member_options       .= sprintf( '<option value="%s">%s %s</option>', $member->ID, $member->display_name, $member->user_email );
+				$member_options       .= sprintf( '<option value="%s">%s %s</option>', intval( $member->ID ), esc_html( $member->display_name ), esc_html( $member->user_email ) );
 			}
 			foreach ( $orphans as $orphan ) {
 				printf( '<form method="post" action="%s">', $action );
@@ -6244,7 +6244,7 @@ function wpt_dues_report() {
 		}
 		$log .= '</p>';
 		if ( isset( $_GET['checkpaid'] ) ) {
-			$log .= sprintf( '<p>paidkey "%s" paid until "%s"</p>', $member->$paidkey, $paid_until );
+			$log .= sprintf( '<p>paidkey "%s" paid until "%s"</p>', esc_html( $member->$paidkey ), esc_html( $paid_until ) );
 		}
 		if($no)
 			$notrenewing[ $index ] = $log . rsvpmaker_nonce('return').'</form>';
@@ -6361,13 +6361,13 @@ function wpt_dues_reminders() {
 			$t = strtotime($until);
 		$phones = '';
 		if ( ! empty( $member->home_phone ) ) {
-			$phones .= ' Home Phone: ' . $member->home_phone;
+			$phones .= ' Home Phone: ' . esc_html( $member->home_phone );
 		}
 		if ( ! empty( $member->mobile_phone ) ) {
-			$phones .= ' Mobile Phone: ' . $member->mobile_phone;
+			$phones .= ' Mobile Phone: ' . esc_html( $member->mobile_phone );
 		}
 		if ( ! empty( $member->work_phone ) ) {
-			$phones .= ' Work Phone: ' . $member->work_phone;
+			$phones .= ' Work Phone: ' . esc_html( $member->work_phone );
 		}
 		$phones;
 		$style = ($t < $now) ? ' style="color: red;" ' : '';
@@ -6716,7 +6716,7 @@ function wpt_suggest_all_roles() {
 			$meeting_index = $index;
 		}
 		$s = selected( $m->ID == $meeting_id, true, false );
-		$o .= sprintf('<option value="%d" %s>%s %s</option>',$m->ID,$s,rsvpmaker_date($rsvp_options['short_date'],$m->ts_start),$m->post_title);
+		$o .= sprintf('<option value="%d" %s>%s %s</option>', intval( $m->ID ), $s, esc_html( rsvpmaker_date($rsvp_options['short_date'],$m->ts_start) ), esc_html( $m->post_title ));
 	}
 	$shortdate = rsvpmaker_date($rsvp_options['short_date'],$meeting->ts_start);
 	$absences = wp4t_get_absences_array( $meeting->ID );
