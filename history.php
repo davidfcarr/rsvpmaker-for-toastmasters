@@ -116,7 +116,7 @@ function wp4t_history_report_sql( $report_type, $history_table, $speech_history_
         case 'speaker':
         case 'latest':
         default:
-            return "SELECT * FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " ORDER BY datetime DESC " . absint( $limitsql );
+            return "SELECT * FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " ORDER BY datetime DESC " . esc_sql( $limitsql );
     }
 }
 

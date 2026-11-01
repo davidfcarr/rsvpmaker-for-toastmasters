@@ -582,7 +582,7 @@ function wp4t_awesome_dashboard_widget_function() {
 
 	?>
 
-<p><?php echo sprintf( esc_html__( 'You are viewing the private members-only area of the website. For a basic orientation, see the <a href="%s">welcome page</a>.', 'rsvpmaker-for-toastmasters' ), esc_url( admin_url( 'index.php?page=toastmasters_welcome' )	 ) ); ?>
+<p><?php echo wp_kses_post( sprintf( __( 'You are viewing the private members-only area of the website. For a basic orientation, see the <a href="%s">welcome page</a>.', 'rsvpmaker-for-toastmasters' ), esc_url( admin_url( 'index.php?page=toastmasters_welcome' )	 ) ) ); ?>
 
 <br /></p>
 <p><a href="<?php echo esc_url(admin_url('admin.php?page=wp4t_enable_mobile'));?>"><?php echo esc_html__( 'Enable the Toastmost Mobile App for this site.', 'rsvpmaker-for-toastmasters' );  ?></a></p>

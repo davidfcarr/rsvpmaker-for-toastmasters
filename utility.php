@@ -130,10 +130,12 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 	if(empty($haverole) && !empty($post->ID))
 		$haverole = wp4t_haverole($post->ID);
-	$absencesObject = wp4t_get_absences($post->ID);
 	$absences = [];
-	foreach($absencesObject['absences'] as $absence) {
-		$absences[$absence['ID']] = $absence['dates'];
+	if(!empty($post->ID)) {
+		$absencesObject = wp4t_get_absences($post->ID);
+		foreach($absencesObject['absences'] as $absence) {
+			$absences[$absence['ID']] = $absence['dates'];
+		}
 	}
 
 	if ( ! wp_next_scheduled( 'wp4t_refresh_tm_history' ) ) {
