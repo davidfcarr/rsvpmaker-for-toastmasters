@@ -18,14 +18,14 @@ function wp4t_block_theme_menu($owner = 0) {
 	$blog_id = get_option('page_for_posts');
 	$home_id = get_option('page_on_front');
 	if($home_id) {
-		$menu['post_content'] = sprintf($link_format,__('Home','rsvpmaker-for-toastmasters'),$home_id,site_url());
+		$menu['post_content'] = sprintf($link_format, esc_html__('Home','rsvpmaker-for-toastmasters'),$home_id,site_url());
 		if($blog_id)
-			$menu['post_content'] .= sprintf($link_format,__('Blog','rsvpmaker-for-toastmasters'),$blog_id,get_permalink($blog_id));
+			$menu['post_content'] .= sprintf($link_format, esc_html__('Blog','rsvpmaker-for-toastmasters'),$blog_id,get_permalink($blog_id));
 	}
 	else
 		$menu['post_content'] = sprintf('<!-- wp:navigation-link {"label":"'.__('Home','rsvpmaker-for-toastmasters').'","type":"custom",url":"%s","kind":"post-type","isTopLevelLink":true} /-->'."\n\n",site_url());
 	if($calendar_id)
-		$menu['post_content'] .= sprintf($link_format,__('Calendar','rsvpmaker-for-toastmasters'),$calendar_id,get_permalink($calendar_id));
+		$menu['post_content'] .= sprintf($link_format, esc_html__('Calendar','rsvpmaker-for-toastmasters'),$calendar_id,get_permalink($calendar_id));
 	else {
 		$post = array(
 			'post_content' => '<!-- wp:rsvpmaker/upcoming {"calendar":"1","hideauthor":"true"} /-->',
@@ -37,10 +37,10 @@ function wp4t_block_theme_menu($owner = 0) {
 			'ping_status'  => 'closed',
 		);
 		$calendar_id = wp_insert_post( $post );
-		$menu['post_content'] .= sprintf($link_format,__('Calendar','rsvpmaker-for-toastmasters'),$calendar_id,get_permalink($calendar_id));
+		$menu['post_content'] .= sprintf($link_format, esc_html__('Calendar','rsvpmaker-for-toastmasters'),$calendar_id,get_permalink($calendar_id));
 	}
 	if($members_id)
-		$menu['post_content'] .= sprintf($link_format,__('Members','rsvpmaker-for-toastmasters'),$members_id,get_permalink($members_id));
+		$menu['post_content'] .= sprintf($link_format, esc_html__('Members','rsvpmaker-for-toastmasters'),$members_id,get_permalink($members_id));
 	else {
 		$post = array(
 			'post_content' => '<!-- wp:shortcode -->
@@ -54,7 +54,7 @@ function wp4t_block_theme_menu($owner = 0) {
 			'ping_status'  => 'closed',
 		);
 		$members_id = wp_insert_post( $post );
-		$menu['post_content'] .= sprintf($link_format,__('Members','rsvpmaker-for-toastmasters'),$members_id,get_permalink($members_id));
+		$menu['post_content'] .= sprintf($link_format, esc_html__('Members','rsvpmaker-for-toastmasters'),$members_id,get_permalink($members_id));
 	}
 	$menu['post_content'] .= '<!-- wp:navigation-link {"label":"Dashboard","url":"'.admin_url().'","kind":"custom","isTopLevelLink":true} /-->';
 	$menu['post_title'] = 'Primary Menu';

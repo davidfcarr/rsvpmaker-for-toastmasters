@@ -1,5 +1,5 @@
-<div <?php echo get_block_wrapper_attributes(); ?>>
+<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
 <?php
-echo toastmaster_short($attributes, $content);
+echo wp_kses_post( toastmaster_short($attributes, $content) );
 ?>
 </div>

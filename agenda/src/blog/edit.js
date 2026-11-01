@@ -58,13 +58,13 @@ return (
         onChange={ ( title ) => setAttributes( { title } ) }
     />
  <SelectControl
-				label={ __( 'Type', 'rsvpmaker-for-toastmasters' ) }
+				label={ esc_html__( 'Type', 'rsvpmaker-for-toastmasters' ) }
 				value={ type }
 				onChange={ ( type ) => setAttributes( { type } ) }
 				options={ [{value: 'private', label: 'private'},{value: 'public', label: 'public'}] }
 />
        <NumberControl
-                label={ __( 'Number of Posts', 'rsvpmaker-for-toastmasters' ) }
+                label={ esc_html__( 'Number of Posts', 'rsvpmaker-for-toastmasters' ) }
                 min={0}
                 value={ number }
                 onChange={ ( number ) => setAttributes({ number }) }

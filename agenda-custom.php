@@ -23,19 +23,20 @@ if ( isset( $_GET['word_agenda'] ) ) {
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Agenda: <?php wp_title( '|', true, 'right' ); ?></title>
-<style>
-<?php 
-	echo wpt_default_agenda_css();
+<table class="speaker-evaluator-table" style="<?php echo esc_attr($table_style); ?>">
+
+<?php
 	$main = get_option( 'wp4toastmasters_agenda_font_main' );
 	if($main) {
-		printf('#agenda, #agenda p, #agenda div, #agenda li {font-size: %dpx;} ',$main);
-		printf('#agenda h3 {font-size: %dpx;} #agenda h2 {font-size: %dpx;} #agenda h1 {font-size: %dpx;} ',$main+2,$main+4,$main+6 );
+		$css = sprintf('#agenda, #agenda p, #agenda div, #agenda li {font-size: %dpx;} ',$main);
+		$css .= sprintf('#agenda h3 {font-size: %dpx;} #agenda h2 {font-size: %dpx;} #agenda h1 {font-size: %dpx;} ',$main+2,$main+4,$main+6 );
 	}
 	$side = get_option( 'wp4toastmasters_agenda_font_sidebar' );
 	if($side)
-		printf('#agenda-sidebar, #agenda-sidebar p, #agenda-sidebar div, #agenda-sidebar li {font-size: %dpx;} ',$side);
-	echo get_option( 'wp4toastmasters_agenda_css' );
+		$css .= sprintf('#agenda-sidebar, #agenda-sidebar p, #agenda-sidebar div, #agenda-sidebar li {font-size: %dpx;} ',$side);
+	echo esc_html( '<style>'.wpt_default_agenda_css().get_option( 'wp4toastmasters_agenda_css' ).$css.'</style>' );
 ?>
+<style>
 @media print {
    .noPrint {display:none;}
 }
@@ -92,23 +93,23 @@ dialog::backdrop {
 <body lang=EN-US style='tab-interval:.5in' <?php if(isset($_GET['show_agenda'])) echo ' id="show" '; ?> >
 <?php
 if(isset($_GET['show_voting_qr'])) {
-	echo rsvpmaker_qr([
+	echo wp_kses_post( rsvpmaker_qr([
 		'url' => add_query_arg('mvote',1,get_permalink()),
 		'pixel' => 20,
-	]);
+	]) );
 }
 $intros_link = get_permalink().'?intros=show';
 if ( !isset($_GET['showintros']) && !isset($_GET['simple']) && !isset($_GET['word_agenda'])) {
 	?>
 <div class="noPrint" style="text-align:center;margin:10px;">
 <fieldset>
-<legend><strong><?php _e( 'Will not print', 'rsvpmaker-for-toastmasters' ); ?></strong></legend>
+<legend><strong><?php echo esc_html__( 'Will not print', 'rsvpmaker-for-toastmasters' ); ?></strong></legend>
 <p style="font-size: 15px;"><?php
  if(!get_option( 'wp4toastmasters_intros_on_agenda' ) )
-	printf( '<a href="%s?show_agenda=1&showintros=show">%s</a> | ', get_permalink(), __( 'Show Speech Introductions on Agenda', 'rsvpmaker-for-toastmasters' ) );
+	printf( '<a href="%s?show_agenda=1&showintros=show">%s</a> | ', esc_url(get_permalink()), esc_html__( 'Show Speech Introductions on Agenda', 'rsvpmaker-for-toastmasters' ) );
 ?>
-<a href="<?php echo $intros_link; ?>" target="_blank"><?php _e( 'Show Speech Introductions (New Tab)', 'rsvpmaker-for-toastmasters' ); ?></a><br />
-<em><?php _e( 'Note: content shown above will not be included on the printed agenda.', 'rsvpmaker-for-toastmasters' ); ?></em></p>
+<a href="<?php echo esc_url( $intros_link ); ?>" target="_blank"><?php echo esc_html__( 'Show Speech Introductions (New Tab)', 'rsvpmaker-for-toastmasters' ); ?></a><br />
+<em><?php echo esc_html__( 'Note: content shown above will not be included on the printed agenda.', 'rsvpmaker-for-toastmasters' ); ?></em></p>
 </fieldset>
 </div>
 <?php
@@ -129,7 +130,7 @@ if ( isset( $_GET['word_agenda'] ) || isset( $_GET['word_test'] ) ) {
 	$output = str_replace( '</p>', '</p><p>&nbsp;</p>', $output );
 	$output = str_replace( '</div>', '</div><p>&nbsp;</p>', $output );
 }
-echo $output;
+echo wp_kses_post($output);
 ?>
 </div>
 <?php
@@ -148,7 +149,7 @@ if ( !isset($_GET['showintros']) && !isset($_GET['simple']) && !isset($_GET['wor
   <p>Would you also like to view or print the Speech Introductions?</p>
   
   <div class="dialog-actions">
-    <a id="related-page-link" href="<?php echo $intros_link; ?>" rel="noopener">
+    <a id="related-page-link" href="<?php echo esc_url($intros_link); ?>" rel="noopener">
       Speech Introductions
     </a>
     <button id="close-dialog-btn" type="button">No Thanks</button>

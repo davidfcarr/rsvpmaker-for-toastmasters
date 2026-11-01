@@ -409,7 +409,7 @@ function wpt_suggest_role($postdata) {
 		update_post_meta($post_id,'oneclicknonce',$nonce);
 	}
 	$url = add_query_arg(array('oneclick' => $nonce,'role' => rawurlencode($role),'member' => $member_id,'by'=>$current_user->ID),get_permalink($post_id)).'#oneclick';
-	$link = sprintf('<a href="%s" style="display:block; width: 150px; text-align: center; text-decoration: none; background-color: black; color: white; border: thin solid gray; font-weight:bold; font-size:large; padding: 5px; margin: 15px;">%s</a>', $url, __('Take Role','rsvpmaker-for-toastmasters') );
+	$link = sprintf('<a href="%s" style="display:block; width: 150px; text-align: center; text-decoration: none; background-color: black; color: white; border: thin solid gray; font-weight:bold; font-size:large; padding: 5px; margin: 15px;">%s</a>', $url, esc_html__('Take Role','rsvpmaker-for-toastmasters') );
 	$absence = add_query_arg(array('oneclick' => $nonce,'role' => 'absent','nominated_for'=>rawurlencode($role),'e' => '*|EMAIL|*','mode' => 'suggestall','by'=>$current_user->ID),get_permalink($post_id));
 	$link .= '<p>Or let us know if you will not be able to attend.</p>'.sprintf('<a style="width: 150px; text-align: center; text-decoration: none; font-weight: bold; display: block; background-color: red; color: #FFFFFF; padding: 10px; margin: 15px;" href="%s#oneclick">Will Not Attend</a>',$absence);
 	$templates = get_rsvpmaker_notification_templates();
@@ -446,7 +446,7 @@ function wpt_suggest_role($postdata) {
 		$mail['html'] .= (1 == (int) $_POST['ccme']) ? '<p>'.__('Sent to member','rsvpmaker-for_toastmasters').'</p>' : '<p>'.__('Sent ONLY to you','rsvpmaker-for_toastmasters').'</p>';
 		rsvpmailer($mail);
 	}
-	update_post_meta($post_id,'_suggest'.$roletag,__('Unconfirmed suggestion: ','rsvpmaker-for-toastmasters').$member->display_name.' '.rsvpmaker_date('M j g:i a T'),true);
+	update_post_meta($post_id,'_suggest'.$roletag, esc_html__('Unconfirmed suggestion: ','rsvpmaker-for-toastmasters').$member->display_name.' '.rsvpmaker_date('M j g:i a T'),true);
 	return '<p>From: '.$current_user->display_name.'<br>To: '.$member->display_name.'</p>'.$msg;
 }
 class WPTM_Reports extends WP_REST_Controller {
@@ -475,9 +475,9 @@ class WPTM_Reports extends WP_REST_Controller {
 		$user_id = $request['user_id'];
 		$content = '';
 		if ( $report == 'wp4t_speeches_by_manual' ) {
-			$content = wp4t_speeches_by_manual( $user_id );
+			$content = wp_kses_post( wp4t_speeches_by_manual( $user_id ) );
 		} elseif ( $report == 'traditional_program' ) {
-			$content = toastmasters_progress_report( $user_id );
+			$content = wp_kses_post( toastmasters_progress_report( $user_id ) );
 		} elseif ( $report == 'traditional_advanced' ) {
 			ob_start();
 			if ( $user_id ) {
@@ -485,13 +485,13 @@ class WPTM_Reports extends WP_REST_Controller {
 				toastmasters_advanced_user( $userdata, true );
 			} else {
 				echo 'Select member from the list above';
-				echo toastmasters_advanced();
+				echo wp_kses_post(toastmasters_advanced());
 			}
-			$content = ob_get_clean();
+			$content = wp_kses_post( ob_get_clean() );
 		} elseif ( $report == 'pathways' ) {
 			ob_start();
 			wp4t_pathways_report( $user_id );
-			$content = ob_get_clean();
+			$content = wp_kses_post( ob_get_clean() );
 		}
 		return new WP_REST_Response(
 			array(
@@ -1939,8 +1939,6 @@ function wpt_get_agendadata($post_id = 0, $render = true) {
 						else {
 								$metakey = '_title' . $key;
 								$assignment['title'] = empty($all_assignments[$metakey]) ? '' : $all_assignments[$metakey];
-								if(isset($_GET['debug']))
-								printf('<p>key %s title %s </p>',$metakey,$assignment['title']);
 						}
 						if(isset($_GET['mode']) && 'reorg_admin' == $_GET['mode']) {
 							if(!isset($democharacters)) {
@@ -2026,7 +2024,7 @@ class WP4T_Mobile_Code extends WP_REST_Controller {
 <p>Once you have set your password, you can also change the name associated with your account at <a href="' . site_url() . '/wp-admin/profile.php">' . site_url() . '/wp-admin/profile.php</a></p>
 <p>Setting a website password is not required to test the mobile app but will allow you to test the website agenda management tools using the demo.toastmost.org website.</p>
 ';
-				//$message .= '<p>' . __( 'For a basic orientation to the website setup, see the <a href="http://wp4toastmasters.com/new-member-guide-to-wordpress-for-toastmasters/">New Member Guide to WordPress for Toastmasters</a>', 'rsvpmaker-for-toastmasters' ) . '</p>';
+				//$message .= '<p>' . esc_html__( 'For a basic orientation to the website setup, see the <a href="http://wp4toastmasters.com/new-member-guide-to-wordpress-for-toastmasters/">New Member Guide to WordPress for Toastmasters</a>', 'rsvpmaker-for-toastmasters' ) . '</p>';
 			}
 			}
 			if($user) {
@@ -2158,13 +2156,13 @@ class WP4T_Mobile_Agenda extends WP_REST_Controller {
 				foreach($members as $member) {
 					$status = '';
 					if(isset($haverole[$member->ID]))			
-						$status = __( 'Signed up for', 'rsvpmaker-for_toastmasters' ) . ': ' . $haverole[$member->ID];
+						$status = esc_html__( 'Signed up for', 'rsvpmaker-for_toastmasters' ) . ': ' . $haverole[$member->ID];
 					elseif(in_array($member->ID,$absences))
-						$status = __('Planned Absence','rsvpmaker-for-toastmasters');
+						$status = esc_html__('Planned Absence','rsvpmaker-for-toastmasters');
 					elseif ( $member->ID > 0 ) {
 						$held = wp4t_last_held_role($member->ID, wp4t_clean_role($role));
 						if ( ! empty( $held ) ) {
-							$status = __( 'Last did', 'rsvpmaker-for_toastmasters' ) . ': ' . $held;
+							$status = esc_html__( 'Last did', 'rsvpmaker-for_toastmasters' ) . ': ' . $held;
 						}	
 				}
 				$memberstatus[$member->ID] = $status;
@@ -2421,7 +2419,7 @@ class WP4T_Mobile_Agenda extends WP_REST_Controller {
 				$name = (!empty($member->first_name)) ? $member->first_name.' '.$member->last_name : $member->display_name;
 				$status = '';
 				if(isset($absences[$member->ID]))
-					$name .= __('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
+					$name .= esc_html__('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
 				$memberlist[] = array('name'=>$name,'ID'=>$member->ID);
 			}
 			$memberlist[] = array('name' => 'Open', 'ID' => 0);
@@ -2557,7 +2555,7 @@ function wpt_get_mobile_agendadata($user_id = 0) {
 				}
 				$role = sanitize_text_field( $role );
 				$guests = [];
-                $role_display = __($role, 'rsvpmaker-for-toastmasters');
+                $role_display = esc_html__($role, 'rsvpmaker-for-toastmasters');
                 $count = isset($block['attrs']['count']) ? $block['attrs']['count'] : 1;
 				$start = (isset($lastcount[$raw_role])) ? $lastcount[$raw_role] + 1 : 1;
 				$lastcount[$raw_role] = $start + $count - 1;
@@ -2689,8 +2687,8 @@ class WP4TRolesList extends WP_REST_Controller {
 	public function handle( $request ) {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
 		global $toast_roles;
-		$toast[] = array('value' =>'', 'label' => __('Select Role','rsvpmaker-for-toastmasters'));
-		$toast[] = array('value' =>'custom', 'label' => __('Custom Role','rsvpmaker-for-toastmasters'));
+		$toast[] = array('value' =>'', 'label' => esc_html__('Select Role','rsvpmaker-for-toastmasters'));
+		$toast[] = array('value' =>'custom', 'label' => esc_html__('Custom Role','rsvpmaker-for-toastmasters'));
 		foreach($toast_roles as $key => $value)
 			$toast[] = array('value' => $key, 'label' => $value);		
 		return new WP_REST_Response($toast,

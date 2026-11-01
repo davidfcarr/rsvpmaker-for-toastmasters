@@ -33,17 +33,33 @@ if(isset($_POST['switch_vote_counter']) && rsvpmaker_verify_nonce()) {
     }
 }
 if(isset($_POST['clearvotes']) && rsvpmaker_verify_nonce()) {
-    $wpdb->query("DELETE FROM $wpdb->postmeta WHERE post_id=$post->ID AND meta_key LIKE 'myvote_%' ");
+    $wpdb->query(
+        $wpdb->prepare(
+            "DELETE FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s",
+            $post->ID,
+            'myvote_%'
+        )
+    );
 }
 if(isset($_POST['clearballots']) && rsvpmaker_verify_nonce()) {
-    $wpdb->query("DELETE FROM $wpdb->postmeta WHERE post_id=$post->ID AND meta_key LIKE 'voting_%' ");
+    $wpdb->query(
+        $wpdb->prepare(
+            "DELETE FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s",
+            $post->ID,
+            'voting_%'
+        )
+    );
     delete_post_meta($post->ID,'openvotes');
 }
-$auditsql = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post->ID AND meta_key LIKE 'audit%' ";
+$auditsql = $wpdb->prepare(
+    "SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s",
+    $post->ID,
+    'audit%'
+);
 $results = $wpdb->get_results($auditsql);
 $audit = '';
 foreach($results as $line) {
-    $audit .= "<p>$line->meta_key = $line->meta_value</p>";
+    $audit .= '<p>' . esc_html($line->meta_key) . ' = ' . esc_html((string) $line->meta_value) . '</p>';
 }
 ?>
 <html>
@@ -83,7 +99,7 @@ foreach($results as $line) {
 </head>
 <body>
 <div id="votingtoool">
-<h2>Voting for <?php echo rsvpmaker_date($rsvp_options['short_date'],get_rsvpmaker_timestamp( $post->ID )) ?></h2>
+<h2><?php echo esc_html__( 'Voting for', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( rsvpmaker_date( $rsvp_options['short_date'], get_rsvpmaker_timestamp( $post->ID ) ) ); ?></h2>
 <?php
 $actionlink = add_query_arg('voting',1,get_permalink());
 if(isset($_POST['claim']) && isset($current_user->ID) && rsvpmaker_verify_nonce())
@@ -120,28 +136,32 @@ if(isset($_POST['custom_club_contests']) && rsvpmaker_verify_nonce())
             $metakey = 'signedvote_'.$key.'_'.$identifier;
             update_post_meta($post->ID,$metakey,$signature);
         }
-        echo '<div style="border: thin solid red; padding: 10px; background-color:#ffe">Vote recorded: '.$key.'</div>';
+        printf(
+            '<div style="border: thin solid red; padding: 10px; background-color:#ffe">%s %s</div>',
+            esc_html__('Vote recorded:', 'rsvpmaker-for-toastmasters'),
+            esc_html($key)
+        );
     }
     elseif(isset($_GET['key'])) {
         $key = sanitize_text_field($_GET['key']);
         $label = get_post_meta($post->ID,'votelabel_'.$key,true);
-        printf('<h2>Voting for %s</h2>',$label);
+        printf('<h2>%s</h2>', esc_html($label));
         $check = 'voting_'.$key;
         $signature_required = boolval(get_post_meta($post->ID,'signature_'.$key,true));
         $name = (isset($current_user->display_name)) ? $current_user->display_name : '';
         $contestants = get_post_meta($post->ID,$check,true);
         if(is_array($contestants)) {
-            printf('<form method="post" action="%s">',$actionlink);
+            printf('<form method="post" action="%s">', esc_url($actionlink));
             $indentifier = (is_user_member_of_blog()) ? $current_user->ID : $_SERVER['REMOTE_ADDR'];
             foreach($contestants as $contestant) {
-                printf('<h3><input type="radio" name="my_vote" value="%s" > %s</h3>',$contestant,$contestant);
+                printf('<h3><input type="radio" name="my_vote" value="%s" > %s</h3>', esc_attr((string) $contestant), esc_html((string) $contestant));
             }
             if($signature_required)
-                printf('<p>Signature required:<br /><input type="text" name="signature" value="%s" placeholder="Type your name"></p>',$name);
+                printf('<p>%s<br /><input type="text" name="signature" value="%s" placeholder="%s"></p>', esc_html__('Signature required:', 'rsvpmaker-for-toastmasters'), esc_attr($name), esc_attr__('Type your name', 'rsvpmaker-for-toastmasters'));
             rsvpmaker_nonce();
-            printf('<input type="hidden" id="key" name="key" value="%s">',$key);
-            printf('<input type="hidden" id="identifier" name="identifier" value="%s">',$identifier);
-            echo '<button>Vote!</button></form>';
+            printf('<input type="hidden" id="key" name="key" value="%s">', esc_attr($key));
+            printf('<input type="hidden" id="identifier" name="identifier" value="%s">', esc_attr((string) $identifier));
+            echo '<button>' . esc_html__('Vote!', 'rsvpmaker-for-toastmasters') . '</button></form>';
 ?>
 <script>
 let token = localStorage.getItem("toastmastersVoting");
@@ -171,10 +191,16 @@ elseif(current_user_can('manage_options'))
     $admin_view = get_post_meta($post->ID,'voting_admin_view',true);
 if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['preview'])) {
     $open = get_post_meta($post->ID,'openvotes'); // get array
-    $prompt = sprintf('<p><button id="votecheck">START VOTE COUNT</button> | <a href="%s">Check Now</a> | <a href="#addvotes">Add votes</a></p>',$actionlink);
-    printf('<p>Logged in as vote counter </p>%s',$prompt);
+    $prompt = sprintf(
+        '<p><button id="votecheck">%s</button> | <a href="%s">%s</a> | <a href="#addvotes">%s</a></p>',
+        esc_html__('START VOTE COUNT', 'rsvpmaker-for-toastmasters'),
+        esc_url($actionlink),
+        esc_html__('Check Now', 'rsvpmaker-for-toastmasters'),
+        esc_html__('Add votes', 'rsvpmaker-for-toastmasters')
+    );
+    printf('<p>%s</p>%s', esc_html__('Logged in as vote counter', 'rsvpmaker-for-toastmasters'), wp_kses_post( $prompt ));
     $metakey = 'myvote_'.$key.'_'.$identifier;
-    echo '<div id="score_status"></div><div id="scores">'.wptm_count_votes($post->ID).'</div>';
+    echo '<div id="score_status"></div><div id="scores">' . wp_kses_post( wptm_count_votes( $post->ID ) ) . '</div>';
     //show vote counter controls
     $claimed = $current_user->ID;
     if(isset($_POST['candidates']))
@@ -210,19 +236,27 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
                 continue;
             $label = get_post_meta($post->ID,'votelabel_'.$v,true);
             $voting_link = $actionlink.'&key='.$v;
-            printf('<h3>Contest set %s: %s - <a href="#" target="edit_%s" class="editnow">Edit</a> - <a href="%s" target="_blank">Preview Ballot</a></h3>',$label,implode(', ',$contestants),$v,$voting_link.'&preview=1');
-            printf('<div class="editblock" id="edit_%s">',$v);
-            printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink())); 
-            printf('<p>%s</p>',__('Make any necessary edits and click Update','rsvpmaker-for-toastmasters'));
+            printf(
+                '<h3>%s %s - <a href="#" target="edit_%s" class="editnow">%s</a> - <a href="%s" target="_blank">%s</a></h3>',
+                esc_html__('Contest set', 'rsvpmaker-for-toastmasters'),
+                esc_html((string) $label),
+                esc_attr((string) $v),
+                esc_html__('Edit', 'rsvpmaker-for-toastmasters'),
+                esc_url($voting_link . '&preview=1'),
+                esc_html__('Preview Ballot', 'rsvpmaker-for-toastmasters')
+            );
+            printf('<div class="editblock" id="edit_%s">', esc_attr((string) $v));
+            printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+            printf('<p>%s</p>', esc_html__('Make any necessary edits and click Update','rsvpmaker-for-toastmasters'));
             foreach($contestants as $contestant)
-                printf('<div><input type="checkbox" name="candidates[]" value="%s" checked="checked"> %s</div>',$contestant,$contestant);
+                printf('<div><input type="checkbox" name="candidates[]" value="%s" ' . checked( true, true, false ) . '> %s</div>', esc_attr((string) $contestant), esc_html((string) $contestant));
             for($i=0; $i < 5; $i++)
                 echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-            echo '<input type="hidden" name="edit_candidates" value="'.$v.'">';
+            echo '<input type="hidden" name="edit_candidates" value="' . esc_attr((string) $v) . '">';
             rsvpmaker_nonce();
-            echo '<button>Update</button></form></div>';
-            printf('<p>Description + link:<br><input type="text" class="votinglink" status="status_%s" value="Vote for %s %s"></p><div id="status_%s"></div>',$v,$label, $voting_link,$v);
-            printf('<p>Link only:<br><input type="text" class="votinglink" status="only_status_%s" value="%s"></p><div id="only_status_%s"></div>',$v,$voting_link,$v);
+            echo '<button>' . esc_html__('Update', 'rsvpmaker-for-toastmasters') . '</button></form></div>';
+            printf('<p>%s<br><input type="text" class="votinglink" status="status_%s" value="%s"></p><div id="status_%s"></div>', esc_html__('Description + link:', 'rsvpmaker-for-toastmasters'), esc_attr((string) $v), esc_attr('Vote for ' . $label . ' ' . $voting_link), esc_attr((string) $v));
+            printf('<p>%s<br><input type="text" class="votinglink" status="only_status_%s" value="%s"></p><div id="only_status_%s"></div>', esc_html__('Link only:', 'rsvpmaker-for-toastmasters'), esc_attr((string) $v), esc_attr($voting_link), esc_attr((string) $v));
         }
     }
     else {
@@ -236,7 +270,11 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     
     $more = 0;
     if(!is_array($open) || !in_array('speaker',$open)) {
-        $sql = "SELECT * FROM $wpdb->postmeta where post_id=$post->ID AND meta_key LIKE '_role_Speaker_%' ";
+        $sql = $wpdb->prepare(
+            "SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s",
+            $post->ID,
+            '_role_Speaker_%'
+        );
         $results = $wpdb->get_results($sql);
         foreach($results as $row) {
             if(is_numeric($row->meta_value)) {
@@ -248,24 +286,28 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
             else
                 $speakers[] = $row->meta_value;//guest
         }
-        
-        printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));    
-        printf('<h2>%s</h2>',__('Set up vote for Speaker','rsvpmaker-for-toastmasters'));
+
+        printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+        printf('<h2>%s</h2>', esc_html__('Set up vote for Speaker','rsvpmaker-for-toastmasters'));
         foreach($speakers as $speaker)
-            printf('<div><input type="checkbox" name="candidates[]" value="%s" checked="checked"> %s</div>',$speaker,$speaker);
+            printf('<div><input type="checkbox" name="candidates[]" value="%s" ' . checked( true, true, false ) . '> %s</div>', esc_attr((string) $speaker), esc_html((string) $speaker));
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-        printf('<div id="moreprompt%d"><a href="#" more="%d" class="showmore">Show More Blanks</a></div><div id="more%d" class="more">',$more,$more,$more);
+        printf('<div id="moreprompt%d"><a href="#" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
         $more++;
         for($i=0; $i < 10; $i++)
             echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
         echo '</div>';
         echo '<input type="hidden" name="openvotes" value="Speaker">';
-        echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > Require a signature (vote not anonymous)</div>';
+        echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
         rsvpmaker_nonce();
-        echo '<button>Submit</button></form>';    
+        echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     }
     if(!is_array($open) || !in_array('evaluator',$open)) {
-    $sql = "SELECT * FROM $wpdb->postmeta where post_id=$post->ID AND meta_key LIKE '_role_Evaluator_%' ";
+    $sql = $wpdb->prepare(
+        "SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s",
+        $post->ID,
+        '_role_Evaluator_%'
+    );
     $results = $wpdb->get_results($sql);
     foreach($results as $row) {
         if(is_numeric($row->meta_value)) {
@@ -277,89 +319,89 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
         else
             $evaluators[] = $row->meta_value;//guest
     }
-    printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));    
-    printf('<h2>%s</h2>',__('Set up vote for Evaluator','rsvpmaker-for-toastmasters'));
+    printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+    printf('<h2>%s</h2>', esc_html__('Set up vote for Evaluator','rsvpmaker-for-toastmasters'));
     foreach($evaluators as $evaluator)
-        printf('<div><input type="checkbox" name="candidates[]" value="%s" checked="checked"> %s</div>',$evaluator,$evaluator);
+        printf('<div><input type="checkbox" name="candidates[]" value="%s" ' . checked( true, true, false ) . '> %s</div>', esc_attr((string) $evaluator), esc_html((string) $evaluator));
     echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">Show More Blanks</a></div><div id="more%d" class="more">',$more,$more,$more,$more);
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
     echo '</div>';
     echo '<input type="hidden" name="openvotes" value="Evaluator">';
-    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > Require a signature (vote not anonymous)</div>';
+    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
     rsvpmaker_nonce();
-    echo '<button>Submit</button></form>';    
+    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     }//end show evaluators setup
     if(!is_array($open) || !in_array('tabletopicsspeaker',$open)) {
-    printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));    
-    printf('<h2>%s</h2>',__('Set up vote for Table Topics Speaker','rsvpmaker-for-toastmasters'));
+    printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+    printf('<h2>%s</h2>', esc_html__('Set up vote for Table Topics Speaker','rsvpmaker-for-toastmasters'));
     for($i=0; $i < 5; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">Show More Blanks</a></div><div id="more%d" class="more">',$more,$more,$more,$more);
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
     echo '</div>';
     echo '<input type="hidden" name="openvotes" value="Table Topics Speaker">';
-    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > Require a signature (vote not anonymous)</div>';
+    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
     rsvpmaker_nonce();
-    echo '<button>Submit</button></form>';
+    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     }
     $club_contests = get_option('custom_club_contests',[]);
     if(is_array($club_contests))
     foreach($club_contests as $contest) {
         $contest = trim($contest);
         if(!empty($contest)) {
-            printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));
-            echo '<input type="hidden" name="openvotes" value="'.$contest.'">';
-            echo '<h2>Set up vote for '.$contest.'</h2>';
+            printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+            echo '<input type="hidden" name="openvotes" value="' . esc_attr($contest) . '">';
+            printf('<h2>%s</h2>', esc_html__('Set up vote for', 'rsvpmaker-for-toastmasters') . ' ' . esc_html($contest));
             for($i=0; $i < 10; $i++)
                 echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-            printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">Show More Blanks</a></div><div id="more%d" class="more">',$more,$more,$more,$more);
+            printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">',$more,$more,$more, esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), $more);
             $more++;
             for($i=0; $i < 10; $i++)
                 echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
             echo '</div>';
-            echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > Require a signature (vote not anonymous)</div>';
+            echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
             rsvpmaker_nonce();
-            echo '<button>Submit</button></form>';    
+            echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
         }
     }
-    printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));
-    echo '<h2>Custom</h2><p>Label: <input type="text" name="openvotes" value="Other Vote for Member"></p><p>Choices</p>';
+    printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+    echo '<h2>' . esc_html__('Custom', 'rsvpmaker-for-toastmasters') . '</h2><p>' . esc_html__('Label:', 'rsvpmaker-for-toastmasters') . ' <input type="text" name="openvotes" value="' . esc_attr__('Other Vote for Member', 'rsvpmaker-for-toastmasters') . '"></p><p>' . esc_html__('Choices', 'rsvpmaker-for-toastmasters') . '</p>';
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">Show More Blanks</a></div><div id="more%d" class="more">',$more,$more,$more,$more);
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" class="moreprompt" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
     echo '</div>';
-    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > Require a signature (vote not anonymous)</div>';
+    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
     rsvpmaker_nonce();
-    echo '<button>Submit</button></form>';
-    printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));    
-    echo '<h2>Custom</h2><p>Label: <input type="text" name="openvotes" value="Other Procedural Vote"></p><p>Choices</p>';
+    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
+    printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+    echo '<h2>' . esc_html__('Custom', 'rsvpmaker-for-toastmasters') . '</h2><p>' . esc_html__('Label:', 'rsvpmaker-for-toastmasters') . ' <input type="text" name="openvotes" value="' . esc_attr__('Other Procedural Vote', 'rsvpmaker-for-toastmasters') . '"></p><p>' . esc_html__('Choices', 'rsvpmaker-for-toastmasters') . '</p>';
     echo '<div><input class="candidates" type="text" name="candidates[]" value="Yes"></div>';
     echo '<div><input class="candidates" type="text" name="candidates[]" value="No"></div>';
-    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">Show More Blanks</a></div><div id="more%d" class="more">',$more,$more,$more,$more);
+    printf('<div id="moreprompt%d"><a href="#moreprompt%d" more="%d" class="showmore">%s</a></div><div id="more%d" class="more">', esc_attr( $more ), esc_attr( $more ), esc_attr( $more ), esc_html__('Show More Blanks', 'rsvpmaker-for-toastmasters'), esc_attr( $more ) );
     $more++;
     for($i=0; $i < 10; $i++)
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
     echo '</div>';
-    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" checked="checked"> Require a signature (vote not anonymous)</div>';
+    echo '<div><input class="candidates" type="checkbox" name="signature" value="1" checked> ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
     rsvpmaker_nonce();
-    echo '<button>Submit</button></form>';
+    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     //$club_contests = get_option('custom_club_contests');
-    printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));    
-    echo '<h2>Custom Club Contests</h2>';
-    printf('<div>Enter a list separated by commas <input type="text" name="custom_club_contests" value="%s"><br><em>For example, some clubs do a Word of the Day contest</em></div>',implode(',',$club_contests));
+    printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+    echo '<h2>' . esc_html__('Custom Club Contests', 'rsvpmaker-for-toastmasters') . '</h2>';
+    printf('<div>%s <input type="text" name="custom_club_contests" value="%s"><br><em>%s</em></div>', esc_html__('Enter a list separated by commas', 'rsvpmaker-for-toastmasters'), esc_attr(implode(',', (array) $club_contests)), esc_html__('For example, some clubs do a Word of the Day contest', 'rsvpmaker-for-toastmasters'));
     rsvpmaker_nonce();
-    echo '<button>Submit</button></form>';
+    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     $open = get_post_meta($post->ID,'openvotes'); // get array
     if(is_array($open)) {
-        printf('<h3 id="addvotes">%s</h3>',__('Add votes','rsvpmaker-for-toastmasters'));
+        printf('<h3 id="addvotes">%s</h3>', esc_html__('Add votes','rsvpmaker-for-toastmasters'));
             foreach($open as $v) {
                 $check = 'voting_'.$v;
                 $contestants = get_post_meta($post->ID,$check,true);
@@ -368,43 +410,43 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
                     $addvote = array();
                 if(is_array($contestants)) {
                     $label = get_post_meta($post->ID,'votelabel_'.$v,true);
-                    printf('<h3>Add Votes for %s</h3><form method="post" action="%s">',$label,$actionlink);
+                    printf('<h3>%s</h3><form method="post" action="%s">', esc_html__('Add Votes for', 'rsvpmaker-for-toastmasters') . ' ' . esc_html((string) $label), esc_url($actionlink));
                     foreach($contestants as $contestant) {
                         //calculate current value
                         $value = (isset($addvote[$contestant])) ? $addvote[$contestant] : 0;
-                        printf('<p><input type="number" name="addvote[%s]" value="%d" > %s</p>',$contestant,$value,$contestant);
+                        printf('<p><input type="number" name="addvote[%s]" value="%d" > %s</p>', esc_attr((string) $contestant), absint($value), esc_html((string) $contestant));
                     }
                     rsvpmaker_nonce();
-                    printf('<input type="hidden" name="addvote_contest" value="%s">',$v);
-                    echo '<button>Submit</button></form>';        
+                    printf('<input type="hidden" name="addvote_contest" value="%s">', esc_attr((string) $v));
+                    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
                 }
         }
     }
     
-    printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));    
-    echo '<h2>Switch Vote Counter Role to Another Member</h2>';
+    printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+    echo '<h2>' . esc_html__('Switch Vote Counter Role to Another Member', 'rsvpmaker-for-toastmasters') . '</h2>';
     echo wp4t_awe_user_dropdown( 'switch_vote_counter', 0, true, 'Select Member' );
     rsvpmaker_nonce();
-    echo '<button>Submit</button></form>';
-    printf('<form method="post" adtion="%s">',add_query_arg('voting',1,get_permalink()));    
-    echo '<h2>Clear Data</h2>';
-    echo '<p>Clear <input type="checkbox" name="clearvotes" value="1" checked="checked" /> Votes <input type="checkbox" name="clearballots" value="1" checked="checked" /> Ballots</p>';
+    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
+    printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
+    echo '<h2>' . esc_html__('Clear Data', 'rsvpmaker-for-toastmasters') . '</h2>';
+    echo '<p>' . esc_html__('Clear', 'rsvpmaker-for-toastmasters') . ' <input type="checkbox" name="clearvotes" value="1" checked /> ' . esc_html__('Votes', 'rsvpmaker-for-toastmasters') . ' <input type="checkbox" name="clearballots" value="1" checked /> ' . esc_html__('Ballots', 'rsvpmaker-for-toastmasters') . '</p>';
     rsvpmaker_nonce();
-    echo '<button>Submit</button></form>';
-    echo '<h2>Audit</h2>'.$audit.'<br>'.$auditsql;
+    echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
+    echo '<h2>' . esc_html__('Audit', 'rsvpmaker-for-toastmasters') . '</h2>' . $audit . '<br>' . esc_html($auditsql);
 } // end vote counter controls
 $open = get_post_meta($post->ID,'openvotes'); // get array
 if(is_array($open)) {
-    printf('<h3>%s (<a href="%s">%s</a>)</h3>',__('Active contests','rsvpmaker-for-toastmasters'),$actionlink,__('Check for updates','rsvpmaker-for-toastmasters'));
+    printf('<h3>%s (<a href="%s">%s</a>)</h3>', esc_html__('Active contests','rsvpmaker-for-toastmasters'), esc_url($actionlink), esc_html__('Check for updates','rsvpmaker-for-toastmasters'));
         foreach($open as $v) {
             $check = 'voting_'.$v;
             $voting_link = $actionlink.'&key='.$v;
             $metakey = 'myvote_'.$v.'_'.$identifier;
             $label = get_post_meta($post->ID,'votelabel_'.$v,true);
             if(get_post_meta($post->ID,$metakey,true))
-                printf('<h3>Vote recorded for %s</a></h3>',$label);
+                printf('<h3>%s</h3>', esc_html__('Vote recorded for', 'rsvpmaker-for-toastmasters') . ' ' . esc_html((string) $label));
             else
-                printf('<h3><a href="%s">Vote for %s</a></h3>',$voting_link,$label);
+                printf('<h3><a href="%s">%s</a></h3>', esc_url($voting_link), esc_html__('Vote for', 'rsvpmaker-for-toastmasters') . ' ' . esc_html((string) $label));
         }
 }
 $users = wp4t_get_club_members();
@@ -517,20 +559,20 @@ $( '#votecheck' ).text( 'START/STOP VOTE COUNT' );
 </script>
 <p style="margin-top: 30px;"><em>This tool is intended for casual voting at weekly meetings. See the Contest Dashboard to set up digital ballots for contests.</em></p>
 <?php
-printf('<h3>Vote counter: %s</h3>',$vote_counter_name);
+printf('<h3>%s %s</h3>', esc_html__('Vote counter:', 'rsvpmaker-for-toastmasters'), esc_html((string) $vote_counter_name));
 if(!$claimed || (($vote_counter != $current_user->ID) && current_user_can('manage_options')) ) {
     if(is_user_member_of_blog() || current_user_can('manage_network')) {
-        printf('<form method="post" adtion="%s"><input type="hidden" name="claim" value="1">',add_query_arg('voting',1,get_permalink()));
+        printf('<form method="post" adtion="%s"><input type="hidden" name="claim" value="1">', esc_url(add_query_arg('voting',1,get_permalink())));
         rsvpmaker_nonce();
-        echo '<button>'.__('Make Yourself Vote Counter','rsvpmaker-for-toastmasters').'</button></form>';
+        echo '<button>' . esc_html__('Make Yourself Vote Counter', 'rsvpmaker-for-toastmasters') . '</button></form>';
         if($claimed) {
-            echo '<p><em>Website administrator can override</em></p>';
+            echo '<p><em>' . esc_html__('Website administrator can override', 'rsvpmaker-for-toastmasters') . '</em></p>';
             if(current_user_can('manage_options'))
-                printf('<p><a href="%s">%s</a></p>',add_query_arg(array('voting' => 1,'admin_view' => 1),get_permalink()), __('View as vote counter','rsvpmaker-for-toastmasters'));
+                printf('<p><a href="%s">%s</a></p>', esc_url(add_query_arg(array('voting' => 1,'admin_view' => 1),get_permalink())), esc_html__('View as vote counter','rsvpmaker-for-toastmasters'));
         }
     }
     else {
-        printf('<p><a href="%s">Login</a> to claim the vote counter role.</p>',wp_login_url(add_query_arg('voting',1,get_permalink())));
+        printf('<p><a href="%s">%s</a> %s</p>', esc_url(wp_login_url(add_query_arg('voting',1,get_permalink()))), esc_html__('Login', 'rsvpmaker-for-toastmasters'), esc_html__('to claim the vote counter role.', 'rsvpmaker-for-toastmasters'));
     }
 }
 ?>

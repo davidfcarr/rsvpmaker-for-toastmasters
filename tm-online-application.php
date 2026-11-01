@@ -153,7 +153,7 @@ label {
 		$mail['fromname'] = $vars['name'];
 		$mail['from']     = $vars['email'];
 		$duesmessage = get_option('tm_application_dues_message');
-		$payprompt .= sprintf('<p>%s: %s</p>',__('Dues amount','rsvpmaker-for-toastmasters'),number_format($vars['amount'],2));
+		$payprompt .= sprintf('<p>%s: %s</p>', esc_html__('Dues amount','rsvpmaker-for-toastmasters'),number_format($vars['amount'],2));
 		$payprompt .= wp_kses_post($duesmessage);
 		$n = explode( ',', $notifications );
 		foreach ( $n as $to ) {
@@ -205,7 +205,7 @@ foreach($month_start_end as $i => $start_end) {
 		return 'not set';
 	} else {
 		$output .= '<style>.feeschedule th {text-align: center; font-size:11px} .feeschedule td {text-align: center; min-width: 100px; border: 1px solid #ccc;}</style>';
-		$output .= sprintf( '<table class="feeschedule"><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>', __( 'Month', 'rsvpmaker-for-toastmasters' ), __( 'TI Dues', 'rsvpmaker-for-toastmasters' ), __( 'Club Dues', 'rsvpmaker-for-toastmasters' ), __( 'Club New Member', 'rsvpmaker-for-toastmasters' ), __( 'Total', 'rsvpmaker-for-toastmasters' ), __( '+ $25 New Member Fee', 'rsvpmaker-for-toastmasters' ) );
+		$output .= sprintf( '<table class="feeschedule"><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), esc_html__( 'TI Dues', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Club Dues', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Club New Member', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Total', 'rsvpmaker-for-toastmasters' ), esc_html__( '+ $25 New Member Fee', 'rsvpmaker-for-toastmasters' ) );
 		foreach ( $datestext as $index => $month ) {
 			$ti_due = isset( $ti_dues[ $index ] ) ? (float) $ti_dues[ $index ] : 0;
 			$club_due = isset( $club_dues[ $index ] ) ? (float) $club_dues[ $index ] : 0;
@@ -216,7 +216,7 @@ foreach($month_start_end as $i => $start_end) {
 		$output .= '</table>';
 	}
 	if(get_option('ti_show_extended_dues')) {
-		$output .= sprintf('<p>%s: $%s USD</p>',__('Option: pay the next 6 month renewal for and additional ','rsvpmaker-for-toastmasters'),number_format($ti_dues[3] + $club_dues[3],2)).'</p>';
+		$output .= sprintf('<p>%s: $%s USD</p>', esc_html__('Option: pay the next 6 month renewal for and additional ','rsvpmaker-for-toastmasters'),number_format($ti_dues[3] + $club_dues[3],2)).'</p>';
 	}
 	return $output;
 }
@@ -339,13 +339,13 @@ function wp4t_tm_application_form_start( $atts ) {
 						$signature = sanitize_textarea_field(stripslashes($_POST['email_signature']));
 						update_user_meta($current_user->ID,'tm_application_link_signature',$signature);
 						$mail['html'] = '<p>'.$message.'</p>'.$link_to_send.'<p>'.$signature.'</p>';
-						echo $mail['html'];
+						echo wp_kses_post( $mail['html'] );
 						rsvpmailer($mail);
 						printf('<p>Email sent to %s</p>',$email);
 					}
 					else
 					{
-						echo $link_to_send;
+						echo wp_kses_post( $link_to_send );
 					}
 				}	
 		}
@@ -408,7 +408,7 @@ $o .= '<option value="'.$i.':1:'.$end.'">'.$datestext.'</option>';
 }
 
 ?>
-<p>Membership Term: <select name="duesperiod"><?php echo $o ?></select></p>
+<p>Membership Term: <select name="duesperiod"><?php echo wp_kses( $o, dcarr_kses_form() ); ?></select></p>
 <p><em>&quot;New&quot; means the member is new to Toastmasters (not just new to this club).</em></p>
 <p><em>"Transfer" means you are currently enrolled as a paying member of another club, which you wish to withdraw from and apply credit for your dues to our club.</em></p>
 <p id="transferprompt">If you are transferring from another club, please provide as much information as possible so we can look up your records. The <a href="https://www.toastmasters.org/Find-a-Club">Find a Club</a> feature of the toastmasters.org website can help you look up club numbers.</p>
@@ -451,26 +451,26 @@ if(current_user_can('add_users') && !empty($rsvps))
 	?>
 	<h3>Create personalized signup links from existing RSVPs</h3>
 	<p>As an officer, you can transform any guest RSVP record into a personalized signup link that will pre-fill the application form with the RSVP data.</p>
-	<form method="post" action="<?php echo get_permalink(); ?>">
+	<form method="post" action="<?php echo esc_url( get_permalink() ); ?>">
 	<select name="rsvp_link_emails[]" >
-	<?php echo $options; ?>
+	<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	</select>
 	<select name="rsvp_link_emails[]" >
-	<?php echo $options; ?>
+	<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	</select>
 	<select name="rsvp_link_emails[]" >
-	<?php echo $options; ?>
+	<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	</select>
 	<select name="rsvp_link_emails[]" >
-	<?php echo $options; ?>
+	<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	</select>
 	<select name="rsvp_link_emails[]" >
-	<?php echo $options; ?>
+	<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	</select>
-	<p><input type="checkbox" name="send" value="1" checked="checked"> Email from Server <input type="checkbox" name="cc" value="1" > CC me</p>
-	<p>Subject: <input type="text" name="email_subject" style="width:100%" value="Your personalized Toastmasters application link for <?php echo get_option('club_name'); ?>"></p>
-	<p>Message (displayed before link):<br /><textarea name="email_message" style="width:100%" rows="3"><?php echo $message; ?></textarea></p>
-	<p>Signature (displayed after link):<br /><textarea name="email_signature" style="width:100%" rows="3"><?php echo $signature; ?></textarea></p>
+	<p><input type="checkbox" name="send" value="1" checked> Email from Server <input type="checkbox" name="cc" value="1" > CC me</p>
+	<p>Subject: <input type="text" name="email_subject" style="width:100%" value="Your personalized Toastmasters application link for <?php echo esc_attr( get_option('club_name') ); ?>"></p>
+	<p>Message (displayed before link):<br /><textarea name="email_message" style="width:100%" rows="3"><?php echo esc_textarea( $message ); ?></textarea></p>
+	<p>Signature (displayed after link):<br /><textarea name="email_signature" style="width:100%" rows="3"><?php echo esc_textarea( $signature ); ?></textarea></p>
 	<button>Create Links</button>
 	<?php rsvpmaker_nonce(); ?>
 	</form>
@@ -662,12 +662,12 @@ function wp4t_member_application_settings( $action = '', $embedded = false ) {
 				$renewal = 'April 1, '.date("Y", (strtotime('October 1') + 6 * MONTH_IN_SECONDS) );
 		}
 		?>
-<tr><td><?php echo esc_attr($month); ?></td><td><input type="text" name="ti_dues[<?php echo $i; ?>]" id="ti_dues<?php echo $i; ?>" value="<?php echo esc_attr($ti_dues[ $i ]); ?>"  /></td><td><input type="text" name="club_dues[<?php echo $i; ?>]" id="club_dues<?php echo $i; ?>" value="<?php echo esc_attr($club_dues[ $i ]); ?>"  /></td><td><input type="checkbox" name="includes_renewal[<?php echo $i; ?>]" id="includes_renewal<?php echo $i; ?>" value="1" <?php if(!empty($includes_renewal[$i])) echo ' checked="checked" '; ?> /> <?php echo esc_attr($renewal); ?></td></tr>
+<tr><td><?php echo esc_attr($month); ?></td><td><input type="text" name="ti_dues[<?php echo $i; ?>]" id="ti_dues<?php echo $i; ?>" value="<?php echo esc_attr($ti_dues[ $i ]); ?>"  /></td><td><input type="text" name="club_dues[<?php echo $i; ?>]" id="club_dues<?php echo $i; ?>" value="<?php echo esc_attr($club_dues[ $i ]); ?>"  /></td><td><input type="checkbox" name="includes_renewal[<?php echo $i; ?>]" id="includes_renewal<?php echo $i; ?>" value="1" <?php if(!empty($includes_renewal[$i])) echo checked( true, true, false ); ?> /> <?php echo esc_attr($renewal); ?></td></tr>
 		<?php
 	}
 	?>
 </table>
-<p><input type="checkbox" name="ti_show_extended_dues" id="ti_show_extended_dues" value="1" <?php if(get_option('ti_show_extended_dues')) echo ' checked="checked" '; ?>> Show extended dues option on form</p>
+<p><input type="checkbox" name="ti_show_extended_dues" id="ti_show_extended_dues" value="1" <?php if(get_option('ti_show_extended_dues')) echo checked( true, true, false ); ?>> Show extended dues option on form</p>
 <p><strong>Club New Member Fee:</strong><br /><input type="text" name="club_new_member_fee" value="<?php echo esc_attr(get_option( 'club_new_member_fee' )); ?>" /> </p>
 <p><strong>Renewal Fee:</strong><br>
 <?php
@@ -682,8 +682,8 @@ if(isset($_POST['tm_renew6_type'])) {
 	update_option("tm_renew12",sanitize_text_field($_POST["tm_renew12"]));
 }
 $tm_renew6_type = get_option('tm_renew6_type') ?>
-<input type="radio" name="tm_renew6_type" value="auto" <?php if(empty($tm_renew6_type) || ($tm_renew6_type == 'auto') ) echo ' checked="checked" ' ?> ><input type="hidden" name="tm_renew6_auto" id="tm_renew6_auto" value=""> Set the six month renewal fee to <strong><span id="renew6"></span></strong>, based on the schedule above.<br>
-<input type="radio" name="tm_renew6_type" value="manual" <?php if($tm_renew6_type == 'manual') echo ' checked="checked" ' ?>> Set the six month renewal fee to <input type="text" name="tm_6monthfee" value="<?php echo esc_attr(get_option("tm_6monthfee")) ?>" ><br>
+<input type="radio" name="tm_renew6_type" value="auto" <?php if(empty($tm_renew6_type) || ($tm_renew6_type == 'auto') ) echo checked( true, true, false ) ?> ><input type="hidden" name="tm_renew6_auto" id="tm_renew6_auto" value=""> Set the six month renewal fee to <strong><span id="renew6"></span></strong>, based on the schedule above.<br>
+<input type="radio" name="tm_renew6_type" value="manual" <?php if($tm_renew6_type == 'manual') echo checked( true, true, false ) ?>> Set the six month renewal fee to <input type="text" name="tm_6monthfee" value="<?php echo esc_attr(get_option("tm_6monthfee")) ?>" ><br>
 Optional: Offer a one-year renewal with a fee of <input type="text" name="tm_renew12" value="<?php echo esc_attr(get_option("tm_renew12")); ?>" >
 </p>
 <p><strong>Email Approval Notifications To:</strong><br /><input style="width: 90%" type="text" name="tm_application_notifications" value="<?php echo esc_attr($notifications); ?>" /><br />
@@ -700,10 +700,10 @@ if($wp4toastmasters_officer_titles)
 		$email = toastmasters_officer_email_by_title( $title );
 		if(!empty($titles)) {
 			if(in_array($title,$titles))
-			$checked = ' checked="checked" ';
+			$checked = checked( true, true, false );
 		}
-		elseif(('Treasurer' == $title) || strpos($title,'Membership') || (__('Treasurer','rsvpmaker-for-toastmasters') == $title)  || strpos($title,__('Membership','rsvpmaker-for-toastmasters')) )
-			$checked = ' checked="checked" ';//defaults if this has not been set
+		elseif(('Treasurer' == $title) || strpos($title,'Membership') || (__('Treasurer','rsvpmaker-for-toastmasters') == $title)  || strpos($title, esc_html__('Membership','rsvpmaker-for-toastmasters')) )
+			$checked = checked( true, true, false );//defaults if this has not been set
 		printf('<div><input type="checkbox" name="tm_application_titles[]" value="%s" %s>%s (%s)</div>',$title,$checked,$title,$email);
 	}	
 }
@@ -714,34 +714,33 @@ if(isset($_POST['tm_application_dues_message']))
 	}
 else
 	$tm_application_dues_message = wp_kses_post(get_option('tm_application_dues_message'));
-printf('<p>%s<br><textarea name="tm_application_dues_message" class="mce">%s</textarea></p>',__('Message to applicant about dues payment (for example, instructions for paying by check)','rsvpmaker-for-toastmasters'),$tm_application_dues_message);
-printf('<h2>%s</h2>',__('Online Payments Services','rsvpmaker-for-toastmasters'));
+printf('<p>%s<br><textarea name="tm_application_dues_message" class="mce">%s</textarea></p>', esc_html__('Message to applicant about dues payment (for example, instructions for paying by check)','rsvpmaker-for-toastmasters'),$tm_application_dues_message);
+printf('<h2>%s</h2>', esc_html__('Online Payments Services','rsvpmaker-for-toastmasters'));
 $chosen_gateway = get_rsvpmaker_payment_gateway ();
 if(empty($chosen_gateway) || ('Cash or Custom' == $chosen_gateway))
-	printf('<p>%s</p>',__('Not configured'));
+	printf('<p>%s</p>', esc_html__('Not configured'));
 else
-	printf('<p>%s %s</p>',__('Configured to use','rsvpmaker-for-toastmasters'),$chosen_gateway);
-printf('<p><a href="%s">%s</a></p>',admin_url('options-general.php?page=rsvpmaker_settings'),__('Configure online payment service (Stripe or PayPal)','rsvpmaker-for-toastmasters'));
+	printf('<p>%s %s</p>', esc_html__('Configured to use','rsvpmaker-for-toastmasters'),$chosen_gateway);
+printf('<p><a href="%s">%s</a></p>',admin_url('options-general.php?page=rsvpmaker_settings'), esc_html__('Configure online payment service (Stripe or PayPal)','rsvpmaker-for-toastmasters'));
 	$renew_page = get_option( 'ti_dues_renewal_page' );
 	if ( $renew_page ) {
 		printf( '<p><a href="%s">Edit page</a> with dues renewal button.</p>', admin_url( 'post.php?post=' . esc_attr($renew_page) . '&action=edit' ) );
 	} else {
 		$sql     = "SELECT * FROM $wpdb->posts WHERE post_status='publish' AND post_content LIKE '%wp:wp4toastmasters/duesrenewal%' ORDER BY ID DESC";
 		$pages   = $wpdb->get_results( $sql );
-		$create  = '<p><input type="radio" name="ti_dues_renewal_page" value="create" ';
-		$create .= ( empty( $pages ) ) ? ' checked="checked" >' : '>';
+		$create  = '<p><input type="radio" name="ti_dues_renewal_page" value="create" ' . checked( empty( $pages ), true, false ) . ' >';
 		echo $create;
 		echo ' Create dues renewal page</p>';
 		echo '<p><input type="radio" name="ti_dues_renewal_page" value="" > No thanks</p>';
 		if ( $pages ) {
 			foreach ( $pages as $index => $page ) {
-				$checked = ( $index == 0 ) ? ' checked="checked" ' : '';
+				$checked = checked( $index == 0, true, false );
 				printf( '<p><input type="radio" name="ti_dues_renewal_page" value="%d" %s > Existing page: %s</p>', intval($page->ID), $checked, esc_html($page->post_title) );
 			}
 		}
 	}
 	if ( empty( $apppage ) ) {
-		printf( '<p><input type="checkbox" name="addpage" value="1" checked="checked"> Create a page where the application will be displayed.</p>' );
+		printf( '<p><input type="checkbox" name="addpage" value="1" ' . checked( true, true, false ) . '> Create a page where the application will be displayed.</p>' );
 	} else {
 		printf( '<p>Application page: <a target="_blank" href="%s">View</a> or <a target="_blank" href="%s">Edit</a>', get_permalink( $apppage ), admin_url( 'post.php?action=edit&post=' . $apppage ) );
 	}
@@ -913,10 +912,10 @@ printf('<p>See also <a href="%s">%s</a> for voting in members.</p>',admin_url('e
 		$member_factory->show_prompts();
 	}
 	if ( isset( $_GET['app'] ) ) {
+		$app_id = (int) $_GET['app'];
 		echo '<div style="background-color: #fff; padding: 10px; margin: 10px; border: thin solid #000;">';
 		printf( '<form action="%s" method="post"><input type="hidden" name="app" value="%s" />', admin_url( 'admin.php?page=wp4t_member_application_approval' ), $_GET['app'] );
 		// $vars['tracking'] = 'tmapplication'.$post_id;
-		$app_id   = (int) $_GET['app'];
 		$approval = get_post_meta( $app_id, 'officer_signature', true );
 		if ( $approval ) {
 			printf( '<p>Approved by %s on %s</p>', $approval, get_post_meta( $app_id, 'officer_signature_date', true ) );
@@ -931,7 +930,7 @@ printf('<p>See also <a href="%s">%s</a> for voting in members.</p>',admin_url('e
 		rsvpmaker_nonce();
 		echo '</form>';
 		echo '</div>';
-		$application = get_post( $_GET['app'] );
+		$application = get_post( $app_id );
 		echo '<h2>' . esc_html($application->post_title) . '</h2>';
 		echo wp_kses_post($application->post_content);
 	}
@@ -954,14 +953,14 @@ printf('<p>See also <a href="%s">%s</a> for voting in members.</p>',admin_url('e
 			if ( $user ) {
 				continue;
 			}
-			$emailopt .= sprintf( '<option value="%d">%s %s</option>', $row->ID, $name, $email );
+			$emailopt .= sprintf( '<option value="%d">%s %s</option>', absint( $row->ID ), esc_html( $name ), esc_html( $email ) );
 		}
 	}
 	$last    = '';
 	//$results = $wpdb->get_results( 'SELECT ID, post_title, post_modified FROM ' . $wpdb->posts . ' WHERE post_status="private" AND (post_type="tmapplication" OR post_type="tmminutes") ORDER BY ID DESC' );
 	if ( $results ) {
 		if ( ! empty( $emailopt ) ) {
-			printf( '<form method="post" action="%s"><p>%s <select name="add_account">%s</select> <button>%s</button></p>%s</form>', admin_url( 'admin.php?page=wp4t_member_application_approval' ), __( 'Create user account for', 'rsvpmaker-for-toastmasters' ), $emailopt, __( 'Add', 'rsvpmaker-for-toastmasters' ),rsvpmaker_nonce('return') );
+			printf( '<form method="post" action="%s"><p>%s <select name="add_account">%s</select> <button>%s</button></p>%s</form>', esc_url( admin_url( 'admin.php?page=wp4t_member_application_approval' ) ), esc_html__( 'Create user account for', 'rsvpmaker-for-toastmasters' ), wp_kses( $emailopt, dcarr_kses_form() ), esc_html__( 'Add', 'rsvpmaker-for-toastmasters' ), rsvpmaker_nonce('return') );
 		}
 		echo '<form action="'.admin_url( 'admin.php?page=wp4t_member_application_approval' ).'" method="post" style="border: thin solid #333; padding: 10px;">';
 		foreach ( $results as $post ) {
@@ -973,16 +972,16 @@ printf('<p>See also <a href="%s">%s</a> for voting in members.</p>',admin_url('e
 			$approval = get_post_meta( $post->ID, 'officer_signature', true );
 			$email = strtolower( get_post_meta( $post->ID, 'user_email', true ) );
 			if ( $approval ) {
-				$user_created = get_user_by('email', $email) ? __('User account created','rsvpmaker-for-toastmasters') : '<span style="color:red">'.__('No user account match for email','rsvpmaker-for-toastmasters').'</span>';
+				$user_created = get_user_by('email', $email) ? esc_html__('User account created','rsvpmaker-for-toastmasters') : '<span style="color:red">'.__('No user account match for email','rsvpmaker-for-toastmasters').'</span>';
 				$verified = sprintf( '(Approved %s, %s)', get_post_meta( $post->ID, 'officer_signature_date', true ), $user_created );
 			} else {
 				$verified = wp4t_check_application_payment( $post->ID );
 			}
 			//echo esc_html($log);
-			printf( '<p><input type="checkbox" name="deletechecked[]" value="%d" /><a href="%s">%s</a> %s %s</p>', $post->ID, admin_url( 'admin.php?page=wp4t_member_application_approval&app=' . $post->ID ), $post->post_title, $post->post_modified, $verified );
+			printf( '<p><input type="checkbox" name="deletechecked[]" value="%d" /><a href="%s">%s</a> %s %s</p>', absint( $post->ID ), esc_url( admin_url( 'admin.php?page=wp4t_member_application_approval&app=' . $post->ID ) ), esc_html( $post->post_title ), esc_html( $post->post_modified ), wp_kses_post( $verified ) );
 		}
 		wp_nonce_field('delete_checked_action', 'delete_checked_nonce');
-		echo '<button>Delete Checked</button></form>';
+		echo '<button>' . esc_html__( 'Delete Checked', 'rsvpmaker-for-toastmasters' ) . '</button></form>';
 	}
 }
 function wp4t_member_application_upload() {
@@ -996,31 +995,29 @@ function wp4t_member_application_upload() {
 				$result = wp_handle_upload( $file, $upload_overrides );
 				if ( $result['url'] ) {
 					if ( strpos( $result['type'], 'png' ) || strpos( $result['type'], 'jpg' ) || strpos( $result['type'], 'gif' ) ) {
-						$content .= sprintf( '<p><img src="%s" style="max-width: %s" /></p>', $result['url'], '95%' );
+						$content .= sprintf( '<p><img src="%s" style="max-width: %s" /></p>', esc_url( $result['url'] ), '95%' );
 					} else {
-						$content .= sprintf( '<p><a target="_blank" href="%s">Application file</a></p>', $result['url'] );
+						$content .= sprintf( '<p><a target="_blank" href="%s">Application file</a></p>', esc_url( $result['url'] ) );
 					}
 				} else {
-					echo '<p>Upload error ';
-					print_r( $result );
-					echo '</p>';
+					echo '<p>' . esc_html__( 'Upload error', 'rsvpmaker-for-toastmasters' ) . '</p>';
 				}
 			}
 		}
 		if ( ! empty( $_POST['application3'] ) ) {
-			$content .= sprintf( '<p><a target="_blank" href="%s">Application file (external link)</a></p>', $_POST['application3'] );
+			$content .= sprintf( '<p><a target="_blank" href="%s">Application file (external link)</a></p>', esc_url( wp_unslash( $_POST['application3'] ) ) );
 		}
 		if ( ! empty( $content ) ) {
 			$newpost['post_type']    = 'tmminutes';
 			$newpost['post_status']  = 'private';
 			$newpost['post_content'] = $content;
-			$newpost['post_title']   = 'Membership Application: ' . $_POST['first_name'] . ' ' . $_POST['last_name'];
+			$newpost['post_title']   = 'Membership Application: ' . sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) . ' ' . sanitize_text_field( wp_unslash( $_POST['last_name'] ) );
 			$post_id                 = wp_insert_post( $newpost );
-			add_post_meta( $post_id, 'first_name', $_POST['first_name'] );
-			add_post_meta( $post_id, 'last_name', $_POST['last_name'] );
-			add_post_meta( $post_id, 'user_email', $_POST['user_email'] );
-			add_post_meta( $post_id, 'toastmasters_id', $_POST['toastmasters_id'] );
-			printf( '<p><a href="%s">Application posted</a></p>', admin_url( 'admin.php?page=wp4t_member_application_approval&app=' . $post_id ) );
+			add_post_meta( $post_id, 'first_name', sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) );
+			add_post_meta( $post_id, 'last_name', sanitize_text_field( wp_unslash( $_POST['last_name'] ) ) );
+			add_post_meta( $post_id, 'user_email', sanitize_email( wp_unslash( $_POST['user_email'] ) ) );
+			add_post_meta( $post_id, 'toastmasters_id', sanitize_text_field( wp_unslash( $_POST['toastmasters_id'] ) ) );
+			printf( '<p><a href="%s">Application posted</a></p>', esc_url( admin_url( 'admin.php?page=wp4t_member_application_approval&app=' . $post_id ) ) );
 			if ( ! empty( $_POST['approved'] ) ) {
 				echo '<p>Marking approved</p>';
 				global $current_user;
@@ -1121,15 +1118,15 @@ function wp4t_dues_renewal($atts) {
 		update_user_meta($user_id,'tm_renew_until_'.get_current_blog_id(),array_shift($rdates));
 	}
 	$output = $payprompt;
-	$output .= sprintf('<h3>%s: %s</h3>',__('Dues','rsvpmaker-for-toastmasters'),number_format($vars['amount'],2));
+	$output .= sprintf('<h3>%s: %s</h3>', esc_html__('Dues','rsvpmaker-for-toastmasters'),number_format($vars['amount'],2));
 	if($user_id)
-		$output .= sprintf('<h3>%s: %s</h3>',__('Selected Member','rsvpmaker-for-toastmasters'),$vars['name']);
+		$output .= sprintf('<h3>%s: %s</h3>', esc_html__('Selected Member','rsvpmaker-for-toastmasters'),$vars['name']);
 	else {
 		$login = wp_login_url( get_permalink() );
 		$output .= '<p>'.__('<a href="'.$login.'">Login</a> or select your name from the member list','rsvpmaker-for-toastmasters').'</p>';
 	}
-	$r12 = ($renew12) ? '<div><input type="checkbox" name="renew12" value="1" '.( (isset($_GET['renew12'])) ? 'checked="checked"' : '' ).'> '.__('Option: renew for 12 months, not 6. Fee:','rsvpmaker-for-toastmasters'). ' $'.$renew12.'</div>' : '';
-	$output .= sprintf('<form method="get" action="%s" >%s %s %s <button>%s</button></form>',get_permalink(), __('Paying Dues For','rsvpmaker-for-toastmasters'),wp4t_awe_user_dropdown('user_id',$user_id,true),$r12,__('Submit','rsvpmaker-for-toastmasters'));
+	$r12 = ( $renew12 ) ? '<div><input type="checkbox" name="renew12" value="1" ' . checked( isset( $_GET['renew12'] ), true, false ) . '> ' . esc_html__( 'Option: renew for 12 months, not 6. Fee:', 'rsvpmaker-for-toastmasters' ) . ' $' . esc_html( $renew12 ) . '</div>' : '';
+	$output .= sprintf('<form method="get" action="%s" >%s %s %s <button>%s</button></form>',get_permalink(), esc_html__('Paying Dues For','rsvpmaker-for-toastmasters'),wp4t_awe_user_dropdown('user_id',$user_id,true),$r12, esc_html__('Submit','rsvpmaker-for-toastmasters'));
 	return $output;
 }
 function wp4t_tm_application_form_radio( $slug, $choices ) {
@@ -1144,7 +1141,7 @@ function wp4t_tm_application_form_radio( $slug, $choices ) {
 	}
 	else {
 		foreach ( $choices as $value => $choice ) {
-			$ch = ($default) ? ' checked="checked" ' : '';
+			$ch = checked( $default, true, false );
 			$default = false;
 			printf( ' <input type="radio" name="%s" value="%s" %s>	%s ', $slug, $value, $ch, $choice );
 		}	

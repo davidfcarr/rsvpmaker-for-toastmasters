@@ -36,22 +36,22 @@
 				PluginDocumentSettingPanel,
 				{
 					name: 'wp4t-tmminutes-visibility',
-					title: __( 'Visibility', 'rsvpmaker-for-toastmasters' ),
+					title: esc_html__( 'Visibility', 'rsvpmaker-for-toastmasters' ),
 				},
 				el( RadioControl, {
-					label: __( 'Who can view this document on the front end?', 'rsvpmaker-for-toastmasters' ),
+					label: esc_html__( 'Who can view this document on the front end?', 'rsvpmaker-for-toastmasters' ),
 					selected: props.value,
 					options: [
 						{
-							label: __( 'Default member access', 'rsvpmaker-for-toastmasters' ),
+							label: esc_html__( 'Default member access', 'rsvpmaker-for-toastmasters' ),
 							value: 'default',
 						},
 						{
-							label: __( 'Public', 'rsvpmaker-for-toastmasters' ),
+							label: esc_html__( 'Public', 'rsvpmaker-for-toastmasters' ),
 							value: 'public',
 						},
 						{
-							label: __( 'Editors only', 'rsvpmaker-for-toastmasters' ),
+							label: esc_html__( 'Editors only', 'rsvpmaker-for-toastmasters' ),
 							value: 'editors',
 						},
 					],

@@ -1,7 +1,7 @@
 <?php
 function register_rsvptoast_exporter( $exporters ) {
 	$exporters['rsvpmaker-for-toastmasters'] = array(
-		'exporter_friendly_name' => __( 'RSVPMaker for Toastmasters' ),
+		'exporter_friendly_name' => esc_html__( 'RSVPMaker for Toastmasters' ),
 		'callback'               => 'rsvptoast_exporter',
 	);
 	return $exporters;
@@ -126,7 +126,7 @@ function rsvptoast_eraser( $email_address, $page = 1 ) {
 }
 function register_rsvptoast_eraser( $erasers ) {
 	$erasers['rsvmaker-for-toastmasters'] = array(
-		'eraser_friendly_name' => __( 'rsvptoast' ),
+		'eraser_friendly_name' => esc_html__( 'rsvptoast' ),
 		'callback'             => 'rsvptoast_eraser',
 	);
 	return $erasers;

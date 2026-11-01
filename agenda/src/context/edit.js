@@ -37,7 +37,7 @@ export default function Edit({ attributes, attributes: { webContext, emailContex
 
 <div { ...useBlockProps() }>
 	<InspectorControls key="contextcontrols">
-		<PanelBody title={ __( 'Display', 'rsvpmaker-for-toastmasters' ) } >
+		<PanelBody title={ esc_html__( 'Display', 'rsvpmaker-for-toastmasters' ) } >
 			<ToggleControl
             label="Web / Signup Page"
             help={

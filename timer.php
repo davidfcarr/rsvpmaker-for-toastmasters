@@ -18,7 +18,7 @@ function wp4t_timer_get_background_image( $key ) {
 	$o       = '';
 	$results = $wpdb->get_results( "SELECT guid, post_title from $wpdb->posts where post_type='attachment' and post_title like '%$key%' " );
 	foreach ( $results as $row ) {
-		$o .= sprintf( '<option value="%s">%s</option>', $row->guid, $row->post_title );
+		$o .= sprintf( '<option value="%s">%s</option>', esc_url( $row->guid ), esc_html( $row->post_title ) );
 	}
 	return $o;
 }
@@ -39,7 +39,7 @@ function wp4t_timer_get_stoplight_options( $name, $green, $red, $speechid = '' )
 	}
 		$red   = $red .= ':00';
 		$green = $green .= ':00';
-		return sprintf( '<option value="%s|%s|%s|%s|%s">%s (%s - %s)</option>', $name, $green, $yellow, $red, $speechid, $name, $green, $red );
+		return sprintf( '<option value="%s|%s|%s|%s|%s">%s (%s - %s)</option>', esc_attr( $name ), esc_attr( $green ), esc_attr( $yellow ), esc_attr( $red ), esc_attr( $speechid ), esc_html( $name ), esc_html( $green ), esc_html( $red ) );
 }
 if ( is_user_logged_in() ) {
 	$sql      = "SELECT * FROM `$wpdb->postmeta` where post_id=" . $post->ID . '  AND meta_value=' . $current_user->ID . " AND meta_key LIKE '_role_%' ";
@@ -102,11 +102,11 @@ $scriptversion = ( isset( $_GET['css'] ) ) ? time() : date( 'Ymdh' );
   <title>Timer: Toastmasters Online Meeting</title>
   <meta name="viewport" content="width=device-width"/>
   <link href="https://netdna.bootstrapcdn.com/bootstrap/3.1.1/css/bootstrap.min.css" rel="stylesheet">
-  <link href="<?php echo plugins_url( 'rsvpmaker-for-toastmasters/timer.css?v=' . $scriptversion ); ?>" rel="stylesheet" />
+  <link href="<?php echo esc_url( plugins_url( 'rsvpmaker-for-toastmasters/timer.css?v=' . $scriptversion ) ); ?>" rel="stylesheet" />
  <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
   <script src="https://code.jquery.com/jquery-1.12.4.js"></script>
   <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
-<script src="<?php echo plugins_url( 'rsvpmaker-for-toastmasters/timer.js?v=' ) . $scriptversion; ?>"></script>
+<script src="<?php echo esc_url( plugins_url( 'rsvpmaker-for-toastmasters/timer.js?v=' ) . $scriptversion ); ?>"></script>
 <style>
 <?php
 if ( isset( $_GET['embed'] ) && ( $_GET['embed'] == 'zoom' ) ) {
@@ -150,13 +150,14 @@ if ( $nosync ) {
 		<option value="timer"
 		<?php
 		if ( $is_jitsi && $is_timer ) {
-			echo ' selected="selected" ';}
+			echo selected( true, true, false );}
 		?>
 		>Timer (sync with Audience)</option>
 		<option value="normal" 
 		<?php
 		if ( $is_jitsi && ! $is_timer ) {
-			echo ' selected="selected" ';}
+
+			echo selected( true, true, false );}
 		?>
 		 >Audience</option>
 </select></span><button id="popup">Popup Light</button> <button id="enlargecontrols">Enlarge</button> <button id="hideit">Hide Instructions</button></div>
@@ -187,7 +188,7 @@ if ( isset( $_GET['contest'] ) ) {
 jQuery(document).ready(function($) {
 function wp4t_refreshOrder() {
 $('#score_status').html('Checking for contestant order ...');
-$.get( "<?php echo site_url( '/wp-json/wptcontest/v1/order/' . $post->ID ); ?>", function( data ) {
+$.get( "<?php echo esc_url( site_url( '/wp-json/wptcontest/v1/order/' . $post->ID ) ); ?>", function( data ) {
 console.log(data);
 if(Array.isArray(data)) {
 	$('#order_status').html('Order set, reload the page now if it does not do so automatically');
@@ -272,7 +273,7 @@ $('#manual_contestants').hide();
 ?>
 	<div><select id="dropdowntime">
 	<option value="">Speaker/Speech Type</option>
-	<?php echo $options; ?>
+	<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	<?php if ( isset( $_GET['contest'] ) ) { ?> 
 	<option value="One Minute|0:30|0:45|1:00|minute">One Minute</option>
 	<option value="Two Minutes|1:00|1:30|2:00|2minute">Two Minutes</option>
@@ -319,7 +320,7 @@ $('#manual_contestants').hide();
 				if ( ( $min == 0 ) && ( $seconds == 0 ) ) {
 					continue;
 				}
-				printf( '<option value="%s">+ %s:%s%s</option>', $seconds + ( $min * 60 ), $min, ( $seconds < 10 ) ? '0' : '', $seconds );
+				printf( '<option value="%s">+ %s:%s%s</option>', esc_attr( (string) ( $seconds + ( $min * 60 ) ) ), esc_html( (string) $min ), ( $seconds < 10 ) ? '0' : '', esc_html( (string) $seconds ) );
 			}
 		}
 		?>
@@ -351,7 +352,7 @@ if ( isset( $_REQUEST['contest'] ) ) {
 		}
 		if ( ! empty( $timereport ) ) {
 			update_post_meta( $post->ID, '_time_report', $timereport );
-			printf( '<h2>Recorded</h2><p>%s</p>', $timereport );
+			printf( '<h2>%s</h2><p>%s</p>', esc_html__( 'Recorded', 'rsvpmaker-for-toastmasters' ), wp_kses_post( $timereport ) );
 		}
 		update_post_meta( $post->ID, '_time_disqualified', $disqualified );
 	}
@@ -365,7 +366,7 @@ if ( isset( $_REQUEST['contest'] ) ) {
 	$timer_user      = (int) get_post_meta( $post->ID, 'contest_timer', true );
 	$dashboard_users = get_post_meta( $post->ID, 'tm_contest_dashboard_users', true );
 	if ( $timer_user && ( $current_user->ID != $timer_user ) && ! in_array( $current_user->ID, $dashboard_users ) ) {
-		printf( '<p>You must <a href="%s">login</a> use the timer\'s report form.</p>', wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) );
+		printf( '<p>%s <a href="%s">%s</a> %s</p>', esc_html__( 'You must', 'rsvpmaker-for-toastmasters' ), esc_url( wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) ), esc_html__( 'login', 'rsvpmaker-for-toastmasters' ), esc_html__( 'use the timer\'s report form.', 'rsvpmaker-for-toastmasters' ) );
 	} else {
 		ob_start();
 		?>
@@ -373,40 +374,44 @@ if ( isset( $_REQUEST['contest'] ) ) {
 <p><strong>Record Time</strong></p>
 		<?php
 		foreach ( $order as $index => $contestant ) {
-			printf( '<p>%s <br /><input type="text" class="timefield" name="time[]" value="0:00" id="actualtime%d" ><br /><input type="checkbox" name="disqualified[]" value="%d" id="disqualified%d" /> Disqualified</p>', $contestant, $index, $index, $index );
+			printf(
+				'<p>%s <br /><input type="text" class="timefield" name="time[]" value="0:00" id="actualtime%d" ><br /><input type="checkbox" name="disqualified[]" value="%d" id="disqualified%d" /> %s</p>',
+				esc_html( $contestant ),
+				absint( $index ),
+				absint( $index ),
+				absint( $index ),
+				esc_html__( 'Disqualified', 'rsvpmaker-for-toastmasters' )
+			);
 		}
 		?>
-<div id="readyline"><input type="checkbox" id="readytovote" value="1" /> Check to digitally sign this as the official time record</div>
+<div id="readyline"><input type="checkbox" id="readytovote" value="1" /> <?php echo esc_html__( 'Check to digitally sign this as the official time record', 'rsvpmaker-for-toastmasters' ); ?></div>
 <div id="readyprompt"></div>
-			<div id="timesend" ><button >Send</button></div>
+			<div id="timesend" ><button><?php echo esc_html__( 'Send', 'rsvpmaker-for-toastmasters' ); ?></button></div>
 			<?php rsvpmaker_nonce(); ?>
 		</form>			
 		<?php
 		$contest_timer = ob_get_clean();
 	}// end display of form
 } // end contest output
-echo $contest_timer;
+echo wp_kses_post( $contest_timer );
 echo '<p id="background-image-control">Background Choices</p>';
 printf(
 	'<p><select class="background-image-picker" id="bg-green"><option value="none">Green Image: None</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-logo-bk-timer-green-1920x1080-c1.jpg">Green TM logo</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-wordmark-bk-timer-green-1920x1080-c1.jpg">Green TM wordmark</option>
-%s</select></p>',
-	wp4t_timer_get_background_image( 'green' )
+%s</select></p>', wp_kses_post( wp4t_timer_get_background_image( 'green' ) )
 );
 printf(
 	'<p><select class="background-image-picker" id="bg-yellow"><option value="none">Yellow Image: None</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-logo-bk-timer-yellow-1920x1080-c1.jpg">Yellow TM logo</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-wordmark-bk-timer-yellow-1920x1080-c1_.jpg">Yellow TM wordmark</option>
-%s</select></p>',
-	wp4t_timer_get_background_image( 'yellow' )
+%s</select></p>', wp_kses_post( wp4t_timer_get_background_image( 'yellow' ) )
 );
 printf(
 	'<p><select class="background-image-picker" id="bg-red"><option value="none">Red Image: None</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-logo-bk-timer-red-1920x1080-c1.jpg">Red TM logo</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-wordmark-bk-timer-red-1920x1080-c1.jpg">Red TM wordmark</option>
-%s</select></p>',
-	wp4t_timer_get_background_image( 'red' )
+%s</select></p>', wp_kses_post( wp4t_timer_get_background_image( 'red' ) )
 );
 ?>
 <p><select class="background-image-picker" id="bg-default">
@@ -467,7 +472,7 @@ printf(
 <blockquote><a href="https://toastmost.org/knowledge-base/online-timer-tool/" target="_blank">Instructions</a></blockquote>
 <?php if(current_user_can(('edit_posts'))) {
 ?>
-<form action="<?php echo rest_url('rsvptm/v1/timerimage'); ?>" method="post" enctype="multipart/form-data" class="newcolor">
+<form action="<?php echo esc_url( rest_url('rsvptm/v1/timerimage') ); ?>" method="post" enctype="multipart/form-data" class="newcolor">
 <p><strong>Upload color image</strong></p>
 <label for="file">File</label>
   <input id="file" name="colorimage" type="file" /><br>
@@ -481,7 +486,7 @@ printf(
 global $post;
 $nonce = wp_create_nonce('timer_upload');
 update_post_meta($post->ID,'timer_nonce',$nonce);
-printf('<input type="hidden" name="timer_upload" value="%s" /><input type="hidden" name="post_id" value="%d" /><input type="hidden" id="checkcheck" value="%s" />',$nonce,$post->ID,wp_create_nonce( 'wp_rest' ));
+printf('<input type="hidden" name="timer_upload" value="%s" /><input type="hidden" name="post_id" value="%d" /><input type="hidden" id="checkcheck" value="%s" />', esc_attr( $nonce ), esc_attr( $post->ID ), esc_attr( wp_create_nonce( 'wp_rest' ) ) );
 ?>
 </form>
 <?php
@@ -491,25 +496,25 @@ printf('<input type="hidden" name="timer_upload" value="%s" /><input type="hidde
 		</div>
 	</div>
   </div>
-  <input type="hidden" id="seturl" value="<?php echo site_url( '/wp-json/toasttimer/v1/control/' . $post->ID ); ?>" />
+  <input type="hidden" id="seturl" value="<?php echo esc_url( site_url( '/wp-json/toasttimer/v1/control/' . $post->ID ) ); ?>" />
 </div>
 <?php
 if ( ! empty( $_GET['embed'] ) && empty( $name ) ) {
-	printf( '<h1>%s</h1><p>To join the online meeting</p><ul>', $post->post_title );
-	printf( '<li>Members please <a href="%s">login</a></li>', wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) );
-	printf( '<li>Guests, please enter the email you used to RSVP</li></ul><form action="%s" method="get"><p>Email <input type="text" name="email"></p><input type="hidden" name="jitsi" value="1"><p><button>Submit</button></p>%s</form></p>', site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ), rsvpmaker_nonce('return') );
+	printf( '<h1>%s</h1><p>To join the online meeting</p><ul>', esc_html( $post->post_title ) );
+	printf( '<li>Members please <a href="%s">login</a></li>', esc_url( wp_login_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) ) );
+	printf( '<li>Guests, please enter the email you used to RSVP</li></ul><form action="%s" method="get"><p>Email <input type="text" name="email"></p><input type="hidden" name="jitsi" value="1"><p><button>Submit</button></p>%s</form></p>', esc_url( site_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) ), wp_kses_post( rsvpmaker_nonce('return') ) );
 } elseif ( empty( $_GET['embed'] ) ) {
 	?>
 <div id="jitsi">
 	<?php
-	printf( '<div id="timer2021"><img src="%s" width="150" height="155"></div>', plugins_url( 'rsvpmaker-for-toastmasters/stopwatch.png' ) );
+	printf( '<div id="timer2021"><img src="%s" width="150" height="155"></div>', esc_url( plugins_url( 'rsvpmaker-for-toastmasters/stopwatch.png' ) ) );
 	?>
 <div id="instructions">
 <h1>Usage Tips</h1>
 <p>Speakers and Evaluators from the agenda should be listed under Speakers/Speech Type, along with the associated time for their speeches. This is also true for contestants in a speech contest.</p>
 <p>You can also set the standard timing for Table Topics and Evaluations, or set custom timing. The Correction control can be used to make minor adjustments, for example if you started timing a few seconds late.</p>
 <p>In a Zoom meeting, you can share the color indicators using webcam software or a video streaming software such as <a href="https://obsproject.com/" target="_blank">OBS Studio</a>. (<a href="https://www.wp4toastmasters.com/2021/02/02/showing-the-online-timer-in-zoom-with-obs-studio-2021-tutorial/" target="_blank">Learn how</a>)</p>
-<p>Another technique is to share a <a href="<?php echo get_permalink(); ?>?timer=1&audience=1">view timer link</a> with the audience. See <a href="https://www.wp4toastmasters.com/2020/05/10/online-timer-zoom/" target="_blank">blog post</a>.</p>
+<p>Another technique is to share a <a href="<?php echo esc_url( get_permalink() ); ?>?timer=1&audience=1">view timer link</a> with the audience. See <a href="https://www.wp4toastmasters.com/2020/05/10/online-timer-zoom/" target="_blank">blog post</a>.</p>
 <h2>Contest Timer</h2>
 <p>When used in the context of a contest, a Timer's Report form is displayed that you should use to report results even if you share the timer colors some other way. Contest organizers will be able to see within seconds whether anyone has been disqualified.</p>
 <p>Contestants will be listed under Speakers/Speech Type, according to the official speaking order. When you click Stop on the timer, the speaker's time will be added to the Timer's Report form, with the Disqualified checkbox check for times over or under by more than 30 seconds. You can make adjustments as necessary.</p>
@@ -517,7 +522,7 @@ if ( ! empty( $_GET['embed'] ) && empty( $name ) ) {
 </div>
 		<?php
 } elseif ( ( $_GET['embed'] == 'zoom' ) && empty( $_GET['zoom_login_confirmed'] ) ) {
-	printf( '<h1>Confirm Your Zoom Login</h1><p>To use the web-based version of Zoom, you must first <a href="https://zoom.us/signin" target="_blank">login at zoom.us</a></p><p><a href="%s">Refresh this page</a> when you have confirmed you are logged into Zoom.</p>', get_permalink() . '?timer=1&embed=zoom&zoom_login_confirmed=1' );
+	printf( '<h1>Confirm Your Zoom Login</h1><p>To use the web-based version of Zoom, you must first <a href="https://zoom.us/signin" target="_blank">login at zoom.us</a></p><p><a href="%s">Refresh this page</a> when you have confirmed you are logged into Zoom.</p>', esc_url( get_permalink() . '?timer=1&embed=zoom&zoom_login_confirmed=1' ) );
 } elseif ( $_GET['embed'] == 'zoom' ) {
 		$meeting_id = get_post_meta( $post->ID, 'zoom_meeting_id', true );
 	if ( empty( $meeting_id ) ) {

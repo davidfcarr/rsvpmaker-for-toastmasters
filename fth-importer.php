@@ -70,7 +70,7 @@ function wp4t_import_fth_content($title,$content,$rewrite,$return = false) {
             $line = str_replace('<','[',$line);
             $line = str_replace('>',']',$line);
             $line = str_replace("'",'"',$line);
-            printf('<p>Imported iframe %s</p>',htmlentities($line));
+            printf('<p>%s</p>', esc_html__( 'Imported iframe', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $line ));
             $html .= '<!-- wp:group {"layout":{"type":"constrained"}} --><div class="wp-block-group"><!-- wp:shortcode -->'.$line.'<!-- /wp:shortcode --></div><!-- /wp:group -->'."\n";
             }
         }
@@ -154,7 +154,7 @@ function wp4t_import_fth_content($title,$content,$rewrite,$return = false) {
                 $update['post_title'] = $title;
                 $result = wp_update_post($update);    
             }
-            printf('<h1>Home Page</h1><p>Updating home page. <a href="%s" target="_blank">Edit</a></p>',admin_url("post.php?post=$front_id&action=edit"));    
+            printf('<h1>%s</h1><p>%s <a href="%s" target="_blank">%s</a></p>', esc_html__('Home Page', 'rsvpmaker-for-toastmasters'), esc_html__('Updating home page.', 'rsvpmaker-for-toastmasters'), esc_url( admin_url( "post.php?post=$front_id&action=edit" ) ), esc_html__('Edit', 'rsvpmaker-for-toastmasters') );    
         } else {
             $update['post_title'] = $title;
             $update['post_type'] = 'page';
@@ -162,7 +162,7 @@ function wp4t_import_fth_content($title,$content,$rewrite,$return = false) {
             $update['post_content'] = $html;
             $id = wp_insert_post($update);
             update_post_meta($id,'fth_draft',$title);
-            printf('<h1>Draft Page</h1><p>Saved draft page %s. <a href="%s" target="_blank">Edit</a></p>',$title,admin_url("post.php?post=$id&action=edit"));
+            printf('<h1>%s</h1><p>%s %s. <a href="%s" target="_blank">%s</a></p>', esc_html__('Draft Page', 'rsvpmaker-for-toastmasters'), esc_html__('Saved draft page', 'rsvpmaker-for-toastmasters'), esc_html( $title ), esc_url( admin_url( "post.php?post=$id&action=edit" ) ), esc_html__('Edit', 'rsvpmaker-for-toastmasters') );
         }
         //echo do_blocks($html);
     return $html;
@@ -185,7 +185,7 @@ function wp4t_grab_fth_content($s, $page = '') {
     // 1. Catch WP_Error (e.g., DNS failure, timeout, invalid URL)
     if (is_wp_error($response)) {
         $error_message = $response->get_error_message();
-        echo '<p>Error: unable to import source content: ' . $error_message . '</p>';
+        echo '<p>' . esc_html__( 'Error: unable to import source content:', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $error_message ) . '</p>';
         // error_log("wp_remote_get error for $s: " . $error_message);
         return false; // Or handle the error gracefully
     }
@@ -197,7 +197,7 @@ function wp4t_grab_fth_content($s, $page = '') {
     if ($response_code >= 300) {
         $headers = wp_remote_retrieve_headers($response);
         $redirect_url = isset($headers['location']) ? $headers['location'] : 'N/A';
-        echo '<p>Error: unable to import source content, redirect to ' . $redirect_url . '</p>';
+        echo '<p>' . esc_html__( 'Error: unable to import source content, redirect to', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_url( $redirect_url ) . '</p>';
         // error_log("HTTP Error/Redirect ($response_code) for $s. Redirect Location: " . $redirect_url);
         
         // Return early or return status details depending on your needs
@@ -207,7 +207,7 @@ function wp4t_grab_fth_content($s, $page = '') {
     // 3. Extract the body content on success (HTTP 200 OK)
     $content = wp_remote_retrieve_body($response);
     if(!$content) {
-        echo '<p>Error: unable to import source content</p>';
+        echo '<p>' . esc_html__( 'Error: unable to import source content', 'rsvpmaker-for-toastmasters' ) . '</p>';
         return;
     }
     if(empty($page)) {
@@ -412,7 +412,7 @@ add_filter( 'image_size_names_choose', 'wp4t_fth_importer_custom_sizes' );
 function wp4t_fth_importer_custom_sizes( $sizes ) {
     $imgsize = wp4t_fth_importer_image_size();
     return array_merge( $sizes, array(
-        'max'.$imgsize => __( 'Max Width: '.$imgsize.'px' ),
+        'max'.$imgsize => esc_html__( 'Max Width: '.$imgsize.'px' ),
     ) );
 }
 function wp4t_fth_importer_nq() {
@@ -680,7 +680,7 @@ if(isset($_POST['src'])){
         }
         $options = '';
         foreach ( $templates as $template ) {
-            $s = ( $template->ID == $template_id ) ? ' selected="selected" ' : '';
+            $s = selected( $template->ID == $template_id, true, false );
             $options .= sprintf( '<option value="%s" %s>%s</option>', $template->ID, $s, $template->post_title );    
         }
         $options .= '<option value="new">New Agenda Template</option>';
@@ -691,7 +691,7 @@ if(isset($_POST['src'])){
         <p><label>Invite Guests to Register Online</label> <input type="radio" name="invite" value="1" checked="checked" /> Yes <input type="radio" name="invite" value="0" > No</p>
         <p><label>Show timezone on events (recommended for online clubs)</label> <input type="radio" name="timezone" value="1" checked="checked" /> Yes <input type="radio" name="timezone" value="0" > No</p>
         <p><label>Allow Member Data to Sync (see <a target="_blank" href="" target="_blank">blog post</a>)</label> <input type="radio" name="sync" value="1" checked="checked" /> Yes <input type="radio" name="sync" value="0" > No</p>
-        <p>Template to Update <select name="template_id"><?php echo $options; ?></select></p>
+        <p>Template to Update <select name="template_id"><?php echo wp_kses( $options, dcarr_kses_form() ); ?></select></p>
         <p>If you selected "New Agenda Template," enter a title: <input type="text" name="new_title"></p>
     <?php
         wp_nonce_field( 'drafty', 'drafty_field' );

@@ -35,7 +35,7 @@ export default function Edit( { attributes,setAttributes } ) {
 	const modes = [{'value':'','label':'Default'},{'value':'evaluation_demo','label':'Evaluation Demo'}];
 	return (
 		<p { ...blockProps }>
-			{ __(
+			{ esc_html__(
 				'Toastmasters Dynamic Agenda will display here',
 				'toastmasters-dynamic-agenda'
 			) }

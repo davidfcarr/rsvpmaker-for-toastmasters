@@ -168,8 +168,8 @@ add_filter('rsvpmaker_rest_array', 'wpt_rsvpmaker_rest');
 function wpt_rsvpmaker_rest($array) {
 	global $toast_roles, $post;
 	$toast_role_properties = get_option( 'toastmasters_custom_roles_properties', array('Speaker'=>array('time'=>7,'titlePrompt' => false),'Evaluator'=>array('time'=>3,'titlePrompt' => false)) );	
-		$toast[] = array('value' =>'', 'label' => __('Select Role (not set)','rsvpmaker-for-toastmasters'));
-	$toast[] = array('value' =>'custom', 'label' => __('Custom Role','rsvpmaker-for-toastmasters'));
+		$toast[] = array('value' =>'', 'label' => esc_html__('Select Role (not set)','rsvpmaker-for-toastmasters'));
+	$toast[] = array('value' =>'custom', 'label' => esc_html__('Custom Role','rsvpmaker-for-toastmasters'));
 	foreach($toast_roles as $key => $value)
 		$toast[] = array('value' => $key, 'label' => $value);
 	$array['toast_roles'] = $toast;

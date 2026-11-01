@@ -18,7 +18,7 @@ echo esc_html($dashboard_name);
  - Scoring 
  <?php
 	if ( $_GET['scoring'] == 'dashboard' ) {
-		echo 'Dashboard';}
+		echo esc_html__( 'Dashboard', 'rsvpmaker-for-toastmasters' );}
 	?>
 	</title>
 <?php

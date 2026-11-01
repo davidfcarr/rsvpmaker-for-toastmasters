@@ -2,115 +2,107 @@
 add_action('rsvpmaker_autoreply','wpt_email_handler_automation',15,7);
 add_action('admin_menu','wpt_email_menu');
 function wpt_email_menu () {
-    add_menu_page( __('Toastmasters Email Tools', 'rsvpmaker-for-toastmasters' ), __( 'TM Email', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_email_handler_page', 'wpt_email_handler_page', 'https://toastmost.org/click16.png', '2.03' );
+    add_menu_page( esc_html__('Toastmasters Email Tools', 'rsvpmaker-for-toastmasters' ), esc_html__( 'TM Email', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_email_handler_page', 'wpt_email_handler_page', 'https://toastmost.org/click16.png', '2.03' );
     //submenus were edit_users
-    add_submenu_page('wpt_email_handler_page', 'Email Lists', 'Email Lists', 'manage_options', 'wpt_email_handler_club_email_list', 'wpt_email_handler_club_email_list');  
-    add_submenu_page('wpt_email_handler_page', 'Email Forwarding', 'Email Forwarding', 'manage_options', 'wpt_email_handler_forwarders', 'wpt_email_handler_forwarders');
-    add_submenu_page('wpt_email_handler_page', 'Find a Club Autoresponder / Notifications Forwarding', 'Find a Club Autoresponder / Notifications Forwarding', 'manage_options', 'wpt_findaclub', 'wpt_findaclub');    
-    add_submenu_page('wpt_email_handler_page', 'Member Email Check', 'Member Email Check', 'manage_options', 'wpt_member_email_check', 'wpt_member_email_check');
+    add_submenu_page('wpt_email_handler_page', esc_html__('Email Lists', 'rsvpmaker-for-toastmasters'), esc_html__('Email Lists', 'rsvpmaker-for-toastmasters'), 'manage_options', 'wpt_email_handler_club_email_list', 'wpt_email_handler_club_email_list');  
+    add_submenu_page('wpt_email_handler_page', esc_html__('Email Forwarding', 'rsvpmaker-for-toastmasters'), esc_html__('Email Forwarding', 'rsvpmaker-for-toastmasters'), 'manage_options', 'wpt_email_handler_forwarders', 'wpt_email_handler_forwarders');
+    add_submenu_page('wpt_email_handler_page', esc_html__('Find a Club Autoresponder / Notifications Forwarding', 'rsvpmaker-for-toastmasters'), esc_html__('Find a Club Autoresponder / Notifications Forwarding', 'rsvpmaker-for-toastmasters'), 'manage_options', 'wpt_findaclub', 'wpt_findaclub');    
+    add_submenu_page('wpt_email_handler_page', esc_html__('Member Email Check', 'rsvpmaker-for-toastmasters'), esc_html__('Member Email Check', 'rsvpmaker-for-toastmasters'), 'manage_options', 'wpt_member_email_check', 'wpt_member_email_check');
 }
 function wpt_email_handler_page () {
-    echo '<h1>Toastmasters Email Forwarders, Groups &amp; Tools</h1>';
+    echo '<h1>' . esc_html__('Toastmasters Email Forwarders, Groups & Tools', 'rsvpmaker-for-toastmasters') . '</h1>';
     if(function_exists('rsvpmaker_process_forwarders_update')) {
-        echo '<div class="notice notice-info"><p>Forwarder processing is delegated to RSVPMaker core logic on this site.</p></div>';
+        echo '<div class="notice notice-info"><p>' . esc_html__('Forwarder processing is delegated to RSVPMaker core logic on this site.', 'rsvpmaker-for-toastmasters') . '</p></div>';
     }
     else {
-        echo '<div class="notice notice-warning"><p>Forwarder processing is running in Toastmasters fallback mode because this site\'s RSVPMaker version does not yet include the shared core forwarder module.</p></div>';
+        echo '<div class="notice notice-warning"><p>' . esc_html__('Forwarder processing is running in Toastmasters fallback mode because this site\'s RSVPMaker version does not yet include the shared core forwarder module.', 'rsvpmaker-for-toastmasters') . '</p></div>';
     }
     $status = wp4t_rsvpmaker_relay_bot_check();
-    printf('<div style="float: right; width: 250px; margin-left: 25px; margin-right: 25px; padding: 5px; border: thin solid gray"><h3>Service Status</h3>%s</div>',$status);
+    printf('<div style="float: right; width: 250px; margin-left: 25px; margin-right: 25px; padding: 5px; border: thin solid gray"><h3>%s</h3>%s</div>', esc_html__('Service Status', 'rsvpmaker-for-toastmasters'), wp_kses_post($status));
     $slug_ids = wp4t_get_officer_slug_ids();
+    $forwarder_info = '';
     if(!empty($slug_ids)) {
-        $forwarder_info = '<p>Configured officer forwarding addresses include:';
+        $forwarder_info = '<p>' . esc_html__('Configured officer forwarding addresses include:', 'rsvpmaker-for-toastmasters');
         foreach($slug_ids as $slug => $id) {
             $f = wpt_format_email_forwarder($slug);
-            $forwarder_info .= sprintf('<br /><a href="mailto:%s" target="_blank">%s</a>',$f,$f);
+            $forwarder_info .= sprintf('<br /><a href="mailto:%s" target="_blank">%s</a>', esc_attr($f), esc_html($f));
         }
         $forwarder_info .= '</p>';
     }
     if(current_user_can('manage_options')) {
-        printf('<p>You can configure a variety of forwarding addresses such as <strong>%s</strong> to foward to the club president and mailing lists such as <strong>%s</strong> for discussion between club members and <strong>%s</strong> for discussions between officers.</p>',wpt_format_email_forwarder('president'),wpt_format_email_forwarder(''),wpt_format_email_forwarder('officers'));
-        printf('<p>Use <strong>%s</strong> as a general address that forwards to one or more officers, with specific forwarding rules for Base Camp notifications. Optionally, you can also set up an auto-reply that will go to prospective members who have filled out the contact form on the toastmasters.org Find a Club page. (<a href="%s">configure</a>)</p>',wpt_format_email_forwarder('info'),admin_url('admin.php?page=wpt_findaclub'));
-        echo '<h2>Forwarding Addresses</h2>';
+        printf('<p>You can configure a variety of forwarding addresses such as <strong>%s</strong> to foward to the club president and mailing lists such as <strong>%s</strong> for discussion between club members and <strong>%s</strong> for discussions between officers.</p>', esc_html(wpt_format_email_forwarder('president')), esc_html(wpt_format_email_forwarder('')), esc_html(wpt_format_email_forwarder('officers')));
+        printf('<p>Use <strong>%s</strong> as a general address that forwards to one or more officers, with specific forwarding rules for Base Camp notifications. Optionally, you can also set up an auto-reply that will go to prospective members who have filled out the contact form on the toastmasters.org Find a Club page. (<a href="%s">configure</a>)</p>', esc_html(wpt_format_email_forwarder('info')), esc_url(admin_url('admin.php?page=wpt_findaclub')));
+        echo '<h2>' . esc_html__('Forwarding Addresses', 'rsvpmaker-for-toastmasters') . '</h2>';
         if(empty($slug_ids)) {
-            printf('<p>Set your officers list on the <a href="%s">Toastmasters settings page</a> to enable forwarding by officer title/abbreviation.</p>',admin_url('options-general.php?page=wp4toastmasters_settings'));
+            printf('<p>Set your officers list on the <a href="%s">Toastmasters settings page</a> to enable forwarding by officer title/abbreviation.</p>', esc_url(admin_url('options-general.php?page=wp4toastmasters_settings')));
         }
         else {
-            echo $forwarder_info;
-            printf('<p>See the <a href="%s">Toastmasters settings page</a> to edit this list.</p>',admin_url('options-general.php?page=wp4toastmasters_settings'));
+            echo wp_kses_post($forwarder_info);
+            printf('<p>See the <a href="%s">Toastmasters settings page</a> to edit this list.</p>', esc_url(admin_url('options-general.php?page=wp4toastmasters_settings')));
         }
-        printf('<p>You can configure <a href="%s">custom forwarding addresses</a> for other club purposes.</p>',admin_url('admin.php?page=wpt_email_handler_forwarders'));
-        echo '<h2>Mailing Lists</h2>';
-        printf('<p>Member and officer email lists can be set to distribute messages from any member of the list to every other member of the list (<a href="%s">configure</a>).</p>',admin_url('wpt_email_handler_club_email_list'));
+        printf('<p>You can configure <a href="%s">custom forwarding addresses</a> for other club purposes.</p>', esc_url(admin_url('admin.php?page=wpt_email_handler_forwarders')));
+        echo '<h2>' . esc_html__('Mailing Lists', 'rsvpmaker-for-toastmasters') . '</h2>';
+        printf('<p>Member and officer email lists can be set to distribute messages from any member of the list to every other member of the list (<a href="%s">configure</a>).</p>', esc_url(admin_url('wpt_email_handler_club_email_list')));
         $member_status = empty(get_option('member_distribution_list')) ? 'OFF' : 'ON';
         $officer_status = empty(get_option('officer_distribution_list')) ? 'OFF' : 'ON';
-        printf('<p>Status: member list %s officer list %s</p>',$member_status,$officer_status);
-        echo '<h2>Using your own domain</h2>';
+        printf('<p>Status: member list %s officer list %s</p>', esc_html($member_status), esc_html($officer_status));
+        echo '<h2>' . esc_html__('Using your own domain', 'rsvpmaker-for-toastmasters') . '</h2>';
         if(wpt_is_own_domain()) {
-            echo '<p>If this site is <strong>not</strong> hosted as part of the Toastmost service, the site administrator must configure a default email forwarder to send messages not associated with any other mailbox to an account the server is configured to check. Contact david@toastmost.org for assistance as this feature is not completely documented yet.</p>';
+            echo '<p>' . wp_kses_post(__('If this site is <strong>not</strong> hosted as part of the Toastmost service, the site administrator must configure a default email forwarder to send messages not associated with any other mailbox to an account the server is configured to check. Contact david@toastmost.org for assistance as this feature is not completely documented yet.', 'rsvpmaker-for-toastmasters')) . '</p>';
         }
         else {
-            printf('<p>If you register your own domain to use with this website, you can use email addresses such as members@clubawesome.org (without the prefix).</p>');
+            echo '<p>' . esc_html__('If you register your own domain to use with this website, you can use email addresses such as members@clubawesome.org (without the prefix).', 'rsvpmaker-for-toastmasters') . '</p>';
         }
     
         if(!is_multisite() || 1 == get_current_blog_id())
         {
-            printf('<h2>Configuration</h2><p>To make this work, you must create an email account on the web server that will act as the "bot" for these automated functions. Record the username, password, and other parameters in the bot section of the <a href="%s">Group Email tab of RSVPMaker Settings</a>.</p>',admin_url('options-general.php?page=rsvpmaker-admin.php'));
-            echo "<p>Configure the default email forwarder on the server to send all messages that don't match another account or alias on the server to the bot email account. By default, many web hosts have the default set to discard any message that does not match a hard-coded email address or alias.</p>";
+            printf('<h2>%s</h2><p>To make this work, you must create an email account on the web server that will act as the "bot" for these automated functions. Record the username, password, and other parameters in the bot section of the <a href="%s">Group Email tab of RSVPMaker Settings</a>.</p>', esc_html__('Configuration', 'rsvpmaker-for-toastmasters'), esc_url(admin_url('options-general.php?page=rsvpmaker-admin.php')));
+            echo "<p>" . esc_html__("Configure the default email forwarder on the server to send all messages that don't match another account or alias on the server to the bot email account. By default, many web hosts have the default set to discard any message that does not match a hard-coded email address or alias.", 'rsvpmaker-for-toastmasters') . "</p>";
         }    
     }
     else { // viewable by all members
         $active = get_option( 'rsvpmaker_discussion_active' );
         if($active) {
             $m = wpt_format_email_forwarder('members');
-            printf('<p>You can send a message for distribution to all other members by writing to <a href="mailto:%s">%s</a>.</p>',$m,$m);
-            echo '<p>Please limit use of this list to club business.</p>';    
+            printf('<p>You can send a message for distribution to all other members by writing to <a href="mailto:%s">%s</a>.</p>', esc_attr($m), esc_html($m));
+            echo '<p>' . esc_html__('Please limit use of this list to club business.', 'rsvpmaker-for-toastmasters') . '</p>';    
         }
         else {
-            echo '<p><strong>Member email list currently not active on this site.</strong></p>';
+            echo '<p><strong>' . esc_html__('Member email list currently not active on this site.', 'rsvpmaker-for-toastmasters') . '</strong></p>';
         }
-        echo $forwarder_info;
+        echo wp_kses_post($forwarder_info);
     }
 }
 
 add_action('rsvpmaker_postmark_autoreply','wpt_postmark_autoreply',10,3);
 
 function wpt_postmark_autoreply($emailObj, $blog_id, $from) {
-            // error_log('prospective member check '.$emailObj->Subject);
-            if(strpos($emailObj->Subject,'prospective member'))
-            {
-                $parts = preg_split("/<img[^>]*>/", $emailObj->HtmlBody);
-                $pattern = '/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\.[a-zA-Z]{2,})?/';
-                if(preg_match($pattern,$parts[1],$match))
-                {
-                    $contact = $match[0];
-                    // error_log('contact match for '.$blog_id.' from '.$from.' contact '.$contact.' '.$emailObj->Subject);
-                }
-                else {
-                    // error_log('no contact match for '.$blog_id.' from '.$from.' '.$emailObj->Subject);
-                }
-            }
-            else {
-                // error_log('no match for '.$blog_id.' from '.$from.' '.var_export($emailObj->Subject, true));
-            }
-    // Your function implementation here
+    if(strpos($emailObj->Subject,'prospective member'))
+    {
+        $parts = preg_split("/<img[^>]*>/", $emailObj->HtmlBody);
+        $pattern = '/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\.[a-zA-Z]{2,})?/';
+        if(preg_match($pattern,$parts[1],$match))
+        {
+            $contact = $match[0];
+        }
+    }
 }
 
 function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname, $toarray, $ccarray) {
     update_blog_option(1,'wpt_email_handler', $to);
-    echo '<h1>wpt_email_handler_automation triggered</h1>';
+    echo '<h1>' . esc_html__('wpt_email_handler_automation triggered', 'rsvpmaker-for-toastmasters') . '</h1>';
     $toline = 'Forwarded message, originally <strong>To:</strong> ';
     foreach($toarray as $address)
-        $toline .= $address->mailbox.'@'.$address->host.' ';
+        $toline .= esc_html($address->mailbox . '@' . $address->host . ' ');
     if(!empty($ccarray))
-        {
-            $toline .= '<strong>CC:</strong> ';
-            foreach($ccarray as $address)
-                $toline .= $address->mailbox.'@'.$address->host.' ';    
-        }
+    {
+        $toline .= '<strong>CC:</strong> ';
+        foreach($ccarray as $address)
+            $toline .= esc_html($address->mailbox . '@' . $address->host . ' ');    
+    }
     preg_match_all('/[a-zA-Z_\-\.]+@[a-zA-Z_\-]+?\.[a-zA-Z_\-]{2,3}/',$qpost["post_content"],$fcmatches);
     $qpost['post_content'] .= "\n<p>$toline</p>";
-    $output = "<p>$to $from $fromname ".$qpost['post_title'].'</p>';
+    $output = sprintf("<p>%s %s %s %s</p>", esc_html($to), esc_html($from), esc_html($fromname), esc_html($qpost['post_title']));
     $hosts = wpt_get_hosts();
     $subdomains = wpt_get_subdomains();
     if(empty($ccarray))
@@ -119,38 +111,34 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
         $addresses = array_merge($toarray, $ccarray);
     $noreply = (is_multisite()) ? 'noreply@'.$hosts[0] : 'noreply@'.$hosts[1];
     $mail['from'] = $noreply;
-    $output .= "<p>addresses: ".var_export($addresses, true)."</p>";
+    $output .= "<p>addresses: " . esc_html(var_export($addresses, true)) . "</p>";
     $ffemails = (is_multisite()) ? get_blog_option(1,'findclub_emails') : get_option('findclub_emails');
     foreach($addresses as $address) {
         if($address->mailbox == 'noreply')
             continue;
         $forwarder = strtolower($address->mailbox.'@'.$address->host);
-        //$mail['toname'] = 'forwarded from '.$forwarder;
         $qpost['forwarded_from'] = $forwarder;
         $subdomain = '';
         if(!in_array($address->host,$hosts)) {
-            $output .= sprintf('<p>%s not in hosts list</p>',$forwarder);
+            $output .= sprintf('<p>%s not in hosts list</p>', esc_html($forwarder));
             continue;
         }
         if(is_multisite()) {
-            //returns 0 for main host, blog_id for subdomains
             $blog_id = array_search($address->host,$hosts);
-            //$output .= sprintf('<p>blog id based on host %s</p>',$blog_id);
-            if($blog_id) {//has own domain
+            if($blog_id) {
                 $slug = $address->mailbox;
             } else {
                 $parts = explode('-',$address->mailbox);
                 $subdomain = $parts[0];
                 if(sizeof($parts) > 1)
-                    $slug = $parts[1]; //op-officers
+                    $slug = $parts[1];
                 elseif(in_array($subdomain,$subdomains))
                     $slug = 'members';
                 else
                     $slug = $address->mailbox;
-                $blog_id = array_search($subdomain,$subdomains); // wpt_subdomain_blog_id($subdomain, $hosts[0]);
+                $blog_id = array_search($subdomain,$subdomains);
                 if(!$blog_id && $address->host == $hosts[0])
-                    $blog_id = 1;//root domain, no subdomain
-                //$output .= sprintf('<p>multisite blog id %s</p>',$blog_id);
+                    $blog_id = 1;
             }
         }
         else {
@@ -160,13 +148,12 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
         if(!$blog_id)
             continue;
         $sent = false;
-        $output .= sprintf('<p>%s@%s blog_id %d router %s </p>',$address->mailbox, $address->host, $blog_id, $slug);
+        $output .= sprintf('<p>%s@%s blog_id %d router %s </p>', esc_html($address->mailbox), esc_html($address->host), (int)$blog_id, esc_html($slug));
         if($ffemails && is_array($ffemails))
             $finda_id = array_search($forwarder,$ffemails);
         else
             $finda_id = 0;
         if(!empty($finda_id)) {
-            //$output .= sprintf('<p>Checking finda_id %s / %s</p>',$finda_id,$forwarder);
             if($finda_id && strpos($from,'google.com') && strpos($qpost['post_title'],'Forward'))
             {
                 foreach($fcmatches[0] as $email) {
@@ -178,10 +165,9 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
                 $mail['fromname'] = (is_multisite()) ? get_option('blogname',true) : get_blog_option($blog_id,'blogname',true);
                 $mail['html'] = '<p>Your website\'s Find-a-Club bot is forwarding this Google confirmation message back to you, allowing you to approve it yourself.</p>'."\n".$qpost['post_content'].'<p>forwarder:'.$forwarder.' blog id '.$blog_id.'</p>';
                 $mail['to'] = $contact;
-                //$mail['toname'] = 'forwarded from '.$forwarder;
                 $mail['subject'] = 'Verify gmail forwarding for '.$to;
                 rsvpmailer($mail);
-                $output .= "<p>Forward $forwarder gmail forwarding confirmation</p>";
+                $output .= sprintf("<p>Forward %s gmail forwarding confirmation</p>", esc_html($forwarder));
                 continue;
             }
             if(strpos($qpost['post_title'],'prospective member'))
@@ -193,17 +179,16 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
                     $contact = $email;
                 }
                 wpt_email_handler_autoresponder ($contact, $from, $blog_id,'line 616');
-                $output .= sprintf('<p>autoresponder %s for %s, contact %s</p>',$finda_id,$forwarder, $contact);
+                $output .= sprintf('<p>autoresponder %s for %s, contact %s</p>', esc_html($finda_id), esc_html($forwarder), esc_html($contact));
                 $sent = true;
             }
     
-            //$output .= sprintf('<p>check Basecamp/misc forwarding for finda_id %s / %s</p>',$finda_id,$forwarder);
             $blog_id = $finda_id;
             $forward_by_id = ($blog_id == 1)  ? get_option('wpt_forward_general') : get_blog_option($blog_id,'wpt_forward_general');
             $basecamp = ($blog_id == 1) ? get_option('wpt_forward_basecamp') : get_blog_option($blog_id,'wpt_forward_basecamp');
            
             if(is_array($basecamp) && (strcasecmp($from,'BaseCamp@toastmasters.org') == 0) ) {
-                $mail['html'] = $qpost['post_content']; //$parts[0];
+                $mail['html'] = $qpost['post_content'];
                 $mail['subject'] = $qpost['post_title'];
                 $mail['from'] = $from;
                 $mail['fromname'] = (empty($fromname)) ? $from : $fromname;
@@ -211,11 +196,11 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
                     $mail['to'] = $fto;
                     rsvpmailer($mail);
                 }
-            $output .= sprintf('<p>forarded %s basecamp message to %s</p>',$forwarder, var_export($fto,true));
-            continue;
+                $output .= sprintf('<p>forarded %s basecamp message to %s</p>', esc_html($forwarder), esc_html(var_export($fto,true)));
+                continue;
             }
             if(is_array($forward_by_id)) {
-                $output .= sprintf('<p><strong>forward by id %s %s</strong></p>',$forwarder, var_export($forward_by_id,true));
+                $output .= sprintf('<p><strong>forward by id %s %s</strong></p>', esc_html($forwarder), esc_html(var_export($forward_by_id,true)));
                 wpt_email_handler_qemail($qpost, $forward_by_id, $from, $fromname, $blog_id);
                 $sent = true;
             }
@@ -244,18 +229,17 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
                     $recipients[] = $email;
             }
             if((!in_array($from,$recipients) && !in_array($from,$listvars['whitelist'])) || in_array($from,$listvars['blocked']) ) {
-                $output .= '<p>Blocked: '.$from.'</p>';
+                $output .= sprintf('<p>Blocked: %s</p>', esc_html($from));
                 wpt_email_handler_qemail_blocked($qpost, $from, $forwarder, $blog_id);
                 continue;
             }
             $qpost['post_title'] = '['.$slug.'] '.$qpost['post_title'];
-            $output .= sprintf('<p><strong>members list %s</strong> to %s</p>',$forwarder, var_export($recipients,true));
+            $output .= sprintf('<p><strong>members list %s</strong> to %s</p>', esc_html($forwarder), esc_html(var_export($recipients,true)));
             wpt_email_handler_qemail($qpost, $recipients, $from, $fromname, $blog_id);
             $recipients = array();
             $sent = true;
         }
         if('officers' == $slug) {
-            //$output .= sprintf('<p>officers %s</p>',$forwarder);
             $on = (int) (is_multisite()) ? get_blog_option($blog_id,'officer_distribution_list') : get_option('officer_distribution_list');
             if(!$on)
                 continue;
@@ -277,14 +261,13 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
             }
             if((!in_array($from,$recipients) && !in_array($from,$listvars['whitelist'])) || in_array($from,$listvars['blocked']) ) {
                 wpt_email_handler_qemail_blocked($qpost, $from, $forwarder);
-                $output .= '<p>Blocked: '.$from.'</p>';
+                $output .= sprintf('<p>Blocked: %s</p>', esc_html($from));
                 continue;
             }
             $slug = str_replace('@toastmost.org','',$forwarder);
             $qpost['post_title'] = '['.$slug.'] '.$qpost['post_title'];
             $recipients = wpt_remove_unsubscribed($recipients, $unsubscribed);
-            $output .= sprintf('<p><strong>officers list %s</strong> to %s</p>',$forwarder, var_export($recipients,true));
-            //faster where there is less need for queuing
+            $output .= sprintf('<p><strong>officers list %s</strong> to %s</p>', esc_html($forwarder), esc_html(var_export($recipients,true)));
             $output .= wpt_email_handler_bcc($qpost, $recipients, $from, $fromname, $blog_id, $forwarder.' email list', $noreply);
             $recipients = array();
             $sent = true;
@@ -292,8 +275,7 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
             continue;
         }
         $slug_ids = wp4t_get_officer_slug_ids($blog_id);
-        //$output .= sprintf("<p>Officer slug ids %s</p>",var_export($slug_ids, true));
-        if(!empty(	$slug_ids [$slug]))
+        if(!empty($slug_ids[$slug]))
         {
             foreach($slug_ids[$slug] as $user_id) {
                 if($user_id) {
@@ -301,11 +283,11 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
                     $recipients[] = $officer->user_email;
                 }
             }
-            $output .= sprintf("<p>Officer recipients for %s %s</p>",$forwarder, var_export($recipients,true));
+            $output .= sprintf("<p>Officer recipients for %s %s</p>", esc_html($forwarder), esc_html(var_export($recipients,true)));
         }
         if(!empty($recipients)) {
             $recipients = array_unique($recipients);
-            $output .= sprintf('<p><strong>forward by title %s %s</strong></p>',$forwarder, var_export($recipients,true));
+            $output .= sprintf('<p><strong>forward by title %s %s</strong></p>', esc_html($forwarder), esc_html(var_export($recipients,true)));
             $recipients = wpt_remove_unsubscribed($recipients, $unsubscribed);
             wpt_email_handler_qemail($qpost, $recipients, $from, $fromname, $blog_id);
             $recipients = array();
@@ -316,7 +298,7 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
         {
             $qpost['post_content'] = "<p>Forwarded from $forwarder</p>\n".$qpost['post_content'];
             $recipients = $custom_forwarders[$forwarder];
-            $output .= sprintf('<p><strong>custom forwarder for %s</strong> %s</p>',$forwarder,var_export($recipients,true));
+            $output .= sprintf('<p><strong>custom forwarder for %s</strong> %s</p>', esc_html($forwarder), esc_html(var_export($recipients,true)));
             wpt_email_handler_qemail($qpost, $recipients, $from, $fromname, $blog_id);
             $recipients = array();
             $sent = true;
@@ -324,7 +306,7 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
         if(!$sent) {
             $output .= 'do action hook';
             ob_start();
-            do_action('wpt_email_handler_automation_default',$qpost, $forwarder, $from, $fromname, $slug); //wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname    
+            do_action('wpt_email_handler_automation_default',$qpost, $forwarder, $from, $fromname, $slug);
             $output .= ob_get_clean();
             $forwarder = wpt_format_email_forwarder('default',$blog_id);
             $output .= "<p>Check for default mailbox</p>";
@@ -332,16 +314,17 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
             {
                 $qpost['post_content'] = "<p>Forwarded from $forwarder</p>\n".$qpost['post_content'];
                 $recipients = $custom_forwarders[$forwarder];
-                $output .= sprintf('<p><strong>default forwarder for %s</strong> %s</p>',$forwarder,var_export($recipients,true));
+                $output .= sprintf('<p><strong>default forwarder for %s</strong> %s</p>', esc_html($forwarder), esc_html(var_export($recipients,true)));
                 wpt_email_handler_qemail($qpost, $recipients, $from, $fromname, $blog_id);
                 $recipients = array();
                 $sent = true;
             }
         }
-    } // end loop through emails
-    echo $output;
+    }
+    echo wp_kses_post($output);
     do_action('wpt_email_handler_automation_debug',$output);
 }
+
 function wpt_email_handler_qemail_blocked ($qpost, $from, $forwarder) {
     $rmail['subject'] = 'BLOCKED '.$qpost['post_title'];
     $rmail['to'] = $from;
@@ -350,53 +333,47 @@ function wpt_email_handler_qemail_blocked ($qpost, $from, $forwarder) {
     $rmail['fromname'] = get_option('blogname');
     rsvpmailer($rmail);    
 }
+
 function wpt_email_handler_qemail ($qpost, $recipients, $from, $fromname = '', $blog_id = 0) {
-$mail['from'] = $from;
-$mail['fromname'] = $fromname;
-$mail['subject'] = $qpost['post_title'];
-$mail['html'] = $qpost['post_content'];
-//if(isset($qpost['forwarded_from']))
-    //$mail['toname'] = 'forwarded from '. $qpost['forwarded_from'];
-return rsvpmaker_qemail ($mail, $recipients);
+    $mail['from'] = $from;
+    $mail['fromname'] = $fromname;
+    $mail['subject'] = $qpost['post_title'];
+    $mail['html'] = $qpost['post_content'];
+    return rsvpmaker_qemail ($mail, $recipients);
 }
+
 function wpt_email_handler_bcc ($qpost, $recipients, $from, $fromname = '', $blog_id = 0, $forwarder_label = '', $noreply = '') {
     if (($key = array_search($from, $recipients)) !== false) {
         unset($recipients[$key]);
     }
     if(!empty($qpost['forwarded_from']))
-        $qpost['post_content'] .= sprintf("\n<p>Forwarded from %s <a href=\"mailto:%s?subject=Re: %s\">reply to list</a></p>",$qpost['forwarded_from'],$qpost['forwarded_from'],$qpost['post_title']);
+        $qpost['post_content'] .= sprintf("\n<p>Forwarded from %s <a href=\"mailto:%s?subject=Re: %s\">reply to list</a></p>", esc_html($qpost['forwarded_from']), esc_attr($qpost['forwarded_from']), esc_attr($qpost['post_title']));
     $mail['from'] = $from;
     $mail['fromname'] = $fromname;
     $mail['bcc'] = $recipients;
     $mail['to'] = $noreply;
     $mail['subject'] = $qpost['post_title'];
     $mail['html'] = $qpost['post_content'];
-    //if($forwarder_label)
-        //$mail['toname'] = $forwarder_label;
     $mail['result'] = rsvpmailer($mail);
     return var_export($mail, true);
 }
+
 function wpt_email_handler_autoresponder ($email, $from, $blog_id = 1,$function = '') {
-    // error_log("wpt_email_handler_autoresponder ($email, $from, $blog_id)");
     global $wpdb, $autoreplyto;
     if(empty($email))
         return;
     if(!empty($autoreplyto) && is_array($autoreplyto) && in_array($email,$autoreplyto))
-        return; // don't do twice
+        return;
     $ffpage = ($blog_id == 1) ? get_option('findafriend_page') : get_blog_option($blog_id,'findafriend_page');
-    // error_log('ffpage '.$ffpage);
     if($ffpage)
         $messagepost = ($blog_id == 1) ? get_post($ffpage) : get_blog_post($blog_id, $ffpage);
     if(empty($messagepost)) {
-        // error_log('no messagepost for '.$ffpage);
         return;
     }
-    // error_log('ffpage '.$ffpage);
-    // error_log('messagepost '.htmlentities(var_export($messagepost, true)));
     $mail['subject'] = $messagepost->post_title;
     $mail['html'] = $messagepost->post_content;
     if($function)
-        $mail['html'] .= '<p>Function '.$function.'</p>';
+        $mail['html'] .= '<p>Function '.esc_html($function).'</p>';
     $mail['from'] = ($blog_id == 1) ? get_option('findafriend_email') : get_blog_option($blog_id,'findafriend_email');
     $mail['to'] = $email;
     rsvpmailer($mail);
@@ -409,121 +386,123 @@ function wpt_email_handler_autoresponder ($email, $from, $blog_id = 1,$function 
     add_post_meta($messagepost->ID,'club_leads',$email.' '.date('r'));
     return $mail;
 }
+
 function wpt_findaclub () {
-rsvpmaker_admin_heading(__('Find a Club / General Notifications Setup','rsvpmaker-for-toastmasters'),__FUNCTION__);
-global $wpdb, $current_user;
-$blog_id = get_current_blog_id();
-$parts = explode('.',$_SERVER['SERVER_NAME']);
-$botemail = $parts[0].'-info@toastmost.org';
-$ordomain = (strpos($_SERVER['SERVER_NAME'],'toastmost.org')) ? '' : ' or info@'.$_SERVER['SERVER_NAME'];
-$ffemails = ($blog_id == 1) ? get_option('findclub_emails') : get_blog_option(1,'findclub_emails');
-if(!is_array($ffemails))
-    $ffemails = array();
-$forward = get_option('wpt_forward_general');
-$basecamp = get_option('wpt_forward_basecamp');
-$o = '<option value="0">Not Set</option><option value="new">Create Message</option>';
-if(isset($_POST['ffemail'])) {
-    $ffemail = $_POST['ffemail'];
-    if($_POST['bot'])
-        $ffemail = $botemail;
-    if(empty($ffemail))
-        unset($ffemails[$blog_id]);
-    else{
-        echo '<div class="notice notice-success"><p>Added '.$ffemail.'</p></div>';
-        $ffemails[$blog_id] = $ffemail;
+    rsvpmaker_admin_heading(__('Find a Club / General Notifications Setup','rsvpmaker-for-toastmasters'),__FUNCTION__);
+    global $wpdb, $current_user;
+    $blog_id = get_current_blog_id();
+    $server_name = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
+    $parts = explode('.', $server_name);
+    $botemail = $parts[0].'-info@toastmost.org';
+    $ordomain = (strpos($server_name,'toastmost.org')) ? '' : ' or info@'.$server_name;
+    $ffemails = ($blog_id == 1) ? get_option('findclub_emails') : get_blog_option(1,'findclub_emails');
+    if(!is_array($ffemails))
+        $ffemails = array();
+    $forward = get_option('wpt_forward_general');
+    $basecamp = get_option('wpt_forward_basecamp');
+    $o = '<option value="0">Not Set</option><option value="new">Create Message</option>';
+    if(isset($_POST['ffemail'])) {
+        $ffemail = sanitize_text_field(wp_unslash($_POST['ffemail']));
+        if(!empty($_POST['bot']))
+            $ffemail = $botemail;
+        if(empty($ffemail))
+            unset($ffemails[$blog_id]);
+        else{
+            printf('<div class="notice notice-success"><p>%s</p></div>', sprintf(esc_html__('Added %s', 'rsvpmaker-for-toastmasters'), esc_html($ffemail)));
+            $ffemails[$blog_id] = $ffemail;
+        }
+        if(is_multisite())
+            update_blog_option(1,'findclub_emails',$ffemails);
+        else
+            update_option('findclub_emails',$ffemails);
+        if(empty($_POST['forward'])) {
+            delete_option('wpt_forward_general');
+            $forward = array();
+        } 
+        else {
+            $emails = wpt_email_list_to_array(sanitize_textarea_field(wp_unslash($_POST['forward'])));
+            $forward = array_splice($emails,0,5);
+            update_option('wpt_forward_general',$forward);
+        }
+        if(empty($_POST['basecamp'])) {
+            delete_option('wpt_forward_basecamp');
+            $basecamp = array();
+        }
+        else {
+            $emails = wpt_email_list_to_array(sanitize_textarea_field(wp_unslash($_POST['basecamp'])));
+            $basecamp = array_splice($emails,0,5);
+            update_option('wpt_forward_basecamp',$basecamp);
+        }
+        update_option('findafriend_email',$ffemail);
+        $ffpage = isset($_POST['ffpage']) ? sanitize_text_field(wp_unslash($_POST['ffpage'])) : 0;
+        if(!is_numeric($ffpage))
+            $ffpage = 0;
+        if(isset($_POST['ffpage']) && $_POST['ffpage'] == 'new') {
+            $ffpage = 0;
+            $content = sprintf('<!-- wp:paragraph -->
+            <p>Learn more about our club at <a href="https://%s">%s</a></p>
+            <!-- /wp:paragraph -->', $server_name, $server_name);
+            $content = rsvpmailer_default_block_template_wrapper($content);
+            $ffpage = wp_insert_post( array('post_author' => $current_user->ID, 'post_status' => 'publish','post_type' => 'rsvpemail','post_title' => 'Thank you for your interest in '.get_option('blogname'), 'post_content' => $content) );
+        }
+        if($ffpage)
+            update_option('findafriend_page',$ffpage);
+        else
+            delete_option('findafriend_page');
+        printf('<p>%s %d</p>', esc_html__('forwarding page', 'rsvpmaker-for-toastmasters'), (int)$ffpage);
     }
-    if(is_multisite())
-        update_blog_option(1,'findclub_emails',$ffemails);
-    else
-        update_option('findclub_emails',$ffemails);
-    if(empty($_POST['forward'])) {
-        delete_option('wpt_forward_general');
-        $forward = array();
-    } 
     else {
-        $emails = wpt_email_list_to_array($_POST['forward']);
-        $forward = array_splice($emails,0,5);
-        update_option('wpt_forward_general',$forward);
+        $ffemail = get_option('findafriend_email');
+        $ffpage = get_option('findafriend_page');
     }
-    if(empty($_POST['basecamp'])) {
-        delete_option('wpt_forward_basecamp');
-        $basecamp = array();
-    }
-    else {
-        $emails = wpt_email_list_to_array($_POST['basecamp']);
-        $basecamp = array_splice($emails,0,5);
-        update_option('wpt_forward_basecamp',$basecamp);
-    }
-    update_option('findafriend_email',$ffemail);
-    $ffpage = $_POST['ffpage'];
-    if(!is_numeric($ffpage))
-        $ffpage = 0;
-    if($ffpage == 'new') {
-        $ffpage = 0;
-        $content = sprintf('<!-- wp:paragraph -->
-        <p>Learn more about our club at <a href="https://%s">%s</a></p>
-        <!-- /wp:paragraph -->',$_SERVER['SERVER_NAME'],$_SERVER['SERVER_NAME']);
-        $content = rsvpmailer_default_block_template_wrapper($content);
-        $ffpage = wp_insert_post( array('post_author' => $current_user->ID, 'post_status' => 'publish','post_type' => 'rsvpemail','post_title' => 'Thank you for your interest in '.get_option('blogname'), 'post_content' => $content) );
-    }
-    if($ffpage)
-        update_option('findafriend_page',$ffpage);
-    else
-        delete_option('findafriend_page');
-    echo 'forwarding page '.$ffpage;
-}
-else {
-    $ffemail = get_option('findafriend_email');
-    $ffpage = get_option('findafriend_page');
-}
-$results = $wpdb->get_results("SELECT * FROM $wpdb->posts WHERE post_type='rsvpemail' AND post_status='publish' ORDER BY post_title");
-foreach($results as $row)
+    $results = $wpdb->get_results("SELECT * FROM $wpdb->posts WHERE post_type='rsvpemail' AND post_status='publish' ORDER BY post_title");
+    foreach($results as $row)
     {
-        $s = ($row->ID == $ffpage) ? ' selected="selected" ' : '';
-        $o .= sprintf('<option value="%d" %s>%s</option>',$row->ID,$s,$row->post_title);
+        $s = selected( $row->ID == $ffpage, true, false );
+        $o .= sprintf('<option value="%d" %s>%s</option>', (int)$row->ID, $s, esc_html($row->post_title));
     }
-$botchecked = ($ffemail == $botemail); 
+    $botchecked = ($ffemail == $botemail); 
 ?>
-<form action="<?php echo admin_url('admin.php?page=wpt_findaclub'); ?>" method="post">
-<p><input type="radio" name="bot" value="1" <?php if($botchecked) echo ' checked="checked" '; ?> >  I will register <?php echo $botemail.$ordomain; ?> as the club's email address in Club Central</p>
-<p><input type="radio" name="bot" value="0" <?php if(!$botchecked) echo ' checked="checked" '; ?> > I have set up forwarding to findaclub@toastmost.org from this address:<br />
-<input type="text" name="ffemail" value="<?php if(!$botchecked) echo $ffemail; ?>" />
+<form action="<?php echo esc_url(admin_url('admin.php?page=wpt_findaclub')); ?>" method="post">
+<p><input type="radio" name="bot" value="1" <?php checked($botchecked, true); ?> >  I will register <?php echo esc_html($botemail . $ordomain); ?> as the club's email address in Club Central</p>
+<p><input type="radio" name="bot" value="0" <?php checked($botchecked, false); ?> > I have set up forwarding to findaclub@toastmost.org from this address:<br />
+<input type="text" name="ffemail" value="<?php if(!$botchecked) echo esc_attr($ffemail); ?>" />
 <br /><em>Example: myclub@gmail.com (<a href="https://www.wp4toastmasters.com/2021/01/05/use-the-toastmost-find-a-club-email-bot-with-gmail/" target="_blank">GMail setup example</a>)</em></p>
-<p>Automatic response content:<br /><select name="ffpage"><?php echo $o; ?></select>
+<p>Automatic response content:<br /><select name="ffpage"><?php echo wp_kses($o, dcarr_kses_form()); ?></select>
 <?php
 if($ffpage) {
     $post = get_post($ffpage);
     if(isset($post->post_title))
-        printf('<p>Edit Message: <a href="%s&post=%d">%s</a></p>',admin_url('post.php?&action=edit'),$ffpage,$post->post_title);
+        printf('<p>Edit Message: <a href="%s&post=%d">%s</a></p>', esc_url(admin_url('post.php?&action=edit')), (int)$ffpage, esc_html($post->post_title));
 }
 ?>
 </p>
 <p>
 General forwarding (limit 5 email addresses) <br />
-<textarea name="forward" rows="2" cols="60"><?php if(is_array($forward)) echo implode(', ',$forward); ?></textarea>
-<br /><em>Intended for use with <?php echo $botemail; ?>. Separate emails with commas or line breaks.</em>
+<textarea name="forward" rows="2" cols="60"><?php if(is_array($forward)) echo esc_textarea(implode(', ',$forward)); ?></textarea>
+<br /><em>Intended for use with <?php echo esc_html($botemail); ?>. Separate emails with commas or line breaks.</em>
 </p>
 <p>
 BaseCamp forwarding (limit 5 email addresses) <br />
-<textarea name="basecamp" rows="2" cols="60"><?php if(is_array($basecamp)) echo implode(', ',$basecamp); ?></textarea>
-<br /><em>Intended for use with <?php echo $botemail; ?>. Separate emails with commas or line breaks.</em>
+<textarea name="basecamp" rows="2" cols="60"><?php if(is_array($basecamp)) echo esc_textarea(implode(', ',$basecamp)); ?></textarea>
+<br /><em>Intended for use with <?php echo esc_html($botemail); ?>. Separate emails with commas or line breaks.</em>
 </p>
 <?php submit_button();
 if(isset($post->post_title)) {
-    printf('<p><a href="%s&post=%d">Edit Message</a></p>',admin_url('post.php?&action=edit'),$ffpage);
+    printf('<p><a href="%s&post=%d">%s</a></p>', esc_url(admin_url('post.php?&action=edit')), (int)$ffpage, esc_html__('Edit Message', 'rsvpmaker-for-toastmasters'));
     $post = get_post($ffpage);
     if(empty($post->post_title))
-        echo '<p>Error with welcome message setup</p>';
+        echo '<p>' . esc_html__('Error with welcome message setup', 'rsvpmaker-for-toastmasters') . '</p>';
     else {
         echo '<div style="background-color:#fff; padding: 10px;">';
-        printf('<h2>%s</h2>',$post->post_title);
-        echo (empty($post->post_content)) ? '<p>(no content)</p>' : $post->post_content;    
+        printf('<h2>%s</h2>', esc_html($post->post_title));
+        echo (empty($post->post_content)) ? '<p>' . esc_html__('(no content)', 'rsvpmaker-for-toastmasters') . '</p>' : wp_kses_post($post->post_content);    
         echo '</div>';
         $leads = get_post_meta($post->ID,'club_leads');
         if($leads) {
-          echo '<h3>Leads processed</h3>';
-        foreach($leads as $lead)
-            printf('<div>%s</div>',$lead);
+            echo '<h3>' . esc_html__('Leads processed', 'rsvpmaker-for-toastmasters') . '</h3>';
+            foreach($leads as $lead)
+                printf('<div>%s</div>', esc_html($lead));
         }
     }
 }
@@ -532,7 +511,7 @@ if(isset($post->post_title)) {
 <h2>How This Works</h2>
 <p>Toastmasters International sends a variety of different notifications, including "Contact Club" emails from the "Find a Club" page, all to the same email address that you've registered in Club Central.</p>
 <p>Sending an automated response is one way of responding faster and more consistently &mdash; which is not to say you shouldn't also follow up personally. The automated response is only sent to messages from clubleads@toastmasters.org.</p>
-<p>To use <?php echo $botemail ?>, you must register <?php echo $botemail ?> as the club's official email address in Club Central. In that case, you should specify one or more forwarding email addresses for club officers who should also get those messages.</p>
+<p>To use <?php echo esc_html($botemail); ?>, you must register <?php echo esc_html($botemail); ?> as the club's official email address in Club Central. In that case, you should specify one or more forwarding email addresses for club officers who should also get those messages.</p>
 <h2>Handle Messages Forwarded from Another Email Address</h2>
 <p>To use this feature with your own club email account, you need to have those contact email messages from clubleads@toastmasters.org forwarded to findaclub@toastmost.org.</p>
 <p>One relatively easy way is to create a GMail account specifically for purposes of club correspondence and have it forward selected emails to findaclub@toastmost.org. See this <a target="_blank" href="https://www.wp4toastmasters.com/2021/01/05/use-the-toastmost-find-a-club-email-bot-with-gmail/#stepbystep">step-by-step illustrated tutorial</a>.</p>
@@ -548,6 +527,7 @@ if(isset($post->post_title)) {
 <?php
 wpt_delete_forwarding_transient();
 }
+
 add_action('wpt_wizard_post','wpt_email_handler_mailing_lists_wizard_post');
 function wpt_email_handler_mailing_lists_wizard_post() {
     if(isset($_POST['wpt_email_handler_mailing_lists'])) {
@@ -560,24 +540,28 @@ function wpt_email_handler_mailing_lists_wizard_post() {
             $clubemails = array();
         if(empty($officeremails))
             $officeremails = array();
-        $parts = explode('.',$_SERVER['SERVER_NAME']);
+        $server_name = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
+        $parts = explode('.', $server_name);
         $clubemails[$blog_id] = $parts[0].'@toastmost.org';
         $officeremails[$blog_id] = $parts[0].'-officers@toastmost.org';
         update_option('wpt_email_handler_club_email_list',$clubemails);
         update_option('wpt_email_handler_officer_email_list',$officeremails);
-        echo '<div class="notice notice-success"><p>Added '.$clubemails[$blog_id].' and '.$officeremails[$blog_id].' email lists</p></div>';
+        printf('<div class="notice notice-success"><p>%s</p></div>', sprintf(esc_html__('Added %s and %s email lists', 'rsvpmaker-for-toastmasters'), esc_html($clubemails[$blog_id]), esc_html($officeremails[$blog_id])));
         if(is_multisite())
             restore_current_blog();    
     }
 }
+
 add_action('wpt_wizard_screen_2','wpt_email_handler_mailing_lists_wizard');
 function wpt_email_handler_mailing_lists_wizard() {
     $blog_id = get_current_blog_id();
-    $parts = explode('.',$_SERVER['SERVER_NAME']);
+    $server_name = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
+    $parts = explode('.', $server_name);
     $clubemail = $parts[0].'@toastmost.org';
     $officeremail = $parts[0].'-officers@toastmost.org';
-    printf('<p>Activate member and officer email distribution lists <input type="radio" name="toastmost_mailing_lists" value="1" checked="checked" /> Yes <input type="radio" name="wpt_email_handler_mailing_lists" value="0" /> No <br />%s to write to all members %s for officers to write to all officers.</p>',$clubemail,$officeremail);
+    printf('<p>Activate member and officer email distribution lists <input type="radio" name="toastmost_mailing_lists" value="1" checked="checked" /> Yes <input type="radio" name="wpt_email_handler_mailing_lists" value="0" /> No <br />%s to write to all members %s for officers to write to all officers.</p>', esc_html($clubemail), esc_html($officeremail));
 }
+
 add_action('wpt_wizard_screen_3','wpt_email_handler_mailing_lists_wizard_next_steps');
 function wpt_email_handler_mailing_lists_wizard_next_steps() {
     $blog_id = get_current_blog_id();
@@ -589,22 +573,25 @@ function wpt_email_handler_mailing_lists_wizard_next_steps() {
         $clubemails = array();
     if(!is_array($officeremails))
         $officeremails = array();
-    $output = sprintf('<li><a href="https://%s/wp-admin/admin.php?page=findaclub">Configure</a> Find a Club Autoresponder / Administrative Message Forwarding. Handle routine notifications from toastmasters.org.</li>',$_SERVER['SERVER_NAME']);
+    $server_name = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
+    $output = sprintf('<li><a href="%s">Configure</a> Find a Club Autoresponder / Administrative Message Forwarding. Handle routine notifications from toastmasters.org.</li>', esc_url('https://'.$server_name.'/wp-admin/admin.php?page=findaclub'));
     if(!empty($clubemails[$blog_id]))
-        $output .= sprintf('<li>Test member email list <a target="_blank" href="mailto:%s">%s</a></li>',$clubemails[$blog_id],$clubemails[$blog_id]);
+        $output .= sprintf('<li>Test member email list <a target="_blank" href="mailto:%s">%s</a></li>', esc_attr($clubemails[$blog_id]), esc_html($clubemails[$blog_id]));
     if(!empty($officeremails[$blog_id]))
-        $output .= sprintf('<li>Test officer email list <a target="_blank" href="mailto:%s">%s</a></li>',$officeremails[$blog_id],$officeremails[$blog_id]);
+        $output .= sprintf('<li>Test officer email list <a target="_blank" href="mailto:%s">%s</a></li>', esc_attr($officeremails[$blog_id]), esc_html($officeremails[$blog_id]));
     if(empty($clubemails[$blog_id]))
-        $output .= sprintf('<li><a href="https://%s/wp-admin/admin.php?page=wpt_email_handler_club_email_list">Turn on</a> email discussion lists for members and/or officers.</li>',$_SERVER['SERVER_NAME']);
+        $output .= sprintf('<li><a href="%s">Turn on</a> email discussion lists for members and/or officers.</li>', esc_url('https://'.$server_name.'/wp-admin/admin.php?page=wpt_email_handler_club_email_list'));
     if($output)
-        echo '<ul>'.$output.'</ul>';
+        echo '<ul>' . wp_kses_post($output) . '</ul>';
     if(is_multisite())
         restore_current_blog();
 }
+
 add_action('group_email_admin_notice','wpt_email_handler_group_email_notice');
 function wpt_email_handler_group_email_notice() {
-    printf('<div style="padding: 10px; border: thin solid red;"><p>Toastmasters use the <a href="%s">Club Email</a> screen instead.</p></div>',admin_url('admin.php?page=wpt_email_handler_club_email_list'));
+    printf('<div style="padding: 10px; border: thin solid red;"><p>Toastmasters use the <a href="%s">Club Email</a> screen instead.</p></div>', esc_url(admin_url('admin.php?page=wpt_email_handler_club_email_list')));
 }
+
 function wpt_email_handler_club_email_list() {
     global $wpdb, $current_user;
     $member_on = (int) get_option('member_distribution_list');
@@ -613,8 +600,10 @@ function wpt_email_handler_club_email_list() {
         $member_on = (int) $_POST['clubchecked'];
         update_option('member_distribution_list',$member_on);
         $vars = array();
-        foreach($_POST['wpt_email_handler_member_list_vars'] as $index => $text) {
-            $vars[$index] = wpt_email_list_to_array($text);
+        if(isset($_POST['wpt_email_handler_member_list_vars']) && is_array($_POST['wpt_email_handler_member_list_vars'])) {
+            foreach($_POST['wpt_email_handler_member_list_vars'] as $index => $text) {
+                $vars[$index] = wpt_email_list_to_array(sanitize_textarea_field(wp_unslash($text)));
+            }
         }
         update_option('member_distribution_list_vars',$vars);
     }
@@ -622,8 +611,10 @@ function wpt_email_handler_club_email_list() {
         $officer_on = (int) $_POST['officerchecked'];
         update_option('officer_distribution_list',$officer_on);
         $vars = array();
-        foreach($_POST['wpt_email_handler_officer_list_vars'] as $index => $text) {
-            $vars[$index] = wpt_email_list_to_array($text);
+        if(isset($_POST['wpt_email_handler_officer_list_vars']) && is_array($_POST['wpt_email_handler_officer_list_vars'])) {
+            foreach($_POST['wpt_email_handler_officer_list_vars'] as $index => $text) {
+                $vars[$index] = wpt_email_list_to_array(sanitize_textarea_field(wp_unslash($text)));
+            }
         }
         update_option('officer_distribution_list_vars',$vars);
     }
@@ -635,37 +626,38 @@ function wpt_email_handler_club_email_list() {
         $wpt_email_handler_member_list_vars = array('whitelist' => [], 'blocked' =>  [], 'additional' =>  []);
     if(empty($wpt_email_handler_officer_list_vars))
         $wpt_email_handler_officer_list_vars = array('whitelist' =>  [], 'blocked' =>  [], 'additional' =>  []);
-wpt_rsvpmaker_admin_heading(__('Email List Setup','rsvpmaker-for-toastmasters'),__FUNCTION__);
+    wpt_rsvpmaker_admin_heading(__('Email List Setup','rsvpmaker-for-toastmasters'),__FUNCTION__);
 ?>
-<form action="<?php echo admin_url('admin.php?page=wpt_email_handler_club_email_list'); ?>" method="post">
+<form action="<?php echo esc_url(admin_url('admin.php?page=wpt_email_handler_club_email_list')); ?>" method="post">
 <p>These are private distribution lists, meaning that by default only messages from members will be accepted for distribution to the members list, and only officers may write to the officers list. You can whitelist additional senders (for example, an alternate email address for a club officer), block senders, or add additional recipients (for example, an area director who isn't a member but you want to include).</p>
 <h3>List for Members</h3>
-<p>Member List: <input type="hidden" name="clubemail" value="<?php echo $clubemail; ?>" /> <?php echo $clubemail; ?><br />
-<input type="radio" name="clubchecked" value="1" <?php if($member_on) echo 'checked="checked"'; ?> > On
-<input type="radio" name="clubchecked" value="0" <?php if(!$member_on) echo 'checked="checked"'; ?> > Off  
+<p>Member List: <input type="hidden" name="clubemail" value="<?php echo esc_attr($clubemail); ?>" /> <?php echo esc_html($clubemail); ?><br />
+<input type="radio" name="clubchecked" value="1" <?php checked($member_on, 1); ?> > On
+<input type="radio" name="clubchecked" value="0" <?php checked($member_on, 0); ?> > Off  
 </p>
 <p>Members whitelist (additional allowed senders)<br />
-<textarea rows="2" cols="100" name="wpt_email_handler_member_list_vars[whitelist]"><?php echo implode(', ',$wpt_email_handler_member_list_vars["whitelist"]); ?></textarea></p>
+<textarea rows="2" cols="100" name="wpt_email_handler_member_list_vars[whitelist]"><?php echo esc_textarea(implode(', ',$wpt_email_handler_member_list_vars["whitelist"])); ?></textarea></p>
 <p>Members emails blocked<br />
-<textarea rows="2" cols="100" name="wpt_email_handler_member_list_vars[blocked]"><?php echo implode(', ',$wpt_email_handler_member_list_vars["blocked"]); ?></textarea></p>
+<textarea rows="2" cols="100" name="wpt_email_handler_member_list_vars[blocked]"><?php echo esc_textarea(implode(', ',$wpt_email_handler_member_list_vars["blocked"])); ?></textarea></p>
 <p>Additional recipients (also allowed to send)<br />
-<textarea rows="2" cols="100" name="wpt_email_handler_member_list_vars[additional]"><?php echo implode(', ',$wpt_email_handler_member_list_vars["additional"]); ?></textarea></p>
+<textarea rows="2" cols="100" name="wpt_email_handler_member_list_vars[additional]"><?php echo esc_textarea(implode(', ',$wpt_email_handler_member_list_vars["additional"])); ?></textarea></p>
 <h3>List for Officers</h3>
-<p>Officer List: <input type="hidden" name="officeremail" value="<?php echo $officeremail; ?>"> <?php echo $officeremail; ?><br />
-<input type="radio" name="officerchecked" value="1" <?php if($officer_on) echo 'checked="checked"'; ?> > On
-<input type="radio" name="officerchecked" value="0" <?php if(!$officer_on) echo 'checked="checked"'; ?> > Off  
+<p>Officer List: <input type="hidden" name="officeremail" value="<?php echo esc_attr($officeremail); ?>"> <?php echo esc_html($officeremail); ?><br />
+<input type="radio" name="officerchecked" value="1" <?php checked($officer_on, 1); ?> > On
+<input type="radio" name="officerchecked" value="0" <?php checked($officer_on, 0); ?> > Off  
 </p>
 <p>Officer whitelist (additional allowed senders)<br />
-<textarea rows="2" cols="100" name="wpt_email_handler_officer_list_vars[whitelist]"><?php echo implode(', ',$wpt_email_handler_officer_list_vars["whitelist"]); ?></textarea></p>
+<textarea rows="2" cols="100" name="wpt_email_handler_officer_list_vars[whitelist]"><?php echo esc_textarea(implode(', ',$wpt_email_handler_officer_list_vars["whitelist"])); ?></textarea></p>
 <p>Officer emails blocked<br />
-<textarea rows="2" cols="100" name="wpt_email_handler_officer_list_vars[blocked]"><?php echo implode(', ',$wpt_email_handler_officer_list_vars["blocked"]); ?></textarea></p>
+<textarea rows="2" cols="100" name="wpt_email_handler_officer_list_vars[blocked]"><?php echo esc_textarea(implode(', ',$wpt_email_handler_officer_list_vars["blocked"])); ?></textarea></p>
 <p>Additional recipients (also allowed to send)<br />
-<textarea rows="2" cols="100" name="wpt_email_handler_officer_list_vars[additional]"><?php echo implode(', ',$wpt_email_handler_officer_list_vars["additional"]); ?></textarea></p>
+<textarea rows="2" cols="100" name="wpt_email_handler_officer_list_vars[additional]"><?php echo esc_textarea(implode(', ',$wpt_email_handler_officer_list_vars["additional"])); ?></textarea></p>
 <?php submit_button(); ?>
 </form>
 <?php    
 wpt_delete_forwarding_transient();
 }
+
 function wpt_email_preferences () {
 ?>
 <style>
@@ -673,21 +665,20 @@ label {display: inline-block; width: 175px;}
 </style>
 <?php
     global $current_user;
-    //print_r($_REQUEST);
-    if(isset($_POST['rule'])) {
+    if(isset($_POST['rule']) && is_array($_POST['rule'])) {
         foreach($_POST['rule'] as $index => $rule)
         {
-            update_user_meta($current_user->ID,$index,$rule);
+            update_user_meta($current_user->ID, sanitize_key($index), sanitize_text_field(wp_unslash($rule)));
         }
-        printf('<div class="notice updated"><p>Preferences Updated</p></div>');
+        printf('<div class="notice updated"><p>%s</p></div>', esc_html__('Preferences Updated', 'rsvpmaker-for-toastmasters'));
     }
     $isset = get_user_meta($current_user->ID,'email_rule_group_email',true);
     if($isset == '')
-        printf('<div class="notice"><p>No Preferences Set (defaults shown below)</p></div>');
+        printf('<div class="notice"><p>%s</p></div>', esc_html__('No Preferences Set (defaults shown below)', 'rsvpmaker-for-toastmasters'));
     if(isset($_GET['test'])) {
-        echo rsvpmailer(array('to' => 'david@carrcommunications.com','from' => 'test@toastmost.org', 'fromname' => 'Test', 'subject' => 'Test', 'message_type' => 'test', 'html' => '<p>Test</p>' ));
+        echo esc_html(rsvpmailer(array('to' => 'david@carrcommunications.com','from' => 'test@toastmost.org', 'fromname' => 'Test', 'subject' => 'Test', 'message_type' => 'test', 'html' => '<p>Test</p>' )));
     }
-    printf('<h1>Email Preferences</h1><form method="post" action="%s">',admin_url('edit.php?post_type=rsvpemail&page=wpt_email_preferences'));
+    printf('<h1>%s</h1><form method="post" action="%s">', esc_html__('Email Preferences', 'rsvpmaker-for-toastmasters'), esc_url(admin_url('edit.php?post_type=rsvpemail&page=wpt_email_preferences')));
     wpt_toast_permit_deny ($current_user->ID,'email_rule_group_email','Group Email');
     wpt_toast_permit_deny ($current_user->ID,'email_rule_reminder','Scheduled Reminders');
     wpt_toast_permit_deny ($current_user->ID,'email_rule_test','Test');
@@ -698,16 +689,19 @@ label {display: inline-block; width: 175px;}
         $unsubscribed = array();
     $email = strtolower($current_user->user_email);
     $status = (in_array($email,$unsubscribed)) ? 'YES' : 'NO';
-    printf('<p>%s on unsubscribed list? %s</p>',$email, $status);
-    echo '<p>Setting "permit" for one of the message categories shown above will override a broader "unsubscribe."</p>';
+    printf('<p>%s on unsubscribed list? %s</p>', esc_html($email), esc_html($status));
+    echo '<p>' . esc_html__('Setting "permit" for one of the message categories shown above will override a broader "unsubscribe."', 'rsvpmaker-for-toastmasters') . '</p>';
 }
+
 function wpt_toast_permit_deny ($user_id,$tag,$label) {
     $value = get_user_meta($user_id,$tag,true);
     $permit = '<option value="permit">permit</option>';
-    $isdeny = ($value == 'deny') ? ' selected="selected" ' : '';   
+    $isdeny = selected( $value == 'deny', true, false );   
     $deny = '<option value="deny" '.$isdeny.'>deny</option>';   
-    printf('<p><label>%s</label> <select name="rule[%s]">%s</select></p>',$label,$tag,$permit.$deny);
+    $options_html = wp_kses($permit . $deny, dcarr_kses_form());
+    printf('<p><label>%s</label> <select name="rule[%s]">%s</select></p>', esc_html($label), esc_attr($tag), wp_kses($options_html, dcarr_kses_form()) );
 }
+
 function wpt_email_list_to_array($text) {
     if ( function_exists( 'rsvpmaker_email_list_to_array' ) ) {
         return rsvpmaker_email_list_to_array( $text );
@@ -719,16 +713,17 @@ function wpt_email_list_to_array($text) {
         if(rsvpmail_contains_email($item) && !in_array($item,$emails))
             $emails[] = $item;
     }
-return $emails;
+    return $emails;
 }
+
 function wpt_consolidated_forwarders($recipients, $blog_id) {
     $root_domain = wpt_get_site_domain(1);
     foreach($recipients as $forwarder => $target) {
         if(empty($forwarder))
-            {
-                unset($recipients[$forwarder]);
-                continue;
-            }
+        {
+            unset($recipients[$forwarder]);
+            continue;
+        }
         if(!strpos($forwarder,$root_domain)) {
             $parts = explode('@',$forwarder);
             $root_forwarder = wpt_format_email_forwarder($parts[0],$blog_id,'root');
@@ -748,40 +743,39 @@ function wpt_consolidated_forwarders($recipients, $blog_id) {
 add_filter('rsvpmaker_consolidated_forwarders','wpt_consolidated_forwarders',10,2);
 
 function wpt_forwarder_recipients_test($email, $flattened, $depth = 0, &$seen = []) {
-if ( function_exists( 'rsvpmaker_forwarder_recipients_test' ) )
-    return rsvpmaker_forwarder_recipients_test($email, $flattened, $depth, $seen);
-if($depth > 10)
-    return [];
-$email = strtolower(trim($email));
-if(empty($email))
-    return [];
-if(isset($seen[$email]))
-    return [];
-$seen[$email] = true;
-$dp = wpt_domain_prefix(0);
-$check = empty($dp['prefix']) ? $dp['domain'] : $dp['prefix'];
-$recipients = [];
-if(!empty($flattened[$email]) && is_array($flattened[$email])) {
-            foreach($flattened[$email] as $to) {
-                $to = strtolower(trim($to));
-                if(empty($to))
-                    continue;
-                if(!empty($flattened[$to])) {
-                    // Keep reducing any forwarder that can be expanded again.
-                    $more = wpt_forwarder_recipients_test($to, $flattened, $depth + 1, $seen);
-                    if(!empty($more)) {
-                        foreach($more as $m) {
-                            if(!in_array($m,$recipients))
-                                $recipients[] = $m;
-                        }
+    if ( function_exists( 'rsvpmaker_forwarder_recipients_test' ) )
+        return rsvpmaker_forwarder_recipients_test($email, $flattened, $depth, $seen);
+    if($depth > 10)
+        return [];
+    $email = strtolower(trim($email));
+    if(empty($email))
+        return [];
+    if(isset($seen[$email]))
+        return [];
+    $seen[$email] = true;
+    $dp = wpt_domain_prefix(0);
+    $check = empty($dp['prefix']) ? $dp['domain'] : $dp['prefix'];
+    $recipients = [];
+    if(!empty($flattened[$email]) && is_array($flattened[$email])) {
+        foreach($flattened[$email] as $to) {
+            $to = strtolower(trim($to));
+            if(empty($to))
+                continue;
+            if(!empty($flattened[$to])) {
+                $more = wpt_forwarder_recipients_test($to, $flattened, $depth + 1, $seen);
+                if(!empty($more)) {
+                    foreach($more as $m) {
+                        if(!in_array($m,$recipients))
+                            $recipients[] = $m;
                     }
                 }
-                elseif(strpos($to,$check) === false && !in_array($to,$recipients))
-                    $recipients[] = $to; // not a local forwarder that still needs setup
             }
+            elseif(strpos($to,$check) === false && !in_array($to,$recipients))
+                $recipients[] = $to;
         }
-unset($seen[$email]);
-return $recipients;
+    }
+    unset($seen[$email]);
+    return $recipients;
 }
 
 function wpt_email_handler_forwarders() {
@@ -789,7 +783,8 @@ function wpt_email_handler_forwarders() {
     $blog_id = get_current_blog_id();
     rsvpmail_clear_allforwarders($blog_id);
     rsvpmaker_reset_forwarder_cache();
-    $parts = explode('.',$_SERVER['SERVER_NAME']);
+    $server_name = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
+    $parts = explode('.', $server_name);
     $prefix = '';
     if(sizeof($parts) > 2) {
         $prefix = array_shift($parts).'-';
@@ -799,7 +794,7 @@ function wpt_email_handler_forwarders() {
     }
     else {
         $prefix = '';
-        $domain = $_SERVER['SERVER_NAME'];
+        $domain = $server_name;
     }
     $base_domain = wpt_get_site_domain(1);
     $site_domain = wpt_get_site_domain($blog_id);
@@ -830,11 +825,12 @@ function wpt_email_handler_forwarders() {
         }
         if($fix)
             update_option('custom_forwarders',$wpt_email_handler_custom_forwarders);
-        if(isset($_POST['forward_update'])) {
+        if(isset($_POST['forward_update']) && is_array($_POST['forward_update'])) {
             foreach($_POST['forward_update'] as $forward_from => $forward_to_text) {
-                $femail = strtolower(sanitize_text_field($forward_from));
+                $femail = strtolower(sanitize_text_field(wp_unslash($forward_from)));
                 if(empty($femail))
                     continue;
+                $forward_to_text = sanitize_textarea_field(wp_unslash($forward_to_text));
                 if(!strpos($femail,$domain)) {
                     unset($wpt_email_handler_custom_forwarders[$femail]);
                     $femail = $prefix.$femail.'@'.$domain;
@@ -846,20 +842,21 @@ function wpt_email_handler_forwarders() {
                     $wpt_email_handler_custom_forwarders[$femail] = wpt_email_list_to_array($forward_to_text);
             }
         }
-        if(isset($_POST['slug'])) {
+        if(isset($_POST['slug']) && is_array($_POST['slug'])) {
             foreach($_POST['slug'] as $index => $slug) {
                 if(!empty($slug)){
-                    $slug = strtolower(preg_replace('/[^a-z0-9]/','',sanitize_text_field($slug)));
+                    $slug = strtolower(preg_replace('/[^a-z0-9]/','',sanitize_text_field(wp_unslash($slug))));
                     if(($slug == 'info') || ($slug == 'officer') || ($slug == 'officers')  || ($slug == 'member')   || ($slug == 'members'))
                         continue;
                     $ffemail = $prefix.$slug.'@'.$domain;
-                    $wpt_email_handler_custom_forwarders[$ffemail] = wpt_email_list_to_array($_POST['forwardto'][$index]);
+                    $target_to = isset($_POST['forwardto'][$index]) ? sanitize_textarea_field(wp_unslash($_POST['forwardto'][$index])) : '';
+                    $wpt_email_handler_custom_forwarders[$ffemail] = wpt_email_list_to_array($target_to);
                 }
             }
         }
         if(!empty($wpt_email_handler_custom_forwarders)) {
             $clean = [];
-            $delete = (empty($_POST['delete_forwarder'])) ? [] : $_POST['delete_forwarder'];
+            $delete = (empty($_POST['delete_forwarder']) || !is_array($_POST['delete_forwarder'])) ? [] : array_map('sanitize_text_field', wp_unslash($_POST['delete_forwarder']));
             foreach($wpt_email_handler_custom_forwarders as $ffemail => $targets) {
                 $ffemail = strtolower($ffemail);
                 if(!in_array($ffemail,$delete))
@@ -871,18 +868,18 @@ function wpt_email_handler_forwarders() {
     if(!empty($_POST)) {
         $forwarder_sync_enabled = ! empty( $_POST['wpt_forwarder_sync_manifest_enabled'] );
         wpt_set_forwarder_sync_manifest_enabled( $forwarder_sync_enabled );
-        echo '<div class="notice notice-success"><p>Updating wpt_email_handler_custom_forwarders</p></div>';  
+        echo '<div class="notice notice-success"><p>' . esc_html__('Updating wpt_email_handler_custom_forwarders', 'rsvpmaker-for-toastmasters') . '</p></div>';  
         update_option('custom_forwarders',$wpt_email_handler_custom_forwarders);
         if ( $forwarder_sync_enabled ) {
             $manifest_path = wpt_export_forwarder_sync_manifest();
-            printf('<div class="notice notice-info"><p>Forwarder sync manifest exported to %s</p></div>', esc_html($manifest_path));
+            printf('<div class="notice notice-info"><p>%s</p></div>', sprintf(esc_html__('Forwarder sync manifest exported to %s', 'rsvpmaker-for-toastmasters'), esc_html($manifest_path)));
         }
     }
     if(isset($_POST['rsvpmail_blacklist'])) {
         if(empty($_POST['rsvpmail_blacklist']))
             delete_option('rsvpmail_blacklist');
         else {
-            $blacklist = wpt_email_list_to_array($_POST['rsvpmail_blacklist']);
+            $blacklist = wpt_email_list_to_array(sanitize_textarea_field(wp_unslash($_POST['rsvpmail_blacklist'])));
             update_option('rsvpmail_blacklist',$blacklist);
         }
     }
@@ -905,39 +902,36 @@ function wpt_email_handler_forwarders() {
                         $testrecipients[] = $officers_fwd;
                     }
                 }
+            }
         }
-        }
-        $message = sprintf('<p>Test %s</p>',var_export($testrecipients,true));
-        echo $message;
-        // error_log($message);
+        $message = sprintf('<p>Test %s</p>', esc_html(var_export($testrecipients,true)));
+        echo wp_kses_post($message);
         $filtered = rsvpmaker_recipients_no_problems($testrecipients);
-        printf('<p>Filtered %s</p>',var_export($filtered,true));
-
+        printf('<p>Filtered %s</p>', esc_html(var_export($filtered,true)));
     }
-        //refresh list
-        $local_forwarders = wpt_flattened_forwarders();
-        $flattened_forwarders = wpt_all_flattened_forwarders();
-        if(isset($_GET['showflattened']))
-        printf('<p>Flattened forwarders %s</p>',var_export($flattened_forwarders,true));
+    //refresh list
+    $local_forwarders = wpt_flattened_forwarders();
+    $flattened_forwarders = wpt_all_flattened_forwarders();
+    if(isset($_GET['showflattened']))
+        printf('<p>Flattened forwarders %s</p>', esc_html(var_export($flattened_forwarders,true)));
 ?>
 <p>Use the form below to specify custom email forwarding addresses, or aliases.</p>
-<p>By default, <strong><?php echo wpt_format_email_forwarder('members'); ?></strong> is used for a members email list and <strong><?php echo wpt_format_email_forwarder('officers'); ?></strong> is for an officers email lists. Forwarding addresses in the format <?php echo wpt_format_email_forwarder('vpe'); ?> are enabled based on the officers list from the <a href="<?php echo admin_url('options-general.php?page=wp4toastmasters_settings'); ?>">Toastmasters Settings</a> screen.</p>
+<p>By default, <strong><?php echo esc_html(wpt_format_email_forwarder('members')); ?></strong> is used for a members email list and <strong><?php echo esc_html(wpt_format_email_forwarder('officers')); ?></strong> is for an officers email lists. Forwarding addresses in the format <?php echo esc_html(wpt_format_email_forwarder('vpe')); ?> are enabled based on the officers list from the <a href="<?php echo esc_url(admin_url('options-general.php?page=wp4toastmasters_settings')); ?>">Toastmasters Settings</a> screen.</p>
 <?php 
     if($site_domain != $base_domain) {
-        printf('<div style="margin: 20px;background-color:#000;color:#fff; padding: 10px;"><p>For a site with a custom domain (other than %s), email addresses in the format %s / %s or %s / %s will work the same.</p><p>However, the @%s version requires proper email formatting setup for the domain.</p></div>',$base_domain,wpt_format_email_forwarder('members'),wpt_format_email_forwarder('members',0,'root'),wpt_format_email_forwarder('mentors'),wpt_format_email_forwarder('mentors',0,'root'),$site_domain);
+        printf('<div style="margin: 20px;background-color:#000;color:#fff; padding: 10px;"><p>For a site with a custom domain (other than %s), email addresses in the format %s / %s or %s / %s will work the same.</p><p>However, the @%s version requires proper email formatting setup for the domain.</p></div>', esc_html($base_domain), esc_html(wpt_format_email_forwarder('members')), esc_html(wpt_format_email_forwarder('members',0,'root')), esc_html(wpt_format_email_forwarder('mentors')), esc_html(wpt_format_email_forwarder('mentors',0,'root')), esc_html($site_domain));
     }
 
-printf('<p><strong>%s</strong> forwards to the current website administrator email registered in WordPress.<p>',wpt_format_email_forwarder('admin'));
+printf('<p><strong>%s</strong> forwards to the current website administrator email registered in WordPress.<p>', esc_html(wpt_format_email_forwarder('admin')));
 if(function_exists('toastmost_billing_email')) {
     $billing = toastmost_billing_email();
-    printf('<p><strong>%s</strong> is used for Toastmost subscription status emails.</p>',$billing);
+    printf('<p><strong>%s</strong> is used for Toastmost subscription status emails.</p>', esc_html($billing));
 }
 ?>
-<p>Custom forwarding addresses can be added in the format <?php echo wpt_format_email_forwarder('mycustomlabel'); ?> (example: <?php echo wpt_format_email_forwarder('mentors'); ?>).</p><p>For a default address that should be used if no other is a match, use <strong><?php echo wpt_format_email_forwarder('default'); ?></strong>.</p> <p>Recipient email addresses may be entered on separate lines or separated by commas.</p>
-<form action="<?php echo admin_url('admin.php?page=wpt_email_handler_forwarders'); ?>" method="post">
+<p>Custom forwarding addresses can be added in the format <?php echo esc_html(wpt_format_email_forwarder('mycustomlabel')); ?> (example: <?php echo esc_html(wpt_format_email_forwarder('mentors')); ?>).</p><p>For a default address that should be used if no other is a match, use <strong><?php echo esc_html(wpt_format_email_forwarder('default')); ?></strong>.</p> <p>Recipient email addresses may be entered on separate lines or separated by commas.</p>
+<form action="<?php echo esc_url(admin_url('admin.php?page=wpt_email_handler_forwarders')); ?>" method="post">
 <?php
 printf('<p><label><input type="checkbox" name="wpt_forwarder_sync_manifest_enabled" value="1" %s /> Export custom forwarders to a server sync manifest every hour for optional shell-based alias reconciliation. Catch-all forwarding rules should remain managed separately.</label></p>', checked($forwarder_sync_enabled, true, false));
-//printf('<p>Admin URL: %s</p><p>Site URL: %s</p>',admin_url(), site_url());
 
 if(!empty($wpt_email_handler_custom_forwarders)) {
     $index = 0;
@@ -945,80 +939,81 @@ if(!empty($wpt_email_handler_custom_forwarders)) {
         $forward_from = trim($forward_from);
         if(empty($forward_from))
             continue;
-        printf('<p><strong>Forwarder</strong>: %s <input type="checkbox" name="delete_forwarder[]" value="%s" /> Delete</p>',$forward_from,$forward_from);
-        printf('<p><strong>Forwards to</strong>: <br /><textarea name="forward_update[%s]" cols="120">%s</textarea></p>',$forward_from, implode(', ',$forward_to));
+        printf('<p><strong>Forwarder</strong>: %s <input type="checkbox" name="delete_forwarder[]" value="%s" /> Delete</p>', esc_html($forward_from), esc_attr($forward_from));
+        printf('<p><strong>Forwards to</strong>: <br /><textarea name="forward_update[%s]" cols="120">%s</textarea></p>', esc_attr($forward_from), esc_textarea(implode(', ',$forward_to)));
         $test = wpt_forwarder_recipients_test($forward_from, $flattened_forwarders);
         if(!empty($test)) {
-            printf('<p><em>Final recipients for %s: %s</em></p>',$forward_from, implode(', ',$test));
+            printf('<p><em>Final recipients for %s: %s</em></p>', esc_html($forward_from), esc_html(implode(', ',$test)));
         }
     }
 }
 for($i = 0; $i < 3; $i++)
 {
-    printf('<p><strong>Forwarder</strong>: %s<input type="text" name="slug[%d]" />@%s</p>',$prefix,$i,$domain);
-    printf('<p><strong>Forwards to</strong>: <br /><textarea name="forwardto[%d]" cols="120"></textarea></p>',$i);
+    printf('<p><strong>Forwarder</strong>: %s<input type="text" name="slug[%d]" />@%s</p>', esc_html($prefix), (int)$i, esc_html($domain));
+    printf('<p><strong>Forwards to</strong>: <br /><textarea name="forwardto[%d]" cols="120"></textarea></p>', (int)$i);
 }
 if(rsvpmaker_postmark_is_active()) {
-$blacklist_text = (is_array($blacklist)) ? implode(',',$blacklist) : '';
-printf('<h3>Blacklist (blocked senders)</h3><p>You can prevent messages from being delivered from spammers or other unwanted senders by adding them to this list.<br><textarea name="rsvpmail_blacklist" cols="120">%s</textarea></p>',$blacklist_text);
+    $blacklist_text = (is_array($blacklist)) ? implode(',',$blacklist) : '';
+    printf('<h3>%s</h3><p>%s<br><textarea name="rsvpmail_blacklist" cols="120">%s</textarea></p>', esc_html__('Blacklist (blocked senders)', 'rsvpmaker-for-toastmasters'), esc_html__('You can prevent messages from being delivered from spammers or other unwanted senders by adding them to this list.', 'rsvpmaker-for-toastmasters'), esc_textarea($blacklist_text));
 }
 rsvpmaker_nonce();
 submit_button();
 echo '</form>';
 
-echo '<h2>Current Forwarders</h2>';
+echo '<h2>' . esc_html__('Current Forwarders', 'rsvpmaker-for-toastmasters') . '</h2>';
 foreach($local_forwarders as $forwarder => $targets) {
-    printf('<p>%s forwards to %s</p>',$forwarder, implode(', ',$targets));
+    printf('<p>%s forwards to %s</p>', esc_html($forwarder), esc_html(implode(', ',$targets)));
 }
 
 if(current_user_can('manage_network') && isset($_GET['debug'])) {
 
-$all_forwarders = wpt_all_flattened_forwarders();
-echo '<pre> all forwarders:';
-print_r($all_forwarders);
-echo 'end all forwarders</pre>';
+    $all_forwarders = wpt_all_flattened_forwarders();
+    echo '<pre> all forwarders:';
+    echo esc_html(print_r($all_forwarders, true));
+    echo 'end all forwarders</pre>';
 
-$clubemails = get_blog_option(1,'toastmost_club_email_list');
-if(!$clubemails)
-    $clubemails = array();
-$officeremails = get_blog_option(1,'toastmost_officer_email_list');
-if(!$officeremails)
-    $officeremails = array();
-$custom_forwarders = get_blog_option(1,'toastmost_custom_forwarders_service');
-global $wpdb;
-$forwarders = array_merge($clubemails,$officeremails);
-foreach($forwarders as $forwarder) {
-    $fparts = preg_split('/[@-]/',$forwarder);
-    $domain = array_pop($fparts);
-    if($domain == 'toastmost.org')
-    {
-        $site_lookup = $fparts[0].'.toastmost.org';
-        $list_lookup = (isset($fparts[1])) ? $fparts[1] : 'members'; //example: op@toastmost.org
-    }
-    else {
-        $site_lookup = $domain;
-        $list_lookup = $fparts[0];
-    }
-    $lsql = "SELECT blog_id FROM wpt_blogs WHERE domain='$site_lookup' "; // error_log('email-forwarders-and-groups.php line 3282 '.$lsql);
-    $list_blog_id = $wpdb->get_var($lsql);
-    echo '<p>forwarder to blog id',"$forwarder lookup: $site_lookup list: $list_lookup id: $list_blog_id </p>\n";
-    if($list_blog_id) {
-        if('members' == $list_lookup) {
-            echo '<p>Members list</p>';
-            if(get_blog_option($list_blog_id,'member_distribution_list'))
-                echo '<p>list active</p>';
-        } 
-        elseif('officers' == $list_lookup) {
-            echo '<p>Officers list</p>';
-            if(get_blog_option($list_blog_id,'officer_distribution_list'))
-                echo '<p>list active</p>';
+    $clubemails = get_blog_option(1,'toastmost_club_email_list');
+    if(!$clubemails)
+        $clubemails = array();
+    $officeremails = get_blog_option(1,'toastmost_officer_email_list');
+    if(!$officeremails)
+        $officeremails = array();
+    $custom_forwarders = get_blog_option(1,'toastmost_custom_forwarders_service');
+    global $wpdb;
+    $forwarders = array_merge($clubemails,$officeremails);
+    foreach($forwarders as $forwarder) {
+        $fparts = preg_split('/[@-]/',$forwarder);
+        $domain = array_pop($fparts);
+        if($domain == 'toastmost.org')
+        {
+            $site_lookup = $fparts[0].'.toastmost.org';
+            $list_lookup = (isset($fparts[1])) ? $fparts[1] : 'members';
         }
-        else 
-            printf('<p>Check for forwarder %s</p>',$list_lookup); 
+        else {
+            $site_lookup = $domain;
+            $list_lookup = $fparts[0];
+        }
+        $lsql = $wpdb->prepare("SELECT blog_id FROM wpt_blogs WHERE domain=%s", $site_lookup);
+        $list_blog_id = $wpdb->get_var($lsql);
+        printf("<p>forwarder to blog id %s lookup: %s list: %s id: %s </p>\n", esc_html($forwarder), esc_html($site_lookup), esc_html($list_lookup), esc_html($list_blog_id));
+        if($list_blog_id) {
+            if('members' == $list_lookup) {
+                echo '<p>' . esc_html__('Members list', 'rsvpmaker-for-toastmasters') . '</p>';
+                if(get_blog_option($list_blog_id,'member_distribution_list'))
+                    echo '<p>' . esc_html__('list active', 'rsvpmaker-for-toastmasters') . '</p>';
+            } 
+            elseif('officers' == $list_lookup) {
+                echo '<p>' . esc_html__('Officers list', 'rsvpmaker-for-toastmasters') . '</p>';
+                if(get_blog_option($list_blog_id,'officer_distribution_list'))
+                    echo '<p>' . esc_html__('list active', 'rsvpmaker-for-toastmasters') . '</p>';
+            }
+            else 
+                printf('<p>Check for forwarder %s</p>', esc_html($list_lookup)); 
+        }
     }
 }
 }
-}
+
 function wpt_format_email_forwarder($lookup = '', $blog_id = 0, $format = '') {
     if ( function_exists( 'rsvpmaker_format_email_forwarder' ) ) {
         return rsvpmaker_format_email_forwarder( $lookup, $blog_id, $format );
@@ -1030,14 +1025,14 @@ function wpt_format_email_forwarder($lookup = '', $blog_id = 0, $format = '') {
     $domain = wpt_get_site_domain($blog_id);
     $username = '';
     if(strpos($domain,$root_domain) || ('root' == $format))
-        {
+    {
         $username = str_replace('.'.$root_domain,'',$domain);
         if(strpos($username,'.'))
             $username = preg_replace('/\..+/','',$username);
         $domain = $root_domain;
-        }
+    }
     if(($lookup == 'members') && !empty($username))
-        $lookup = '';//username@ is members list
+        $lookup = '';
     elseif(!empty($username)  && !empty($lookup))
         $username .= '-';
     elseif((empty($lookup)) && empty($username))
@@ -1045,20 +1040,22 @@ function wpt_format_email_forwarder($lookup = '', $blog_id = 0, $format = '') {
     $username .= $lookup;
     return $username .'@' .$domain;
 }
+
 function wpt_get_site_domain($blog_id = 0) {
     if(is_multisite()) {
-    if(!$blog_id)
-        $blog_id = get_current_blog_id();
-    $url = get_site_url($blog_id); 
-    $url = str_replace('www.','',$url);
-    $parts = explode('/',$url);
-    return $parts[2];
+        if(!$blog_id)
+            $blog_id = get_current_blog_id();
+        $url = get_site_url($blog_id); 
+        $url = str_replace('www.','',$url);
+        $parts = explode('/',$url);
+        return $parts[2];
     }
     else {
         $basedomain = parse_url( get_site_url(), PHP_URL_HOST );
         return str_replace('www.','',$basedomain);
     }
 }
+
 function wpt_get_hosts() {
     global $wpdb;
     if(is_multisite())
@@ -1069,7 +1066,7 @@ function wpt_get_hosts() {
         return array(1 => $basedomain);
     $hosts = array($basedomain);
     if(is_multisite()) {
-        $sql = "SELECT * FROM $wpdb->blogs WHERE `domain` NOT LIKE '%".$basedomain."'";
+        $sql = "SELECT * FROM $wpdb->blogs WHERE `domain` NOT LIKE '%".$wpdb->esc_like($basedomain)."'";
         $results = $wpdb->get_results($sql);
         foreach($results as $site) {
             $hosts[$site->blog_id] = $site->domain;
@@ -1079,6 +1076,7 @@ function wpt_get_hosts() {
         restore_current_blog();
     return $hosts;
 }
+
 function wpt_get_subdomains() {
     global $wpdb;
     if(is_multisite())
@@ -1088,7 +1086,7 @@ function wpt_get_subdomains() {
     $basedomain = parse_url( get_site_url(), PHP_URL_HOST );
     $subdomains = array();
     if(is_multisite()) {
-        $sql = "SELECT * FROM $wpdb->blogs WHERE `domain` LIKE '%".$basedomain."'";
+        $sql = "SELECT * FROM $wpdb->blogs WHERE `domain` LIKE '%".$wpdb->esc_like($basedomain)."'";
         $results = $wpdb->get_results($sql);
         foreach($results as $site) {
             $subdomains[$site->blog_id] = str_replace('.'.$basedomain,'',$site->domain);
@@ -1098,20 +1096,22 @@ function wpt_get_subdomains() {
         restore_current_blog();
     return $subdomains;
 }
-/* only works interactively where $_SERVER variable is set */
+
 function wpt_is_own_domain() {
     $hosts = wpt_get_hosts();
-    if(!is_multisite() || $hosts[0] == $_SERVER['SERVER_NAME'])
+    $server_name = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
+    if(!is_multisite() || $hosts[0] == $server_name)
         return true;
-    //return ID for multisite with own domain or false for none
-    return array_search($_SERVER['SERVER_NAME'],$hosts);
+    return array_search($server_name,$hosts);
 }
+
 function wpt_subdomain_blog_id($subdomain, $basedomain) {
     global $wpdb;
     $domain = $subdomain.'.'.$basedomain;
-    $sql = "SELECT blog_id FROM $wpdb->blogs WHERE `domain` LIKE '%".$domain."'"; // error_log('email-forwarders-and-groups.php line 3608 '.$sql);
+    $sql = $wpdb->prepare("SELECT blog_id FROM $wpdb->blogs WHERE `domain` LIKE %s", '%'.$wpdb->esc_like($domain));
     return $wpdb->get_var($sql);
 }
+
 function wpt_officer_title_to_slug ($title) {
     if(empty($title))
         return 'empty';
@@ -1145,6 +1145,7 @@ function wpt_officer_title_to_slug ($title) {
     $title = preg_replace('/[^a-z0-9]/','',$title);
     return $title;
 }
+
 function wp4t_get_officer_slug_ids($blog_id = 0) {
     if($blog_id && is_multisite())
         switch_to_blog($blog_id);
@@ -1152,7 +1153,7 @@ function wp4t_get_officer_slug_ids($blog_id = 0) {
 	$wp4toastmasters_officer_titles = get_option( 'wp4toastmasters_officer_titles' );
 	$wp4toastmasters_officer_slugs = get_option( 'wp4toastmasters_officer_slugs' );
     if(isset($_GET['debug']))
-        printf("<pre>ids %s \ntitles %s \nslugs %s</pre>",var_export($wp4toastmasters_officer_ids,true),var_export($wp4toastmasters_officer_titles,true),var_export($wp4toastmasters_officer_slugs,true));
+        printf("<pre>ids %s \ntitles %s \nslugs %s</pre>", esc_html(var_export($wp4toastmasters_officer_ids,true)), esc_html(var_export($wp4toastmasters_officer_titles,true)), esc_html(var_export($wp4toastmasters_officer_slugs,true)));
     if(empty($wp4toastmasters_officer_ids))
         return array();
     if(empty($wp4toastmasters_officer_slugs)) {
@@ -1162,6 +1163,7 @@ function wp4t_get_officer_slug_ids($blog_id = 0) {
                 $wp4toastmasters_officer_slugs[$index] = wpt_officer_title_to_slug($title);
         update_option('wp4toastmasters_officer_slugs',$wp4toastmasters_officer_slugs);
     }
+    $slug_ids = array();
     foreach($wp4toastmasters_officer_ids as $index => $id) {
         if(!isset($wp4toastmasters_officer_slugs[$index])) {
             if(!empty($wp4toastmasters_officer_titles[$index]))
@@ -1181,15 +1183,17 @@ function wp4t_get_officer_slug_ids($blog_id = 0) {
         restore_current_blog();
     return $slug_ids;
 }
+
 add_shortcode('wp4t_title_abbrev_tester','wp4t_title_abbrev_tester');
 function wp4t_title_abbrev_tester() {
-$output = '';
-$titles = array('President','VP of Education','VPE','VP of Public Relations','Vice President of Public Relations','VP of PR','Division B Director','Area 21 Director','Director Area 21','Logistics Manager','Chief Cook & Bottle Washer','District Director','Program Quality Director');
-foreach($titles as $title) {
-    $output .= sprintf('<p>%s demo-%s@toastmost.org</p>',$title,officer_title_to_slug($title));
+    $output = '';
+    $titles = array('President','VP of Education','VPE','VP of Public Relations','Vice President of Public Relations','VP of PR','Division B Director','Area 21 Director','Director Area 21','Logistics Manager','Chief Cook & Bottle Washer','District Director','Program Quality Director');
+    foreach($titles as $title) {
+        $output .= sprintf('<p>%s demo-%s@toastmost.org</p>', esc_html($title), esc_html(wpt_officer_title_to_slug($title)));
+    }
+    return $output;
 }
-return $output;
-}
+
 function wp4t_rsvpmaker_relay_bot_check( ) {
     global $wpdb;
     if(is_multisite())
@@ -1200,7 +1204,6 @@ function wp4t_rsvpmaker_relay_bot_check( ) {
     if($active)
         $output .= '<p>Email processing bot is active</p>';
 	rsvpmaker_relay_queue();
-    $output .= $qresult;
     if(rsvpmaker_postmark_is_live()) {
         $output .= 'Postmark email delivery is active';
     }
@@ -1209,15 +1212,19 @@ function wp4t_rsvpmaker_relay_bot_check( ) {
         $sql = "SELECT count(*) FROM $wpdb->postmeta WHERE meta_key='rsvprelay_to' ";
         $in_q = $wpdb->get_var($sql);
         if($in_q)   
-            $output .= "<p>$in_q messages queued for delivery</p>";    
+            $output .= sprintf("<p>%d messages queued for delivery</p>", (int)$in_q);    
     }
     if(is_multisite())
         restore_current_blog();
     return $output;
 }
+
 function wpt_get_officer_emails() {
     $recipients = array();
     $blog_id = get_current_blog_id();
+    $unsubscribed = get_option('rsvpmail_unsubscribed');
+    if(!is_array($unsubscribed))
+        $unsubscribed = array();
     $listvars = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'officer_distribution_list_vars') : get_option('officer_distribution_list_vars');
     $officers = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'wp4toastmasters_officer_ids') : get_option('wp4toastmasters_officer_ids');
     if($officers && is_array($officers)) {
@@ -1229,26 +1236,28 @@ function wpt_get_officer_emails() {
                     $recipients[] = $email;
             }
         }
-    if(!empty($listvars['additional']))
-    foreach($listvars['additional'] as $email) {
-        if(!in_array($email,$unsubscribed))
-            $recipients[] = $email;
-    }
+        if(!empty($listvars['additional']))
+        foreach($listvars['additional'] as $email) {
+            if(!in_array($email,$unsubscribed))
+                $recipients[] = $email;
+        }
     }
     return $recipients;
 }
+
 function wpt_member_email_check() {
     rsvpmaker_admin_heading('Member Email Check',__FUNCTION__);
-    echo '<p>This screen allows you to see whether any members have unsubscribed from email notifications, indicated a preference against receiving group email messages and event notifications, or have bad email addresses associated with their member profiles.</p>';
+    echo '<p>' . esc_html__('This screen allows you to see whether any members have unsubscribed from email notifications, indicated a preference against receiving group email messages and event notifications, or have bad email addresses associated with their member profiles.', 'rsvpmaker-for-toastmasters') . '</p>';
     
     $member_emails = [];
+    $suppressions = [];
 
     $members = wp4t_get_club_members();
     $postmark = rsvpmaker_postmark_is_active();
     $output = '';
     foreach($members as $member) {
         if(empty($member->user_email)) {
-            printf('<p>User %d %s %s <span style="color:red; font-weight: bold;">no email address</span></p>',$member->ID, $member->user_login, $member->display_name);
+            printf('<p>User %d %s %s <span style="color:red; font-weight: bold;">no email address</span></p>', (int)$member->ID, esc_html($member->user_login), esc_html($member->display_name));
             continue;
         }
         $member_emails[] = strtolower($member->user_email);
@@ -1260,21 +1269,21 @@ function wpt_member_email_check() {
         if($rsvpmailer_rule == 'deny') {
             $problem .= ' blocks group email and forwarding';
         }
-        $status = (empty($problem)) ? '<span style="color:green; font-weight: bold;">OK</span>' : '<span style="color:red; font-weight: bold;">'.$problem.'</span>';
+        $status = (empty($problem)) ? '<span style="color:green; font-weight: bold;">OK</span>' : '<span style="color:red; font-weight: bold;">'.esc_html($problem).'</span>';
         if($postmark) {
-            $status .= ' <a href="'.admin_url('edit.php?post_type=rsvpemail&page=rsvpmaker_postmark_show_sent_log&pm_subject=&pm_status=all&pm_recipient='.$member->user_email).'">Delivery log</a>';
+            $status .= ' <a href="'.esc_url(admin_url('edit.php?post_type=rsvpemail&page=rsvpmaker_postmark_show_sent_log&pm_subject=&pm_status=all&pm_recipient='.$member->user_email)).'">Delivery log</a>';
         }
-        $output .= '<p>'.$member->display_name.' '.$member->user_email.' '.$status.'</p>';
+        $output .= sprintf('<p>%s %s %s</p>', esc_html($member->display_name), esc_html($member->user_email), $status);
     }
 
     $wpt_email_handler_custom_forwarders = get_option('custom_forwarders');
-    foreach($wpt_email_handler_custom_forwarders as $forwarder => $targets) {
-        foreach($targets as $target) {
-            if(empty($target))
-                continue; 
-            $target = strtolower($target);
+    if(is_array($wpt_email_handler_custom_forwarders)) {
+        foreach($wpt_email_handler_custom_forwarders as $forwarder => $targets) {
+            foreach($targets as $target) {
+                if(empty($target))
+                    continue; 
+                $target = strtolower($target);
 
-            //if(!in_array($target,$member_emails)) {
                 $problem = rsvpmail_is_problem($target);
                 if(strpos($problem,'ManualSuppression')) {
                     $suppressions[] = strtolower($target);
@@ -1283,16 +1292,15 @@ function wpt_member_email_check() {
                 if($rsvpmailer_rule == 'deny') {
                     $problem .= ' blocks group email and forwarding';
                 }
-                $status = (empty($problem)) ? '<span style="color:green; font-weight: bold;">OK</span>' : '<span style="color:red; font-weight: bold;">'.$problem.'</span>';
-                $output .= '<p>Forward '.$forwarder.' to '.$target.' '.$status.'</p>';
-            //}
-            $inner_targets = wpt_email_forwarder_recipients($target); //expand members, officers, etc
-            if(!empty($inner_targets)) {
-                foreach($inner_targets as $itarget) {
-                    if(empty($itarget))
-                        continue;
-                    $itarget = strtolower($itarget);
-                    //if(!in_array($itarget,$member_emails)) {
+                $status = (empty($problem)) ? '<span style="color:green; font-weight: bold;">OK</span>' : '<span style="color:red; font-weight: bold;">'.esc_html($problem).'</span>';
+                $output .= sprintf('<p>Forward %s to %s %s</p>', esc_html($forwarder), esc_html($target), $status);
+
+                $inner_targets = wpt_email_forwarder_recipients($target);
+                if(!empty($inner_targets)) {
+                    foreach($inner_targets as $itarget) {
+                        if(empty($itarget))
+                            continue;
+                        $itarget = strtolower($itarget);
                         $problem = rsvpmail_is_problem($itarget);
                         if(strpos($problem,'ManualSuppression')) {
                             $suppressions[] = strtolower($itarget);
@@ -1301,9 +1309,9 @@ function wpt_member_email_check() {
                         if($rsvpmailer_rule == 'deny') {
                             $problem .= ' blocks group email and forwarding';
                         }
-                        $status = (empty($problem)) ? '<span style="color:green; font-weight: bold;">OK</span>' : '<span style="color:red; font-weight: bold;">'.$problem.'</span>';
-                        $output .= '<p>Forward '.$forwarder.' to '.$itarget.' '.$status.'</p>';
-                    //}
+                        $status = (empty($problem)) ? '<span style="color:green; font-weight: bold;">OK</span>' : '<span style="color:red; font-weight: bold;">'.esc_html($problem).'</span>';
+                        $output .= sprintf('<p>Forward %s to %s %s</p>', esc_html($forwarder), esc_html($itarget), $status);
+                    }
                 }
             }
         }
@@ -1312,25 +1320,18 @@ function wpt_member_email_check() {
     if(!empty($suppressions))
         do_action('rsvpmaker_postmark_suppressions',$suppressions);
     if(empty($_POST))
-    echo $output;
+        echo wp_kses_post($output);
 }
+
 function wpt_email_forwarder_recipients($forwarder, $depth = 0, &$seen = []) {
     $debug = isset($_GET['debug']) && $_GET['debug'];
     if($depth > 10)
         return [];
     $forwarder = strtolower(trim($forwarder));
-    if($debug) {
-        // error_log(sprintf('wpt_email_forwarder_recipients depth %d checking %s',$depth,$forwarder));
-    }
     if(empty($forwarder) || strpos($forwarder,'@') === false)
         return [];
     if(isset($seen[$forwarder]))
-    {
-        if($debug) {
-            // error_log(sprintf('wpt_email_forwarder_recipients cycle detected at %s',$forwarder));
-        }
         return [];
-    }
     $seen[$forwarder] = true;
     $address = explode('@',$forwarder,2);
     $mailbox = $address[0];
@@ -1341,9 +1342,6 @@ function wpt_email_forwarder_recipients($forwarder, $depth = 0, &$seen = []) {
         $unsubscribed = array();
     $hosts_and_subdomains = rsvpmaker_get_hosts_and_subdomains();
     if(!in_array($host,$hosts_and_subdomains['hosts']) && ($host != $hosts_and_subdomains['basedomain'])) {
-        if($debug) {
-            // error_log(sprintf('wpt_email_forwarder_recipients skip non-local %s',$forwarder));
-        }
         unset($seen[$forwarder]);
         return [];
     }
@@ -1351,22 +1349,21 @@ function wpt_email_forwarder_recipients($forwarder, $depth = 0, &$seen = []) {
     $subdomains = wpt_get_subdomains();
     $ffemails = (is_multisite()) ? get_blog_option(1,'findclub_emails') : get_option('findclub_emails');
     if(is_multisite()) {
-        //returns 0 for main host, blog_id for subdomains
         $blog_id = array_search($mailbox,$hosts);
-        if($blog_id) {//has own domain
+        if($blog_id) {
             $slug = $mailbox;
         } else {
             $parts = explode('-',$mailbox);
             $subdomain = $parts[0];
             if(sizeof($parts) > 1)
-                $slug = $parts[1]; //op-officers
+                $slug = $parts[1];
             elseif(in_array($subdomain,$subdomains))
                 $slug = 'members';
             else
                 $slug = $mailbox;
-            $blog_id = array_search($subdomain,$subdomains); // wpt_subdomain_blog_id($subdomain, $hosts[0]);
+            $blog_id = array_search($subdomain,$subdomains);
             if(!$blog_id && $mailbox == $hosts[0])
-                $blog_id = 1;//root domain, no subdomain
+                $blog_id = 1;
         }
     }
     else {
@@ -1374,89 +1371,83 @@ function wpt_email_forwarder_recipients($forwarder, $depth = 0, &$seen = []) {
         $slug = $mailbox;
     }
     if($ffemails && is_array($ffemails))
-    $finda_id = array_search($forwarder,$ffemails);
-else
-    $finda_id = 0;
-if(!empty($finda_id)) {
-    $blog_id = $finda_id;
-    $forward_by_id = ($blog_id == 1)  ? get_option('wpt_forward_general') : get_blog_option($blog_id,'wpt_forward_general');
-    if(is_array($forward_by_id)) {
-        $recipients = $forward_by_id;
+        $finda_id = array_search($forwarder,$ffemails);
+    else
+        $finda_id = 0;
+    if(!empty($finda_id)) {
+        $blog_id = $finda_id;
+        $forward_by_id = ($blog_id == 1)  ? get_option('wpt_forward_general') : get_blog_option($blog_id,'wpt_forward_general');
+        if(is_array($forward_by_id)) {
+            $recipients = $forward_by_id;
+        }
     }
-}
-if($slug == 'members') {
-    $on = is_multisite() ? get_blog_option($blog_id,'member_distribution_list') : get_option('member_distribution_list');
-    if($on) {
-        $recipients = array_merge($recipients,wp4t_get_club_member_emails($blog_id));
-        $listvars = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'member_distribution_list_vars') : get_option('member_distribution_list_vars');
-        if(!empty($listvars['additional']))
-        foreach($listvars['additional'] as $email) {
-            if(!in_array($email,$unsubscribed))
-                $recipients[] = $email;
-        }    
+    if($slug == 'members') {
+        $on = is_multisite() ? get_blog_option($blog_id,'member_distribution_list') : get_option('member_distribution_list');
+        if($on) {
+            $recipients = array_merge($recipients,wp4t_get_club_member_emails($blog_id));
+            $listvars = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'member_distribution_list_vars') : get_option('member_distribution_list_vars');
+            if(!empty($listvars['additional']))
+            foreach($listvars['additional'] as $email) {
+                if(!in_array($email,$unsubscribed))
+                    $recipients[] = $email;
+            }    
+        }
     }
-}
-if('officers' == $slug) {
-    $listvars = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'officer_distribution_list_vars') : get_option('officer_distribution_list_vars');
-    $officers = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'wp4toastmasters_officer_ids') : get_option('wp4toastmasters_officer_ids');
-    $on = is_multisite() ? get_blog_option($blog_id,'officer_distribution_list') : get_option('officer_distribution_list');
-    if($on && $officers && is_array($officers)) {
-        foreach($officers as $id) {
-            $member = get_userdata($id);
-            if($member && !empty($member->user_email)) {
-                $email = strtolower($member->user_email);
+    if('officers' == $slug) {
+        $listvars = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'officer_distribution_list_vars') : get_option('officer_distribution_list_vars');
+        $officers = (is_multisite() && $blog_id) ? get_blog_option($blog_id,'wp4toastmasters_officer_ids') : get_option('wp4toastmasters_officer_ids');
+        $on = is_multisite() ? get_blog_option($blog_id,'officer_distribution_list') : get_option('officer_distribution_list');
+        if($on && $officers && is_array($officers)) {
+            foreach($officers as $id) {
+                $member = get_userdata($id);
+                if($member && !empty($member->user_email)) {
+                    $email = strtolower($member->user_email);
+                    if(!in_array($email,$unsubscribed))
+                        $recipients[] = $email;
+                }
+            }
+            if(!empty($listvars['additional']))
+            foreach($listvars['additional'] as $email) {
                 if(!in_array($email,$unsubscribed))
                     $recipients[] = $email;
             }
         }
-    if(!empty($listvars['additional']))
-    foreach($listvars['additional'] as $email) {
-        if(!in_array($email,$unsubscribed))
-            $recipients[] = $email;
     }
-    }
-}
-$slug_ids = wp4t_get_officer_slug_ids($blog_id);
-if(!empty(	$slug_ids [$slug]))
-{
-    foreach($slug_ids[$slug] as $user_id) {
-        if($user_id) {
-            $officer = get_userdata($user_id);
-            $recipients[] = $officer->user_email;
+    $slug_ids = wp4t_get_officer_slug_ids($blog_id);
+    if(!empty($slug_ids[$slug]))
+    {
+        foreach($slug_ids[$slug] as $user_id) {
+            if($user_id) {
+                $officer = get_userdata($user_id);
+                $recipients[] = $officer->user_email;
+            }
         }
     }
-}
-$custom_forwarders = (is_multisite()) ? get_blog_option($blog_id,'custom_forwarders') : get_option('custom_forwarders');
-if(!empty($custom_forwarders[$forwarder]))
-{
-    $recipients = array_merge($custom_forwarders[$forwarder],$recipients);
-}
-$recipients = array_unique($recipients);
-if($debug) {
-    // error_log(sprintf('wpt_email_forwarder_recipients raw recipients for %s: %s',$forwarder,var_export($recipients,true)));
-}
-$expanded = array();
-foreach($recipients as $recipient) {
-    $recipient = strtolower(trim($recipient));
-    if(empty($recipient))
-        continue;
-    $more = wpt_email_forwarder_recipients($recipient, $depth + 1, $seen);
-    if(!empty($more)) {
-        foreach($more as $m) {
-            if(!in_array($m,$expanded))
-                $expanded[] = $m;
-        }
+    $custom_forwarders = (is_multisite()) ? get_blog_option($blog_id,'custom_forwarders') : get_option('custom_forwarders');
+    if(!empty($custom_forwarders[$forwarder]))
+    {
+        $recipients = array_merge($custom_forwarders[$forwarder],$recipients);
     }
-    elseif(!in_array($recipient,$expanded))
-        $expanded[] = $recipient;
+    $recipients = array_unique($recipients);
+    $expanded = array();
+    foreach($recipients as $recipient) {
+        $recipient = strtolower(trim($recipient));
+        if(empty($recipient))
+            continue;
+        $more = wpt_email_forwarder_recipients($recipient, $depth + 1, $seen);
+        if(!empty($more)) {
+            foreach($more as $m) {
+                if(!in_array($m,$expanded))
+                    $expanded[] = $m;
+            }
+        }
+        elseif(!in_array($recipient,$expanded))
+            $expanded[] = $recipient;
+    }
+    unset($seen[$forwarder]);
+    return $expanded;
 }
-if($debug) {
-    // error_log(sprintf('wpt_email_forwarder_recipients final recipients for %s: %s',$forwarder,var_export($expanded,true)));
-}
-unset($seen[$forwarder]);
-return $expanded;
-}
-//	$mail = apply_filters('rsvpmailer_mail',$mail);
+
 add_filter('rsvpmailer_mail','wpt_mail_forwarders');
 function wpt_mail_forwarders($mail) {
     if(empty($mail['from']))
@@ -1477,6 +1468,7 @@ function wpt_mail_forwarders($mail) {
         return $mail;
     }
 }
+
 add_filter('rsvpmail_recipients_from_forwarders','wpt_slugs_to_recipients',10,4);
 function wpt_slugs_to_recipients($recipients,$slug_and_id,$from,$addresses) {
     $slug = $slug_and_id['slug'];
@@ -1496,11 +1488,10 @@ function wpt_slugs_to_recipients($recipients,$slug_and_id,$from,$addresses) {
                 $recipients[] = $email;
             }
             if((!in_array($from,$recipients) && !in_array($from,$listvars['whitelist'])) || in_array($from,$listvars['blocked']) ) {
-                return 'BLOCKED'; //NOT FROM A RECOGNIZED MEMBER ADDRESS
+                return 'BLOCKED';
             }
         }
         if(!empty($from) && ('officers' == $slug)) {
-            //$output .= sprintf('<p>officers %s</p>',$forwarder);
             $on = (int) (is_multisite()) ? get_blog_option($blog_id,'officer_distribution_list') : get_option('officer_distribution_list');
             if(!$on)
                 return;
@@ -1522,7 +1513,7 @@ function wpt_slugs_to_recipients($recipients,$slug_and_id,$from,$addresses) {
             }
     
             if((!in_array($from,$recipients) && !in_array($from,$listvars['whitelist'])) || in_array($from,$listvars['blocked']) ) {
-                return 'BLOCKED'; //NOT FROM A RECOGNIZED MEMBER ADDRESS
+                return 'BLOCKED';
             }
             }
         }
@@ -1530,15 +1521,15 @@ function wpt_slugs_to_recipients($recipients,$slug_and_id,$from,$addresses) {
             if((strcasecmp($from,'BaseCamp@toastmasters.org') == 0) ) {
                 $basecamp = ($blog_id == 1) ? get_option('wpt_forward_basecamp') : get_blog_option($blog_id,'wpt_forward_basecamp');    
             }
-            if(is_array($basecamp))
-                return $basecamp;//send just to basecamp managers 
+            if(isset($basecamp) && is_array($basecamp))
+                return $basecamp;
             $forward_by_id = ($blog_id == 1)  ? get_option('wpt_forward_general') : get_blog_option($blog_id,'wpt_forward_general');
         
             if(is_array($forward_by_id))
                 $recipients = array_merge($forward_by_id,$recipients);
         }
         $slug_ids = wp4t_get_officer_slug_ids($blog_id);
-        if(!empty(	$slug_ids [$slug]))
+        if(!empty($slug_ids[$slug]))
         {
             foreach($slug_ids[$slug] as $user_id) {
                 if($user_id) {
@@ -1547,11 +1538,10 @@ function wpt_slugs_to_recipients($recipients,$slug_and_id,$from,$addresses) {
                 }
             }
             if(!empty($orecipients))
-            $recipients = array_merge($orecipients,$recipients);
+                $recipients = array_merge($orecipients,$recipients);
         }
         if(!empty($forwarder) && !empty($custom_forwarders[$forwarder]))
         {
-            //hack
             if('admins@toastmost.org'==$forwarder && 'david@carrcommunications.com' != $emailobj->From)
                 return array();
             $recipients = array_merge($recipients,$custom_forwarders[$forwarder]);
@@ -1560,26 +1550,27 @@ function wpt_slugs_to_recipients($recipients,$slug_and_id,$from,$addresses) {
     $unsubscribed = get_option('rsvpmail_unsubscribed');
     if(!empty($recipients)) {
         if(is_array($unsubscribed))
-        $recipients = wpt_remove_unsubscribed($recipients, $unsubscribed);
+            $recipients = wpt_remove_unsubscribed($recipients, $unsubscribed);
         $recipients = array_unique($recipients);
     }
     return $recipients;
 }
-//apply_filters('rsvpmail_slug_and_id',array('slug' => '','blog_id'=>0),$email);
+
 add_filter('rsvpmail_slug_and_id','wpt_find_club_emails',10,2);
 function wpt_find_club_emails($slug_and_id, $forwarder) {
     global $ffemails, $message_blog_id;
     $blog_id = 0;
     if(empty($ffemails))
-    $ffemails = (is_multisite()) ? get_blog_option(1,'findclub_emails') : get_option('findclub_emails');
+        $ffemails = (is_multisite()) ? get_blog_option(1,'findclub_emails') : get_option('findclub_emails');
     if($ffemails && is_array($ffemails))
         $blog_id = array_search(trim($forwarder),$ffemails);
     if($blog_id) {
-        $message_blog_id = $blog_id; // used for logging
+        $message_blog_id = $blog_id;
         $slug_and_id = array('slug' => 'info','blog_id' => $blog_id);
     }
     return $slug_and_id;
 }
+
 add_action('rsvpmail_relay_slug_and_id','wpt_handle_autoresponder',10,3);
 function wpt_handle_autoresponder($slug_and_id,$forwarder,$emailobj) {
     global $ffemails;
@@ -1587,7 +1578,6 @@ function wpt_handle_autoresponder($slug_and_id,$forwarder,$emailobj) {
     $finda_id = $blog_id = is_array($slug_and_id) ? $slug_and_id['blog_id'] : 0;
     $output = '';
     if($slug != 'info') {
-        //check for a different registered address
         if(empty($ffemails))
             $ffemails = (is_multisite()) ? get_blog_option(1,'findclub_emails') : get_option('findclub_emails');
         if($ffemails && is_array($ffemails))
@@ -1617,14 +1607,14 @@ function wpt_handle_autoresponder($slug_and_id,$forwarder,$emailobj) {
         $mail['to'] = $contact;
         $mail['subject'] = 'Verify gmail forwarding for '.$to;
         rsvpmailer($mail);
-        $output .= "<p>Forward $forwarder gmail forwarding confirmation</p>";
+        $output .= sprintf("<p>Forward %s gmail forwarding confirmation</p>", esc_html($forwarder));
         return $output;
     }
-    if($findacontact)// && ($from == 'clubleads@toastmasters.org'))
+    if($findacontact)
     {
         $blog_id = $finda_id;
         wpt_email_handler_autoresponder ($findacontact, $from, $blog_id);
-        $output .= sprintf('<p>autoresponder %s for %s, contact %s</p>',$finda_id,$forwarder, $contact,'line 5373');
+        $output .= sprintf('<p>autoresponder %s for %s, contact %s</p>', esc_html($finda_id), esc_html($forwarder), esc_html($contact));
     }
     
     $forward_by_id = ($blog_id == 1)  ? get_option('wpt_forward_general') : get_blog_option($blog_id,'wpt_forward_general');
@@ -1632,7 +1622,7 @@ function wpt_handle_autoresponder($slug_and_id,$forwarder,$emailobj) {
     if(empty($basecamp))
         $basecamp = $forward_by_id;
     if(is_array($basecamp) && (strcasecmp($from,'BaseCamp@toastmasters.org') == 0) ) {
-        $mail['html'] = $emailobj->HtmlBody; //$parts[0];
+        $mail['html'] = $emailobj->HtmlBody;
         $mail['subject'] = $emailobj->Subject;
         $mail['from'] = $emailobj->From;
         $mail['fromname'] = (empty($emailobj->FromName)) ? $emailobj->From : $emailobj->FromName;
@@ -1640,21 +1630,23 @@ function wpt_handle_autoresponder($slug_and_id,$forwarder,$emailobj) {
             $mail['to'] = $fto;
             rsvpmailer($mail);
         }
-    $output .= sprintf('<p>forarded %s basecamp message to %s</p>',$forwarder, var_export($fto,true));
+        $output .= sprintf('<p>forarded %s basecamp message to %s</p>', esc_html($forwarder), esc_html(var_export($fto,true)));
     }
     
     if(is_array($forward_by_id)) {
-        $output .= sprintf('<p><strong>forward by id %s %s</strong></p>',$forwarder, var_export($forward_by_id,true));
+        $output .= sprintf('<p><strong>forward by id %s %s</strong></p>', esc_html($forwarder), esc_html(var_export($forward_by_id,true)));
         wpt_email_handler_qemail($qpost, $forward_by_id, $from, $fromname, $blog_id);
     }
     return $output;   
 }
+
 function wpt_get_consolidated_forwarders($blog_id, $subdomain, $domain) {
     $join = ($subdomain) ? '-' : '';
+    $recipients = [];
     $slug_ids = wp4t_get_officer_slug_ids($blog_id);
     if($slug_ids) {
         foreach($slug_ids as $slug => $slug_id) {
-        foreach($slug_id as $user_id) {
+            foreach($slug_id as $user_id) {
                 if($user_id) {
                     $officer = get_userdata($user_id);
                     $recipients[$subdomain.$join.$slug.'@'.$domain][] = $officer->user_email;
@@ -1674,7 +1666,7 @@ function wpt_get_consolidated_forwarders($blog_id, $subdomain, $domain) {
             else
                 foreach($recipients[$email] as $f)
                     $recipients[$ffemail][] = $f;
-            }
+        }
     }
     if($basecamp) {
         $recipients[$subdomain.$join.'basecamp@'.$domain] = [];
@@ -1689,8 +1681,8 @@ function wpt_get_consolidated_forwarders($blog_id, $subdomain, $domain) {
     $custom_forwarders = (is_multisite()) ? get_blog_option($blog_id,'custom_forwarders') : get_option('custom_forwarders');
     if(!empty($custom_forwarders))
     {
-        $recipients[$forwarder] = [];
         foreach($custom_forwarders as $forwarder => $emails) {
+            $recipients[$forwarder] = [];
             foreach($emails as $email) {
                 if(!empty($recipients[$email])) {
                     $recipients[$forwarder] = array_merge($recipients[$forwarder], $recipients[$email]);
@@ -1730,21 +1722,21 @@ function wpt_get_consolidated_forwarders($blog_id, $subdomain, $domain) {
                 $recipients[$list_email][] = $email;
             }
             $recipients[$list_email.'_whitelist'] = $listvars['whitelist'];
-    }
+        }
     }
     return $recipients;
 }
+
 add_shortcode('wp4t_consolidated_forwarders_test','wp4t_consolidated_forwarders_test');
 function wp4t_consolidated_forwarders_test() {
-$forwarders = wpt_get_consolidated_forwarders(109,'op','toastmost.org');
-return '<pre>'.var_export($forwarders,true).'</pre>';   
+    $forwarders = wpt_get_consolidated_forwarders(109,'op','toastmost.org');
+    return '<pre>'.esc_html(var_export($forwarders,true)).'</pre>';   
 }
+
 add_filter('rsvpmail_email_match','wp4t_rsvpemail_match_findaclub',10,4);
 function wp4t_rsvpemail_match_findaclub($to,$from,$breakdown,$emailobj) {
     rsvpmaker_testlog('findaclub_to',$to);
     rsvpmaker_testlog('findaclub_breakdown',$breakdown);
-    //preg_match('/[a-zA-Z0-9_\-\.]+@[a-zA-Z0-9_\-]+?\.[a-zA-Z_\-]{2,20}/',$emailobj->HtmlBody,$fcmatch);
-    //match non-traditional email, patterns like .co.uk
     preg_match('/[a-zA-Z0-9_\-\.]+@[a-zA-Z0-9_\-\.]+/',$emailobj->HtmlBody,$fcmatch);
     rsvpmaker_testlog('findaclub_matches',$fcmatch);
     rsvpmaker_testlog('findaclub_contact',$fcmatch[0]); 
@@ -1757,17 +1749,16 @@ function wp4t_rsvpemail_match_findaclub($to,$from,$breakdown,$emailobj) {
         if(strpos($from,'asecamp@toastmasters.org'))
             $to = $prefix.'basecamp@'.$breakdown['domain'];
     }
-    //if(strpos($from,'toastmasters.org') && strpos($emailobj->Subject,'prospective')) {
     if(strpos($emailobj->Subject,'prospective member')) {
         rsvpmaker_testlog('clubleads-message-to',$fcmatch[0]);
         if(!empty($fcmatch[0])) {
             rsvpmaker_testlog('clubleads-message-triggered',$fcmatch[0]);
-            //active version as of June 2024
             wpt_email_handler_autoresponder ($fcmatch[0], $from, $breakdown['blog_id']);
         }
     }
     return $to;
 }
+
 add_action('profile_update','wpt_delete_forwarding_transient');
 add_action('add_user_to_blog','wpt_delete_forwarding_transient');
 function wpt_delete_forwarding_transient() {
@@ -1777,6 +1768,7 @@ function wpt_delete_forwarding_transient() {
     if(is_multisite())
         restore_current_blog();
 }
+
 add_filter('rsvpmail_post_for_email','wpt_post_for_email');
 function wpt_post_for_email($epost) {
     global $email_context,$post;
@@ -1796,8 +1788,9 @@ function wpt_post_for_email($epost) {
     $post = $backup;
     return $epost;
 }
+
 function toastmasters_officer_single( $atts ) {
-	$title                          = ( isset( $atts['title'] ) ) ? $atts['title'] : 'VP of Education';
+	$title                          = ( isset( $atts['title'] ) ) ? sanitize_text_field($atts['title']) : 'VP of Education';
 	$wp4toastmasters_officer_ids    = get_option( 'wp4toastmasters_officer_ids' );
 	$wp4toastmasters_officer_titles = get_option( 'wp4toastmasters_officer_titles' );
 	$index                          = array_search( $title, $wp4toastmasters_officer_titles );
@@ -1808,20 +1801,21 @@ function toastmasters_officer_single( $atts ) {
 	$contact = '';
 	if ( $officer_id ) {
 		$userdata                       = get_userdata( $officer_id );
-		$contactmethods['home_phone']   = __( 'Home Phone', 'rsvpmaker-for-toastmasters' );
-		$contactmethods['work_phone']   = __( 'Work Phone', 'rsvpmaker-for-toastmasters' );
-		$contactmethods['mobile_phone'] = __( 'Mobile Phone', 'rsvpmaker-for-toastmasters' );
-		$contactmethods['user_email']   = __( 'Email', 'rsvpmaker-for-toastmasters' );
-		$contact                        = '<div><strong>' . $title . ': ' . $userdata->first_name . ' ' . $userdata->last_name . '</strong></div>';
+		$contactmethods['home_phone']   = esc_html__( 'Home Phone', 'rsvpmaker-for-toastmasters' );
+		$contactmethods['work_phone']   = esc_html__( 'Work Phone', 'rsvpmaker-for-toastmasters' );
+		$contactmethods['mobile_phone'] = esc_html__( 'Mobile Phone', 'rsvpmaker-for-toastmasters' );
+		$contactmethods['user_email']   = esc_html__( 'Email', 'rsvpmaker-for-toastmasters' );
+		$contact                        = '<div><strong>' . esc_html($title) . ': ' . esc_html($userdata->first_name) . ' ' . esc_html($userdata->last_name) . '</strong></div>';
 		foreach ( $contactmethods as $name => $value ) {
 			if ( strpos( $name, 'phone' ) && ! empty( $userdata->$name ) ) {
-				$contact .= sprintf( "<div>%s: %s</div>\n", $value, $userdata->$name );
+				$contact .= sprintf( "<div>%s: %s</div>\n", esc_html($value), esc_html($userdata->$name) );
 			}
 		}
-		$contact .= sprintf( '<div>' . __( 'Email', 'rsvpmaker-for-toastmasters' ) . ': <a href="mailto:%s">%s</a></div>' . "\n", $userdata->user_email, $userdata->user_email );
+		$contact .= sprintf( '<div>' . esc_html__( 'Email', 'rsvpmaker-for-toastmasters' ) . ': <a href="mailto:%s">%s</a></div>' . "\n", esc_attr($userdata->user_email), esc_html($userdata->user_email) );
 	}
 	return $contact;
 }
+
 function toastmasters_officer_email_by_title( $title, $site_id = 0 ) {
 	$wp4toastmasters_officer_ids    = ($site_id) ? get_blog_option( $site_id, 'wp4toastmasters_officer_ids' ) : get_option( 'wp4toastmasters_officer_ids' );
 	$wp4toastmasters_officer_titles = ($site_id) ? get_blog_option( $site_id,'wp4toastmasters_officer_titles' ) : get_option( 'wp4toastmasters_officer_titles' );
@@ -1841,11 +1835,13 @@ function toastmasters_officer_email_by_title( $title, $site_id = 0 ) {
 		return $userdata->user_email;
 	}
 }
+
 function toastmasters_officer_email_array( $site_id = 0 ) {
 	$wp4toastmasters_officer_ids    = ($site_id) ? get_blog_option( $site_id, 'wp4toastmasters_officer_ids' ) : get_option( 'wp4toastmasters_officer_ids' );
 	$wp4toastmasters_officer_titles = ($site_id) ? get_blog_option( $site_id,'wp4toastmasters_officer_titles' ) : get_option( 'wp4toastmasters_officer_titles' );
 	$wp4toastmasters_officer_slugs = ($site_id) ? get_blog_option( $site_id,'wp4toastmasters_officer_slugs' ) : get_option( 'wp4toastmasters_officer_slugs' );
 	$dp = wpt_domain_prefix($site_id);
+    $officer_emails = array();
     if(is_array($wp4toastmasters_officer_ids))
 	foreach($wp4toastmasters_officer_ids as $index => $id) {
 		if(!$id)
@@ -1860,8 +1856,6 @@ function toastmasters_officer_email_array( $site_id = 0 ) {
 	$officer_emails[$dp['prefix'].'info@'.$dp['domain']] = $officer_emails[$dp['prefix'].'admin@'.$dp['domain']];
 	return $officer_emails;
 }
-
-//$mail = apply_filters('rsvpmailer_mail',$mail);
 
 add_filter('rsvpmailer_mail','wpt_check_local_forwarders',10,1);
 function wpt_check_local_forwarders($mail) {
@@ -1879,13 +1873,13 @@ function wpt_flattened_forwarders($site_id = 0, $inloop = false) {
     $dp = wpt_domain_prefix($site_id);
 	$officer_emails = toastmasters_officer_email_array($site_id);
     if(isset($_GET['debug']))
-        printf('<p>officer emails for site %s</p><pre>%s</pre>',$site_id,var_export($officer_emails,true));
+        printf('<p>officer emails for site %s</p><pre>%s</pre>', esc_html($site_id), esc_html(var_export($officer_emails,true)));
 	foreach($officer_emails as $key => $value) {
 		$forwarders[$key] = array($value);
 	}
     $wpt_email_handler_custom_forwarders = ($site_id) ? get_blog_option($site_id,'custom_forwarders') : get_option('custom_forwarders');
     if(isset($_GET['debug']))
-        printf('<p>custom forwarders for site %s</p><pre>%s</pre>',$site_id,var_export($wpt_email_handler_custom_forwarders,true));
+        printf('<p>custom forwarders for site %s</p><pre>%s</pre>', esc_html($site_id), esc_html(var_export($wpt_email_handler_custom_forwarders,true)));
     if(empty($wpt_email_handler_custom_forwarders))
         $wpt_email_handler_custom_forwarders = array();
     foreach($wpt_email_handler_custom_forwarders as $forwarder => $targets) 
@@ -1902,21 +1896,9 @@ function wpt_flattened_forwarders($site_id = 0, $inloop = false) {
                 $target = $officer_emails[$target];
             }
             if(empty($forwarders[$forwarder]) || !in_array($target,$forwarders[$forwarder]))
-            $forwarders[$forwarder][] = $target;
+                $forwarders[$forwarder][] = $target;
         }
     }
-
-        /*
-        $members = wp4t_get_club_members();
-        if(is_array($members)) {
-            foreach($members as $member) {
-                if(!empty($member->user_email) && !strpos($member->user_email,'example.com')) {
-                    $email = strtolower($member->user_email);
-                    $forwarders[preg_replace('/[^a-z0-9]+/','_',$member->user_login).'@'.$dp['domain']][] = $email;
-                }
-            }
-        }
-        */
     if($site_id)
         update_blog_option($site_id,'flattened_forwarders',$forwarders);
     else
@@ -1924,10 +1906,10 @@ function wpt_flattened_forwarders($site_id = 0, $inloop = false) {
 	return $forwarders;
 }
 
-add_action( 'admin_init', 'wpt_flattened_email_change' );//will detect change of admin_email and update forwarders
+add_action( 'admin_init', 'wpt_flattened_email_change' );
 add_action('wpt_flattened_email_change', 'wpt_flattened_email_change_run');
 function wpt_flattened_email_change() {
-    if(isset($_GET['adminhash']))//user followed link to confirm change
+    if(isset($_GET['adminhash']))
         wp_schedule_single_event(strtotime("+2 minutes"), 'wpt_flattened_email_change');
 }
 function wpt_flattened_email_change_run() {
@@ -1942,25 +1924,25 @@ function wpt_all_flattened_forwarders() {
         if(!is_array($forwarders))
              $forwarders = array();
         if(empty($forwarders)) {
-            $forwarders = wpt_flattened_forwarders(1, true);//whether or not it's public
+            $forwarders = wpt_flattened_forwarders(1, true);
             $sites = get_sites(array('public' => 1, 'limit' => 1000, 'number' => 1000));
             foreach($sites as $site) {
                 if($site->blog_id == 1)
                     continue;
                 $local_forwarders = wpt_flattened_forwarders($site->blog_id, true);
                 if(isset($_GET['debug'])) {
-                printf('<p>checking site %s</p><pre>',$site->blog_id);
-                print_r($local_forwarders);
-                echo '</pre>';
+                    printf('<p>checking site %s</p><pre>', esc_html($site->blog_id));
+                    echo esc_html(print_r($local_forwarders, true));
+                    echo '</pre>';
                 }
                 $forwarders = array_merge($forwarders,$local_forwarders);
                 if(isset($_GET['debug'])) {
-                echo '<pre> forwarders after merge'."\n";
-                print_r($forwarders);
-                echo '</pre>';                    
+                    echo '<pre> forwarders after merge'."\n";
+                    echo esc_html(print_r($forwarders, true));
+                    echo '</pre>';                    
                 }
                 if(isset($_GET['debug']))
-                    printf('<p><strong>added %s forwarders from %s</strong></p><pre>%s</pre>',sizeof($local_forwarders),$site->domain,var_export($local_forwarders,true));
+                    printf('<p><strong>added %s forwarders from %s</strong></p><pre>%s</pre>', esc_html(sizeof($local_forwarders)), esc_html($site->domain), esc_html(var_export($local_forwarders,true)));
             }
             set_transient('all_flattened_forwarders',$forwarders, HOUR_IN_SECONDS);
             restore_current_blog();
@@ -1969,7 +1951,7 @@ function wpt_all_flattened_forwarders() {
     else 
         $forwarders = wpt_flattened_forwarders();
     if(isset($_GET['debug']))
-        printf('<p>Total flattened forwarders %s</p><pre>%s</pre>',sizeof($forwarders),var_export($forwarders,true));
+        printf('<p>Total flattened forwarders %s</p><pre>%s</pre>', esc_html(sizeof($forwarders)), esc_html(var_export($forwarders,true)));
     return $forwarders;
 }
 

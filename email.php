@@ -97,14 +97,14 @@ function wpt_email_tod($meeting_hours = 0) {
 	$message .= '<p>'.sprintf(__( 'You can view the full agenda here: <a href="%s">%s</a>.', 'rsvpmaker-for-toastmasters' ), get_permalink( $next->ID ) .'?show_agenda=1', get_permalink( $next->ID ) .'?show_agenda=1').'</p>';
 	$message .= "<p>This meeting is $hours_away hours away</p>";
 	if(!empty($mail)) {
-			$subject = sprintf( __( 'Speakers and Introductions for %s %s', 'rsvpmaker-for-toastmasters' ), $next->post_title, rsvpmaker_date($rsvp_options['short_date'],$next->ts_start ));
+			$subject = sprintf( esc_html__( 'Speakers and Introductions for %s %s', 'rsvpmaker-for-toastmasters' ), $next->post_title, rsvpmaker_date($rsvp_options['short_date'],$next->ts_start ));
 			$mail['from']     = get_option( 'admin_email' );
 			$mail['fromname'] = get_bloginfo( 'name' );
 			$mail['subject']  = $subject;
 			$mail['html']     = "<html>\n<body>\n" . wpautop( $message ) . "\n</body></html>";
 			if(isset($_GET['test_email']))
 				wp4t_awemailer( $mail );
-			printf('<p>tod %s vpe %s</p>',$todemail,$vpe_email);
+			printf('<p>tod %s vpe %s</p>', esc_html($todemail), esc_html($vpe_email));
 	}
 }
 /*
@@ -184,7 +184,7 @@ function wp4t_email_with_without_role( $meeting_hours, $test = false ) {
 	$ical_sent = get_post_meta( $next->ID, '_ical_sent', true );
 	if(empty($ical_sent))
 		update_post_meta( $next->ID, '_ical_sent', true );
-	$ical_message = sprintf( __( "<p>Here is the agenda for the meeting on %s</p>.\n\n<p>%s <a href=\"%s\">%s</a></p>\n\n<p>View agenda: <a href=\"%s\">%s</a></p>\n\n", 'rsvpmaker-for-toastmasters' ), $date, __( 'Sign up', 'rsvpmaker-for-toastmasters' ), $permalink, $permalink, $permalink.'?show_agenda=1', $permalink.'?show_agenda=1' );
+	$ical_message = sprintf( esc_html__( "<p>Here is the agenda for the meeting on %s</p>.\n\n<p>%s <a href=\"%s\">%s</a></p>\n\n<p>View agenda: <a href=\"%s\">%s</a></p>\n\n", 'rsvpmaker-for-toastmasters' ), $date, esc_html__( 'Sign up', 'rsvpmaker-for-toastmasters' ), $permalink, $permalink, $permalink.'?show_agenda=1', $permalink.'?show_agenda=1' );
 	$ical_message .= get_option('wpt_ical_message');
 
 	$log = array(
@@ -237,7 +237,7 @@ function wp4t_email_with_without_role( $meeting_hours, $test = false ) {
 						}
 					}
 				}
-				$description_page = $role_page_id ? sprintf( ' <a href="%s">%s</a>', esc_url( get_permalink( $role_page_id ) ), __( 'Role Description', 'rsvpmaker-for-toastmasters' ) ) : '';
+				$description_page = $role_page_id ? sprintf( ' <a href="%s">%s</a>', esc_url( get_permalink( $role_page_id ) ), esc_html__( 'Role Description', 'rsvpmaker-for-toastmasters' ) ) : '';
 				if ( $description_page ) {
 					$log['role_link_found']++;
 				} else {
@@ -454,7 +454,7 @@ function wp4t_reminder_log_admin_screen() {
 		if ( ! empty( $meeting->date ) ) {
 			echo '<p><strong>' . esc_html__( 'Date:', 'rsvpmaker-for-toastmasters' ) . '</strong> ' . esc_html( $meeting->date ) . '</p>';
 		}
-		echo wp4t_reminder_log_report( $meeting_id );
+		echo wp_kses_post( wp4t_reminder_log_report( $meeting_id ) );
 	}
 	echo '</div>';
 }
@@ -483,7 +483,7 @@ function rsvptoast_email( $postdata, $rsvp_html, $rsvp_text ) {
 		$sql    = 'SELECT email FROM `' . $wpdb->prefix . 'users_archive` WHERE `' . $wpdb->prefix . 'users_archive`.guest AND user_id=0 ORDER BY updated DESC'; // limit?
 		$guests = $wpdb->get_results( $sql );
 		if ( ! empty( $guests ) ) {
-			printf( '<p>Sending to %s guests</p>', sizeof( $guests ) );
+			printf( '<p>Sending to %d guests</p>', (int) sizeof( $guests ) );
 			foreach ( $guests as $guest ) {
 				// printf('<div>Guest %s</div>',$guest->email);
 				if ( is_array( $unsub ) && in_array( strtolower( $guest->email ), $unsub ) ) {
@@ -494,8 +494,8 @@ function rsvptoast_email( $postdata, $rsvp_html, $rsvp_text ) {
 				$mail['from']     = ( isset( $_POST['user_email'] ) ) ? $current_user->user_email : sanitize_text_field($_POST['from_email']);
 				$mail['fromname'] = sanitize_text_field(stripslashes( $_POST['from_name'] ));
 				$mail['subject']  = sanitize_text_field(stripslashes( $_POST['subject'] ));
-				$mail['html']     = rsvpmaker_personalize_email( $rsvp_html, $mail['to'], __( 'This message was sent to you as a guest of ', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
-				$mail['text']     = rsvpmaker_personalize_email( $rsvp_text, $mail['to'], __( 'This message was sent to you as a guest of', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
+				$mail['html']     = rsvpmaker_personalize_email( $rsvp_html, $mail['to'], esc_html__( 'This message was sent to you as a guest of ', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
+				$mail['text']     = rsvpmaker_personalize_email( $rsvp_text, $mail['to'], esc_html__( 'This message was sent to you as a guest of', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
 				$result           = rsvpmailer( $mail );
 			}
 		} // end db lookup
@@ -504,7 +504,7 @@ function rsvptoast_email( $postdata, $rsvp_html, $rsvp_text ) {
 		// former members
 		$exes = wpt_get_former_member_emails();
 		if ( ! empty( $exes ) ) {
-			printf( '<p>Sending to %s former members</p>', sizeof( $exes ) );
+			printf( '<p>Sending to %d former members</p>', (int) sizeof( $exes ) );
 			foreach ( $exes as $ex ) {
 				if ( is_array( $unsub ) && in_array( strtolower( $ex->email ), $unsub ) ) {
 					$unsubscribed[] = $ex->email;
@@ -514,16 +514,16 @@ function rsvptoast_email( $postdata, $rsvp_html, $rsvp_text ) {
 				$mail['from']     = ( isset( $_POST['user_email'] ) ) ? $current_user->user_email : sanitize_text_field($_POST['from_email']);
 				$mail['fromname'] = sanitize_text_field(stripslashes( $_POST['from_name'] ));
 				$mail['subject']  = sanitize_text_field(stripslashes( $_POST['subject'] ));
-				$mail['html']     = rsvpmaker_personalize_email( $rsvp_html, $mail['to'], __( 'This message was sent to you as a guest of ', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
-				$mail['text']     = rsvpmaker_personalize_email( $rsvp_text, $mail['to'], __( 'This message was sent to you as a guest of', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
+				$mail['html']     = rsvpmaker_personalize_email( $rsvp_html, $mail['to'], esc_html__( 'This message was sent to you as a guest of ', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
+				$mail['text']     = rsvpmaker_personalize_email( $rsvp_text, $mail['to'], esc_html__( 'This message was sent to you as a guest of', 'rsvpmaker' ) . ' ' . sanitize_text_field($_SERVER['SERVER_NAME']) );
 				$result           = rsvpmailer( $mail );
 			}
 		} // end db lookup
 	}
 }
 add_action( 'rsvpmaker_email_send_ui_submit', 'rsvptoast_email', 10, 3 );
-function rsvptoast_email_ui() { ?><div><input type="checkbox" name="guests" value="1"> <?php _e( 'Guests', 'rsvpmaker' ); ?> </div>
-<div><input type="checkbox" name="ex" value="1"> <?php _e( 'Former Members', 'rsvpmaker' ); ?> </div><?php }
+function rsvptoast_email_ui() { ?><div><input type="checkbox" name="guests" value="1"> <?php esc_html_e( 'Guests', 'rsvpmaker' ); ?> </div>
+<div><input type="checkbox" name="ex" value="1"> <?php esc_html_e( 'Former Members', 'rsvpmaker' ); ?> </div><?php }
 add_action( 'rsvpmaker_email_send_ui_options', 'rsvptoast_email_ui' );
 function toastmasters_rsvpmailer_rule( $content, $email, $message_type ) {
 	if ( empty( $message_type ) ) {
@@ -561,8 +561,8 @@ function wp4t_intro_notification( $post_id, $actiontext, $user_id, $field = '', 
 		$date     = rsvpmaker_date( $rsvp_options['short_date'], $t );
 		$userdata = get_userdata( $toastmaster );
 		$url      = get_permalink( $post_id );
-		$subject = $speaker->first_name . ' ' . $speaker->last_name . ' ' . __( 'Speech Intro for', 'rsvpmaker-for-toastmasters' ) . ' ' . $date;
-		$message = $speaker->first_name . ' ' . $speaker->last_name . ' ' . __( 'Speech for', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . $url . '">' . $date . "</a>\n\n" . $manual . "\n\n" . $title . "\n\n" . $actiontext;
+		$subject = $speaker->first_name . ' ' . $speaker->last_name . ' ' . esc_html__( 'Speech Intro for', 'rsvpmaker-for-toastmasters' ) . ' ' . $date;
+		$message = $speaker->first_name . ' ' . $speaker->last_name . ' ' . esc_html__( 'Speech for', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . $url . '">' . $date . "</a>\n\n" . $manual . "\n\n" . $title . "\n\n" . $actiontext;
 		$toastmaster_email = $userdata->user_email;
 		$message          .= "\n\nThis is an automated message. Replies will be sent to " . $speaker->user_email;
 		$mail['subject']   = substr( strip_tags( $subject ), 0, 100 );
@@ -593,7 +593,7 @@ function wp4t_editor_signup_notification( $post_id, $user_id, $role, $manual = '
 	if ( $project ) {
 		$project = wp4t_get_project_text( $project );
 	}
-	$subject = $message = sprintf( __( 'Your role: %1$s for %2$s %3$s', 'rsvpmaker-for-toastmasters' ), wp4t_clean_role( $role ), $meetingdate, get_bloginfo( 'name' ) );
+	$subject = $message = sprintf( esc_html__( 'Your role: %1$s for %2$s %3$s', 'rsvpmaker-for-toastmasters' ), wp4t_clean_role( $role ), $meetingdate, get_bloginfo( 'name' ) );
 		$message .= "\n\n";
 	if ( strpos( $role, 'peaker' ) ) {
 		$message .= sprintf(
@@ -605,11 +605,11 @@ Title: %s',
 			$title
 		);
 		if ( ! $project ) {
-			$message .= "\n\n" . __( 'Please sign into the website to add speech project details, particularly if the speech project will require more than the default 7 minutes on the agenda.', 'rsvpmaker-for-toastmasters' );
-			$subject .= ' (' . __( 'Please add project/timing', 'rsvpmaker-for-toastmasters' ) . ')';
+			$message .= "\n\n" . esc_html__( 'Please sign into the website to add speech project details, particularly if the speech project will require more than the default 7 minutes on the agenda.', 'rsvpmaker-for-toastmasters' );
+			$subject .= ' (' . esc_html__( 'Please add project/timing', 'rsvpmaker-for-toastmasters' ) . ')';
 		}
 	}
-		$message .= "\n\n" . __( 'If this information is not correct, or if you cannot attend on this date, please let us know as soon as possible.', 'rsvpmaker-for-toastmasters' );
+		$message .= "\n\n" . esc_html__( 'If this information is not correct, or if you cannot attend on this date, please let us know as soon as possible.', 'rsvpmaker-for-toastmasters' );
 		$meeting_leader = get_post_meta( $post_id, 'meeting_leader', true );
 	if ( empty( $meeting_leader ) ) {
 		$meeting_leader = '_Toastmaster_of_the_Day_1';
@@ -647,7 +647,7 @@ function wp4t_tm_recommend_send( $name, $value, $permalink, $count, $post_id, $e
 		$date     = rsvpmaker_date( $rsvp_options['long_date'], get_rsvpmaker_timestamp( $post_id ) );
 		$neatname = trim( preg_replace( '/[_\-0-9]/', ' ', $name ) );
 		$user     = get_userdata( $editor_id );
-		$msg      = sprintf( '<p>Toastmaster %s %s %s %s %s %s</p>', $user->first_name, $user->last_name, __( 'has recomended you for the role of', 'rsvpmaker-for-toastmasters' ), $neatname, __( 'for', 'rsvpmaker-for-toastmasters' ), $date );
+		$msg      = sprintf( '<p>Toastmaster %s %s %s %s %s %s</p>', $user->first_name, $user->last_name, esc_html__( 'has recomended you for the role of', 'rsvpmaker-for-toastmasters' ), $neatname, esc_html__( 'for', 'rsvpmaker-for-toastmasters' ), $date );
 		$member   = get_userdata( $value );
 		$email    = $member->user_email;
 		$hash     = wp4t_recommend_hash( $name, $value, $post_id );
@@ -660,9 +660,9 @@ function wp4t_tm_recommend_send( $name, $value, $permalink, $count, $post_id, $e
 			),
 			$permalink
 		);
-		$msg .= sprintf( "\n\n" . __( '<p>Click here to <a href="%s">ACCEPT</a> (no password required if you act before someone else takes this role)</p>', 'rsvpmaker-for-toastmasters' ), $url );
+		$msg .= sprintf( "\n\n" . esc_html__( '<p>Click here to <a href="%s">ACCEPT</a> (no password required if you act before someone else takes this role)</p>', 'rsvpmaker-for-toastmasters' ), $url );
 	if ( ! empty( $_POST['editor_suggest_note'][ $name ] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
-		$msg .= "\n\n<p><b>" . __( 'Note from', 'rsvpmaker-for-toastmasters' ) . ' ' . $user->first_name . ' ' . $user->last_name . ': </b>' . wp_kses_post(stripslashes( $_POST['editor_suggest_note'][ $name ]) ) . '</p>';
+		$msg .= "\n\n<p><b>" . esc_html__( 'Note from', 'rsvpmaker-for-toastmasters' ) . ' ' . $user->first_name . ' ' . $user->last_name . ': </b>' . wp_kses_post(stripslashes( $_POST['editor_suggest_note'][ $name ]) ) . '</p>';
 	}
 		$mail['html']     = $msg;
 		$mail['to']       = $email;
@@ -671,7 +671,7 @@ function wp4t_tm_recommend_send( $name, $value, $permalink, $count, $post_id, $e
 		$mail['fromname'] = $user->first_name . ' ' . $user->last_name;
 		$mail['subject']  = 'You have been recommended for the role of ' . $neatname . ' on ' . $date;
 		wp4t_awemailer( $mail );
-		$msg = '<div style="background-color: #eee; border: thin solid #000; padding: 5px; margin-5px;">' . $msg . '<p><em>' . __( 'Recommendation sent by email to', 'rsvpmaker-for-toastmasters' ) . ' <b>' . $email . '</b></em></p></div>';
+		$msg = '<div style="background-color: #eee; border: thin solid #000; padding: 5px; margin-5px;">' . $msg . '<p><em>' . esc_html__( 'Recommendation sent by email to', 'rsvpmaker-for-toastmasters' ) . ' <b>' . $email . '</b></em></p></div>';
 		add_post_meta( $post_id, '_activity_editor', $user->first_name . ' ' . $user->last_name . ' recommended ' . $member->first_name . ' ' . $member->last_name . ' for ' . $neatname . ' on ' . $date . ', email sent to ' . $email );
 		update_option( '_tm_updates_logged', strtotime( '+ 2 minutes' ) );
 }
@@ -754,7 +754,7 @@ $header .= '</head>
 	if ( $open ) {
 		if(isset($_GET['debug']))
 			$output .= var_export($open, true);
-		$output .= '<h3>' . __( 'Open Roles', 'rsvpmaker-for-toastmasters' ) . "</h3>\n<p>";
+		$output .= '<h3>' . esc_html__( 'Open Roles', 'rsvpmaker-for-toastmasters' ) . "</h3>\n<p>";
 		foreach ( $open as $role => $count ) {
 			$output .= wp4t_role($role);
 			if ( $count > 1 ) {
@@ -763,7 +763,7 @@ $header .= '</head>
 			$output   .= "<br />\n";
 			$openings += $count;
 		}
-		$output .= "</p>\n<p>" . __( 'Sign up at', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . $permalink . '">' . $permalink . "</a></p>\n<p>" . __( 'Forgot your password?', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . site_url( '/wp-login.php?action=lostpassword' ) . '">' . __( 'Reset your password here', 'rsvpmaker-for-toastmasters' ) . "</a></p>\n<h3>" . __( 'Roster', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+		$output .= "</p>\n<p>" . esc_html__( 'Sign up at', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . $permalink . '">' . $permalink . "</a></p>\n<p>" . esc_html__( 'Forgot your password?', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . site_url( '/wp-login.php?action=lostpassword' ) . '">' . esc_html__( 'Reset your password here', 'rsvpmaker-for-toastmasters' ) . "</a></p>\n<h3>" . esc_html__( 'Roster', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	}
 	// print_r($open);
 	$output .= $content;
@@ -778,13 +778,13 @@ $header .= '</head>
 	}
 	if(!empty($request_vars)) {
 	$send = $request_vars['send'];
-		echo 'send: '.$send;
+		echo 'send: ' . esc_html( $send );
 		if ( ('test' == $send ) && ! empty( $request_vars['testto'] ) ) {
 			$mail['to'] = sanitize_text_field($request_vars['testto']);
-			printf('<p>Sending to %s</p>',$mail['to']);
+			printf('<p>Sending to %s</p>', esc_html( $mail['to'] ));
 		} elseif('members' == $send) {
 			$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
-			printf('<p>Sending to %s members</p>',sizeof($blogusers));
+			printf('<p>Sending to %d members</p>', (int) sizeof($blogusers));
 			foreach ( $blogusers as $user ) {
 				// print_r($user);
 				$emails[] = $user->user_email;
@@ -792,11 +792,11 @@ $header .= '</head>
 		}
 		elseif('members_without' == $send) {
 			$emails = wpt_get_norole_email($post->ID);
-			printf('<p>Sending to %s members <em>without a role</em></p>',sizeof($emails));
+			printf('<p>Sending to %d members <em>without a role</em></p>', (int) sizeof($emails));
 		}
 		elseif('officers' == $send) {
 			$emails = wpt_get_officer_emails();
-			printf('<p>Sending to %s officers</p>',sizeof($emails));
+			printf('<p>Sending to %d officers</p>', (int) sizeof($emails));
 		}
 		else {
 			echo 'no match for $send';
@@ -813,24 +813,24 @@ if ( isset( $emails ) && is_array( $emails ) ) {
 		echo '<p>';
 		foreach($emails as $email) {
 			if($problem = rsvpmail_is_problem($email)) {
-				echo ' Skipping <span style="color:red">'.$problem.'</span> ';
+				echo ' Skipping <span style="color:red">'.esc_html($problem).'</span> ';
 				continue;
 			}
 			$mail['to'] = $email;
-			printf('Sending to %s ',$mail['to']);
+			printf('Sending to %s ', esc_html($mail['to']));
 			rsvpmailer($mail);
 		}
 		echo '</p>';		
 		} else {
-			echo wp4t_awemailer( $mail );
+			echo esc_html( wp4t_awemailer( $mail ) );
 		}
 		// output without form
 		$output = $header . $output . '</body></html>';
 	} elseif ( ! $scheduled ) {
 		if('rsvpmaker' == $post->post_type) {
-			$subject = __( 'Agenda for', 'rsvpmaker-for-toastmasters' ) . ' ' . $date;
+			$subject = esc_html__( 'Agenda for', 'rsvpmaker-for-toastmasters' ) . ' ' . $date;
 			if ( $openings ) {
-				$subject .= ' (' . $openings . ' ' . __( 'open roles', 'rsvpmaker-for-toastmasters' ) . ')';
+				$subject .= ' (' . $openings . ' ' . esc_html__( 'open roles', 'rsvpmaker-for-toastmasters' ) . ')';
 			}
 			$subject = get_bloginfo( 'name' ) . ' ' . $subject;	
 		}
@@ -861,19 +861,19 @@ if ( isset( $emails ) && is_array( $emails ) ) {
 	}	
 	</script>
 	<p>Use the form below to send the agenda as shown below with a note and the subject line of your choice. Alternatively, you can use the '.wp4t_club_member_mailto($subject, $shortmessage).' link to send to the members by BCC from your own email client.</p>
-	<h3>' . __( 'Add a Note (optional)', 'rsvpmaker-for-toastmasters' ) . '</h3>
-	<p>' . __( 'Your note will be emailed along with the details shown below.','rsvpmaker-for-toastmasters').'</p><p>'.__('You can also change the subject line. For example, when emailing the agenda you may want to emphasize the roles you need filled or special plans for a meeting (such as a contest).', 'rsvpmaker-for-toastmasters' ) . '</p>
+	<h3>' . esc_html__( 'Add a Note (optional)', 'rsvpmaker-for-toastmasters' ) . '</h3>
+	<p>' . esc_html__( 'Your note will be emailed along with the details shown below.','rsvpmaker-for-toastmasters').'</p><p>'.__('You can also change the subject line. For example, when emailing the agenda you may want to emphasize the roles you need filled or special plans for a meeting (such as a contest).', 'rsvpmaker-for-toastmasters' ) . '</p>
 	<form method="post" action="' . $permalink . 'email_agenda=1">
 	From: <input type="radio" name="fromname" value="1" '.(($from_preference) ? 'checked="checked"' : '') .' /> '.$current_user->display_name. ' via ' .get_bloginfo( 'name' ) .'<input type="radio" name="fromname" value="0" '.(($from_preference) ? '': 'checked="checked"') .' /> '. get_bloginfo( 'name' ) . ' / ' . $current_user->display_name .'<br />
 	Subject: <input type="text" name="subject" value="' . $subject . '" size="60"><br />
 <textarea name="note" rows="5" cols="80"></textarea><br />
-Send to <input type="radio" name="send" value="members" checked="checked" > ' . __( 'all members', 'rsvpmaker-for-toastmasters' ) . ' <input type="radio" name="send" value="members_without" > ' . __( 'members without a role', 'rsvpmaker-for-toastmasters' ) . ' <input type="radio" name="send" value="officers"  > ' . __( 'officers', 'rsvpmaker-for-toastmasters' ) . '  <input id="sendtest" type="radio" name="send" value="test" > ' . __( 'this address', 'rsvpmaker-for-toastmasters' ) . ': <input type="text" id+"testto" onkeypress="checkTest()" name="testto" /><br />
+Send to <input type="radio" name="send" value="members" checked="checked" > ' . esc_html__( 'all members', 'rsvpmaker-for-toastmasters' ) . ' <input type="radio" name="send" value="members_without" > ' . esc_html__( 'members without a role', 'rsvpmaker-for-toastmasters' ) . ' <input type="radio" name="send" value="officers"  > ' . esc_html__( 'officers', 'rsvpmaker-for-toastmasters' ) . '  <input id="sendtest" type="radio" name="send" value="test" > ' . esc_html__( 'this address', 'rsvpmaker-for-toastmasters' ) . ': <input type="text" id+"testto" onkeypress="checkTest()" name="testto" /><br />
 <input type="submit" value="Send" />
 ' . rsvpmaker_nonce('return'). $role_only. '
 </form>';
 		$output = $header . $mailform . $output.'</body></html>';
 	}
-	echo $output;
+	echo wp_kses( $output, dcarr_kses_form() );
 	exit();
 }
 function wp4t_backup_speaker_notify( $assigned, $post_id = null ) {
@@ -898,11 +898,11 @@ function wp4t_backup_speaker_notify( $assigned, $post_id = null ) {
 		$leader_email = get_option( 'admin_email' );
 	}
 			$speakerdata     = get_userdata( $assigned );
-			$subject         = $message = sprintf( '%s %s ', $speakerdata->first_name, $speakerdata->last_name ) . __( 'now scheduled to speak on', 'rsvpmaker-for-toastmasters' ) . ' ' . $meetingdate;
+			$subject         = $message = sprintf( '%s %s ', $speakerdata->first_name, $speakerdata->last_name ) . esc_html__( 'now scheduled to speak on', 'rsvpmaker-for-toastmasters' ) . ' ' . $meetingdate;
 			$url             = rsvpmaker_permalink_query( $post_id );
 			$mail['subject'] = substr( strip_tags( $subject ), 0, 100 );
-			$message        .= "\n\n" . __( 'Backup speaker promoted to speaker following a cancellation.', 'rsvpmaker-for-toastmasters' );
-			$footer = "\n\n" . __( 'This is an automated message. Replies will be sent to', 'rsvpmaker-for-toastmasters' ) . ' ' . $leader_email;
+			$message        .= "\n\n" . esc_html__( 'Backup speaker promoted to speaker following a cancellation.', 'rsvpmaker-for-toastmasters' );
+			$footer = "\n\n" . esc_html__( 'This is an automated message. Replies will be sent to', 'rsvpmaker-for-toastmasters' ) . ' ' . $leader_email;
 	if ( $toastmaster ) {
 		$footer .= ' Toastmaster of the Day ' . $tmdata->display_name;
 	}
@@ -954,7 +954,7 @@ function wp4t_tm_privacy_prompt() {
 	}
 	$members = wp4t_get_club_members();
 	$permission_given = $permission_denied = array();
-	printf('<form method="post" action="%s"><p><input type="checkbox" id="checkAll"> %s</p>',admin_url('users.php?page=wp4t_tm_privacy_prompt'),__('Check All','rsvpmaker-for-toastmasters'));
+	printf('<form method="post" action="%s"><p><input type="checkbox" id="checkAll"> %s</p>', esc_url( admin_url('users.php?page=wp4t_tm_privacy_prompt') ), esc_html__('Check All','rsvpmaker-for-toastmasters'));
 	foreach($members as $member) {
 		$capsemail = strtoupper($member->user_email);
 		/*
@@ -973,18 +973,18 @@ function wp4t_tm_privacy_prompt() {
 			$pending = 'permission pending';
 		elseif($pending == '2') {
 			$checkbox = sprintf('<input type="checkbox" name="prompt[]" value="%d"> Reset ',$member->ID);
-			$permission_denied[] = sprintf('<p>%s <strong>%s</strong></p>',$checkbox,$member->display_name);
+			$permission_denied[] = sprintf('<p>%s <strong>%s</strong></p>', wp_kses($checkbox, dcarr_kses_form()), esc_html($member->display_name));
 			continue;
 		}
-		printf('<p>%s <strong>%s</strong>: %s</p>',$checkbox,$member->display_name,$pending);	
+		printf('<p>%s <strong>%s</strong>: %s</p>', wp_kses($checkbox, dcarr_kses_form()), esc_html($member->display_name), esc_html($pending));	
 	}
 	submit_button();
 	echo '</form>';
 	if(!empty($permission_given))
-		printf('<p>%s %s</p>',__('Permission given','rsvpmaker-for-toastmasters'),implode(', ',$permission_given));
+		printf('<p>%s %s</p>', esc_html__('Permission given','rsvpmaker-for-toastmasters'), esc_html( implode(', ',$permission_given) ));
 	if(!empty($permission_denied)) {
-		printf('<form method="post" action="%s">',admin_url('users.php?page=wp4t_tm_privacy_prompt'));
-		printf('<p>%s %s</p>',__('Permission denied','rsvpmaker-for-toastmasters'),implode(', ',$permission_denied));
+		printf('<form method="post" action="%s">', esc_url( admin_url('users.php?page=wp4t_tm_privacy_prompt') ));
+		printf('<p>%s %s</p>', esc_html__('Permission denied','rsvpmaker-for-toastmasters'), wp_kses( implode(', ',$permission_denied), dcarr_kses_form() ));
 		submit_button();
 		echo '</form>';
 	}
@@ -1021,20 +1021,20 @@ if($pending == '')
 	if($return)
 		ob_start();
 	if(!$profile_form)
-		printf('<form method="post" action="%s" style="margin-bottom: 20px;">',admin_url('profile.php'));
-	$checked = ($current == '0') ? ' checked="checked" ' : '';
-	printf('<h1>%s</h1><p>%s</p>',__('Please set your club privacy preference.','rsvpmaker-for-toastmasters'),__('Allow club websites to send you email such as meeting notifications'));
-	printf('<p><input type="radio" name="tm_privacy_permission" value="0" %s> %s</p> ',$checked,__('Yes, give permission','rsvpmaker-for-toastmasters'));
-	$checked = ($current == '2') ? ' checked="checked" ' : '';
-	printf('<p><input type="radio" name="tm_privacy_permission" value="2" %s> %s</p> ',$checked,__('No, DENY permission','rsvpmaker-for-toastmasters'));
-	printf('<p>%s <a href="%s">%s</a></p>',__("Allow contact information to be shared with other members in the private"),admin_url('admin.php?page=contacts_list'),__('Member Directory','rsvpmaker-for-toastmasters'));
+		printf('<form method="post" action="%s" style="margin-bottom: 20px;">', esc_url( admin_url('profile.php') ));
+	$checked = checked( ( $current == '0' ), true, false );
+	printf('<h1>%s</h1><p>%s</p>', esc_html__('Please set your club privacy preference.','rsvpmaker-for-toastmasters'), esc_html__('Allow club websites to send you email such as meeting notifications'));
+	printf('<p><input type="radio" name="tm_privacy_permission" value="0" %s> %s</p> ', esc_attr($checked), esc_html__('Yes, give permission','rsvpmaker-for-toastmasters'));
+	$checked = checked( ( $current == '2' ), true, false );
+	printf('<p><input type="radio" name="tm_privacy_permission" value="2" %s> %s</p> ', esc_attr($checked), esc_html__('No, DENY permission','rsvpmaker-for-toastmasters'));
+	printf('<p>%s <a href="%s">%s</a></p>', esc_html__("Allow contact information to be shared with other members in the private"), esc_url( admin_url('admin.php?page=contacts_list') ), esc_html__('Member Directory','rsvpmaker-for-toastmasters'));
 	$current = get_user_meta($userdata->ID,'tm_directory_blocked',true);
-	$checked = ($current == '0') ? ' checked="checked" ' : '';
-	printf('<p><input type="radio" name="tm_directory_blocked" value="0" %s> %s</p> ',$checked,__('Yes, give permission','rsvpmaker-for-toastmasters'));
-	$checked = ($current) ? ' checked="checked" ' : '';
-	printf('<p><input type="radio" name="tm_directory_blocked" value="1" %s> %s</p> ',$checked,__('No, DENY permission','rsvpmaker-for-toastmasters'));
+	$checked = checked( ( $current == '0' ), true, false );
+	printf('<p><input type="radio" name="tm_directory_blocked" value="0" %s> %s</p> ', esc_attr($checked), esc_html__('Yes, give permission','rsvpmaker-for-toastmasters'));
+	$checked = checked( ( $current ), true, false );
+	printf('<p><input type="radio" name="tm_directory_blocked" value="1" %s> %s</p> ', esc_attr($checked), esc_html__('No, DENY permission','rsvpmaker-for-toastmasters'));
 	if(!$profile_form) {
-		echo '<button>'.__('Save Changes').'</button></form>';	
+		echo '<button>'.esc_html__('Save Changes').'</button></form>';	
 	}
 	if($return)
 		return ob_get_clean();
@@ -1045,7 +1045,7 @@ function wp4t_login_footer_tm_privacy() {
 	global $current_user;
 	if(isset($_GET['action']) && ($_GET['action'] == 'resetpass') )
 	{
-		printf('<p style="text-align:center; border: thin solid red"><strong>%s</strong> %s</p>',__('IMPORTANT','rsvpmaker-for-toastmasters'),__('If you are a new member, please log in to set your email and privacy preference.','rsvpmaker-for-toastmasters'));
+		printf('<p style="text-align:center; border: thin solid red"><strong>%s</strong> %s</p>', esc_html__('IMPORTANT','rsvpmaker-for-toastmasters'), esc_html__('If you are a new member, please log in to set your email and privacy preference.','rsvpmaker-for-toastmasters'));
 	}
 }
 function wp4t_club_member_mailto($subject = '', $body = '') {
@@ -1059,7 +1059,7 @@ function wp4t_club_member_mailto($subject = '', $body = '') {
 	$querystring .= '&bcc='.implode(', ',$emails);
 	if(!empty($body))
 		$querystring .= '&body='.$body;
-	return sprintf('<a target="_blank" href="mailto:%s?%s">Email All Members</a>',$current_user->user_email, $querystring);
+	return sprintf('<a target="_blank" href="mailto:%s?%s">Email All Members</a>', esc_attr($current_user->user_email), esc_attr($querystring));
 }
 function wpt_get_norole_email($post_id) {
 	global $wpdb;

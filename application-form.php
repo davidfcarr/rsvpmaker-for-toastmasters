@@ -3,7 +3,7 @@ if ( empty( $_POST['applicant_signature'] ) ) {
 	if(isset($_POST['applicant_signature'])) 
 		echo '<h2 style="color:red">Signature left empty</h2><p>Application cannot be processed without a typed digital signature.</p>';
 	?>
-<form method="post" action="<?php echo get_permalink(); ?>" onsubmit="return validateForm()">
+<form method="post" action="<?php echo esc_url( get_permalink() ); ?>" onsubmit="return validateForm()">
 <p>By submitting this online membership application, you agree to treat it as the legally binding equivalent of the standard Toastmasters International membership application, and you will be prompted to agree to all the same terms and conditions.</p>
 	<?php
 }
@@ -69,7 +69,7 @@ if ( isset( $_POST['sponsor'] ) ) {
 	foreach ( $names as $name ) {
 		$o .= sprintf( '<option value="%s">%s</option>', $name, $name );
 	}
-	printf( '<p><select name="sponsor">%s</select></p>', $o );
+	printf( '<p><select name="sponsor">%s</select></p>', esc_html( $o ) );
 }
 ?>
 <p><strong>A Toastmaster’s Promise</strong></p>

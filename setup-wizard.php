@@ -11,7 +11,7 @@ if(function_exists('toastmost_welcome_panel')) {
 	toastmost_welcome_panel();
 	$welcome = ob_get_clean();
 	if($welcome) {
-		echo $welcome;
+		echo wp_kses_post( $welcome );
 		return;
 	}	
 }
@@ -62,7 +62,7 @@ p {
 	$class1 = $class2 = $class3 = '';
 	$is_done = get_option('wp4t_setup_wizard_used');
 	if($is_done)
-		printf('<p>Completed: %s</p>',rsvpmaker_date($rsvp_options['long_date'],intval($is_done)));
+		printf('<p>' . esc_html__( 'Completed:', 'rsvpmaker-for-toastmasters' ) . ' %s</p>', esc_html( rsvpmaker_date( $rsvp_options['long_date'], intval( $is_done ) ) ) );
 	if((empty( $_REQUEST['setup_wizard'] ) && !$is_done) || (!empty( $_REQUEST['setup_wizard'] ) && 'start' == $_REQUEST['setup_wizard']))
 		$class1 = 'class="current"';
 	elseif(! empty( $_REQUEST['setup_wizard'] ) && ( $_REQUEST['setup_wizard'] == 1 ))
@@ -70,9 +70,18 @@ p {
 	elseif($is_done || ( ! empty( $_REQUEST['setup_wizard'] ) && ( $_REQUEST['setup_wizard'] == 2 ) ) )
 		$class3= 'class="current"';
 	printf(
-		'<div id="wizardmenu"><a href="' . admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=start' ) . '" ' . $class1 . '>Step 1:<br />Meetings &amp; Basics</a> &gt; 
-<a href="' . admin_url( 'admin.php?page=wp4t_setup_wizard' ) . '&setup_wizard=1"  ' . $class2 . '>Step 2:<br />User Accounts</a> &gt; 
-<a href="' . admin_url( 'admin.php?page=wp4t_setup_wizard' ) . '&setup_wizard=2"  ' . $class3 . '>Next Steps</a></div>'
+		'<div id="wizardmenu"><a href="%1$s" %2$s>%3$s</a> &gt; 
+<a href="%4$s" %5$s>%6$s</a> &gt; 
+<a href="%7$s" %8$s>%9$s</a></div>',
+		esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=start' ) ),
+		esc_attr( $class1 ),
+		esc_html__( 'Step 1:<br />Meetings &amp; Basics', 'rsvpmaker-for-toastmasters' ),
+		esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=1' ) ),
+		esc_attr( $class2 ),
+		esc_html__( 'Step 2:<br />User Accounts', 'rsvpmaker-for-toastmasters' ),
+		esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=2' ) ),
+		esc_attr( $class3 ),
+		esc_html__( 'Next Steps', 'rsvpmaker-for-toastmasters' )
 	);
 	if ( isset( $_POST['setup_wizard'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		if ( $_POST['setup_wizard'] == '1' ) {
@@ -231,7 +240,7 @@ p {
 			$member_factory = new Toastmasters_Member();
 			$wp4toastmasters_officer_titles = get_option( 'wp4toastmasters_officer_titles' );
 			if ( empty( $wp4toastmasters_officer_titles ) ) {
-				$wp4toastmasters_officer_titles = array( __( 'President', 'rsvpmaker-for-toastmasters' ), __( 'VP of Education', 'rsvpmaker-for-toastmasters' ), __( 'VP of Membership', 'rsvpmaker-for-toastmasters' ), __( 'VP of Public Relations', 'rsvpmaker-for-toastmasters' ), __( 'Secretary', 'rsvpmaker-for-toastmasters' ), __( 'Treasurer', 'rsvpmaker-for-toastmasters' ), __( 'Sgt. at Arms', 'rsvpmaker-for-toastmasters' ), __( 'Webmaster', 'rsvpmaker-for-toastmasters' ), __( 'Immediate Past President', 'rsvpmaker-for-toastmasters' ) );
+				$wp4toastmasters_officer_titles = array( esc_html__( 'President', 'rsvpmaker-for-toastmasters' ), esc_html__( 'VP of Education', 'rsvpmaker-for-toastmasters' ), esc_html__( 'VP of Membership', 'rsvpmaker-for-toastmasters' ), esc_html__( 'VP of Public Relations', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Secretary', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Treasurer', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Sgt. at Arms', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Webmaster', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Immediate Past President', 'rsvpmaker-for-toastmasters' ) );
 			}
 			$wp4toastmasters_officer_ids = get_option( 'wp4toastmasters_officer_ids' );
 			if ( empty( $wp4toastmasters_officer_ids ) ) {
@@ -272,8 +281,8 @@ p {
 	if ( ! empty( $_POST['pwd'] ) ) {
 		global $current_user;
 		reset_password( $current_user, sanitize_text_field(stripslashes( $_POST['pwd'] ) ) );
-		$weakwarning = ( empty( $_POST['pw_weak'] ) ) ? '' : '<span style="color:red; font-weight: bold;">Warning: A weak password makes it more likely your site will be hacked.</span>';
-		echo '<div class="notice notice-success"><p>Password Changed - you must <a href="' . wp_login_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=2' ) ) . '">login again with your new password</a> to continue. ' . $weakwarning . '</p></div>';
+		$weakwarning = ( empty( $_POST['pw_weak'] ) ) ? '' : '<span style="color:red; font-weight: bold;">' . esc_html__( 'Warning: A weak password makes it more likely your site will be hacked.', 'rsvpmaker-for-toastmasters' ) . '</span>';
+		echo '<div class="notice notice-success"><p>' . esc_html__( 'Password Changed - you must', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . esc_url( wp_login_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=2' ) ) ) . '">' . esc_html__( 'login again with your new password', 'rsvpmaker-for-toastmasters' ) . '</a> ' . esc_html__( 'to continue.', 'rsvpmaker-for-toastmasters' ) . ' ' . wp_kses_post( $weakwarning ) . '</p></div>';
 	}
 	if ( !empty( $class1 ) ) {
 		wpt_setup_wizard_1();
@@ -295,26 +304,26 @@ function wpt_setup_wizard_1() {
 	}
 	$templates = rsvpmaker_get_templates();
 	if ( empty( $templates ) ) {
-			echo '<h2>Error: Agenda Templates appear to have been deleted</h2><p><a href="' . admin_url( 'edit.php?post_type=rsvpmaker&page=rsvpmaker_setup&new_template=1' ) . '">Create a new template</a>, then return to this wizard.</p>';
+			echo '<h2>' . esc_html__( 'Error: Agenda Templates appear to have been deleted', 'rsvpmaker-for-toastmasters' ) . '</h2><p><a href="' . esc_url( admin_url( 'edit.php?post_type=rsvpmaker&page=rsvpmaker_setup&new_template=1' ) ) . '">' . esc_html__( 'Create a new template', 'rsvpmaker-for-toastmasters' ) . '</a>, ' . esc_html__( 'then return to this wizard.', 'rsvpmaker-for-toastmasters' ) . '</p>';
 			return;
 	}
 	$options = '';
 	foreach ( $templates as $template ) {
-		$s = ( $template->ID == $template_id ) ? ' selected="selected" ' : '';
-		$options .= sprintf( '<option value="%s" %s>%s</option>', $template->ID, $s, $template->post_title );
+		$s = selected( $template->ID == $template_id, true, false );
+		$options .= sprintf( '<option value="%s" %s>%s</option>', esc_attr( (string) $template->ID ), $s, esc_html( $template->post_title ) );
 	}
 	?>
-	<h2>Step 1: Meeting Defaults</h2>
+	<h2><?php esc_html_e( 'Step 1: Meeting Defaults', 'rsvpmaker-for-toastmasters' ); ?></h2>
 	<p>The default template is for a meeting with 3 speakers, 3 evaluators, and Table Topics, timed to last one hour. Use this form to make some adjustments to the basic organization of your meetings. You can customize your standard meeting template further, using the WordPress editor, but this will get you off to a quicker start.</p>
-	<form method="post" action="<?php echo admin_url( 'admin.php?page=wp4t_setup_wizard' ); ?>">
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard' ) ); ?>">
 	<?php wp_nonce_field('setup_wizard'); ?>
-	<p><img src="<?php echo plugins_url( 'images/noun_welcome_882790-50.png', __FILE__ ); ?>"> <label>Welcome and Introductions</label> Time Allowed <input type="number" name="time_open" value="5" /></p>
-	<p>Toastmaster of the Day introduces self, other role players. Time Allowed <input type="number" name="time_tod" value="5" /></p>
+	<p><img src="<?php echo esc_url( plugins_url( 'images/noun_welcome_882790-50.png', __FILE__ ) ); ?>"> <label>Welcome and Introductions</label> Time Allowed <input type="number" name="time_open" value="5" /></p>
+	<p><?php echo esc_html__( 'Toastmaster of the Day introduces self, other role players.', 'rsvpmaker-for-toastmasters' ); ?> <?php echo esc_html__( 'Time Allowed', 'rsvpmaker-for-toastmasters' ); ?> <input type="number" name="time_tod" value="5" /></p>
 	<p>Supporting roles on your agenda (separated by commas)
 	<br /><input type="text" name="otherroles" value="Ah Counter, Body Language Monitor, Grammarian, Humorist, Timer, Vote Counter" style="width: 80%;" />
 	</p>
-	<p><img src="<?php echo plugins_url( 'images/noun_public-speaking_1681645-50.png', __FILE__ ); ?>"> <label>Number of Speakers and Evaluators at a Typical Meeting </label> <input name="numberspeakers"  type="number" value="3" ></p>
-	<p><img src="<?php echo plugins_url( 'images/noun_Microphone_3953338-50.png', __FILE__ ); ?>"> <label>Topics Master leads Table Topics</label> <select name="tabletopics">
+	<p><img src="<?php echo esc_url( plugins_url( 'images/noun_public-speaking_1681645-50.png', __FILE__ ) ); ?>"> <label>Number of Speakers and Evaluators at a Typical Meeting </label> <input name="numberspeakers"  type="number" value="3" ></p>
+	<p><img src="<?php echo esc_url( plugins_url( 'images/noun_Microphone_3953338-50.png', __FILE__ ) ); ?>"> <label>Topics Master leads Table Topics</label> <select name="tabletopics">
 	<option value="before">before speakers</option>
 	<option value="after">after speakers, before evaluators</option>
 	<option value="end">end of the meeting</option>
@@ -329,16 +338,16 @@ function wpt_setup_wizard_1() {
 	Time Allowed <input name="time_break" value="5"  type="number"  />
 	</p>
 	<p><label>Reports</label><br /> <textarea name="reports" style="width: 80%;">General Evaluator calls for reports from supporting players. General Evaluator then gives an overall evaluation of the meeting.</textarea><br />Time Allowed <input name="time_ge" value="5"  type="number"  /></p>
-	<p><img src="<?php echo plugins_url( 'images/noun_Award_2887079-50.png', __FILE__ ); ?>"> <label>Meeting Closing Activities</label><br /> <textarea name="closing" style="width: 80%;">Toastmaster of the Day presents the awards. President or Presiding officer closes the meeting.</textarea><br />Time Allowed <input name="time_closing" value="4"  type="number" /></p>
+	<p><img src="<?php echo esc_url( plugins_url( 'images/noun_Award_2887079-50.png', __FILE__ ) ); ?>"> <label>Meeting Closing Activities</label><br /> <textarea name="closing" style="width: 80%;">Toastmaster of the Day presents the awards. President or Presiding officer closes the meeting.</textarea><br />Time Allowed <input name="time_closing" value="4"  type="number" /></p>
 	<p><label>Include Theme and/or Word of the Day on the Agenda</label> <input type="radio" name="theme" value="1" checked="checked" /> Yes <input type="radio" name="theme" value="0" > No
 	<label>Label</label>  <input name="theme_label" value="Theme and Word of the Day" style="width: 20em;" /></p>
 	<p><label>Include Member Absences Widget</label> <input type="radio" name="absences" value="1" checked="checked" /> Yes <input type="radio" name="absences" value="0" > No</p>
 	<p><label>Include Officers Listing on Agenda</label> <input type="radio" name="agenda_officers" value="1" checked="checked" /> Yes <input type="radio" name="agenda_officers" value="0" > No</p>
-	<p><img src="<?php echo plugins_url( 'images/noun_Registration_2018816-50.png', __FILE__ ); ?>"> <label>Invite Guests to Register Online</label> <input type="radio" name="invite" value="1" checked="checked" /> Yes <input type="radio" name="invite" value="0" > No</p>
+	<p><img src="<?php echo esc_url( plugins_url( 'images/noun_Registration_2018816-50.png', __FILE__ ) ); ?>"> <label>Invite Guests to Register Online</label> <input type="radio" name="invite" value="1" checked="checked" /> Yes <input type="radio" name="invite" value="0" > No</p>
 	<p><label>Show timezone on events (recommended for online clubs)</label> <input type="radio" name="timezone" value="1" checked="checked" /> Yes <input type="radio" name="timezone" value="0" > No</p>
 	<p><label>Allow Member Data to Sync (see <a target="_blank" href="" target="_blank">blog post</a>)</label> <input type="radio" name="sync" value="1" checked="checked" /> Yes <input type="radio" name="sync" value="0" > No</p>
 	<input type="hidden" name="setup_wizard" value="1" />
-	<p>Template to Update <select name="template_id"><?php echo $options; ?></select></p>
+	<p>Template to Update <select name="template_id"><?php echo wp_kses( $options, dcarr_kses_form() ); ?></select></p>
 	<?php 
 	do_action('wpt_wizard_screen_1');
 	submit_button( 'Next' ); ?>
@@ -351,7 +360,7 @@ function wpt_setup_wizard_2() {
 	update_option( 'wp4t_setup_wizard_used', time() );
 	$wp4toastmasters_officer_titles = get_option( 'wp4toastmasters_officer_titles' );
 	if ( empty( $wp4toastmasters_officer_titles ) ) {
-		$wp4toastmasters_officer_titles = array( __( 'President', 'rsvpmaker-for-toastmasters' ), __( 'VP of Education', 'rsvpmaker-for-toastmasters' ), __( 'VP of Membership', 'rsvpmaker-for-toastmasters' ), __( 'VP of Public Relations', 'rsvpmaker-for-toastmasters' ), __( 'Secretary', 'rsvpmaker-for-toastmasters' ), __( 'Treasurer', 'rsvpmaker-for-toastmasters' ), __( 'Sgt. at Arms', 'rsvpmaker-for-toastmasters' ), __( 'Webmaster', 'rsvpmaker-for-toastmasters' ), __( 'Immediate Past President', 'rsvpmaker-for-toastmasters' ) );
+		$wp4toastmasters_officer_titles = array( esc_html__( 'President', 'rsvpmaker-for-toastmasters' ), esc_html__( 'VP of Education', 'rsvpmaker-for-toastmasters' ), esc_html__( 'VP of Membership', 'rsvpmaker-for-toastmasters' ), esc_html__( 'VP of Public Relations', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Secretary', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Treasurer', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Sgt. at Arms', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Webmaster', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Immediate Past President', 'rsvpmaker-for-toastmasters' ) );
 	} elseif ( ! in_array( 'Webmaster', $wp4toastmasters_officer_titles ) ) {
 		foreach ( $wp4toastmasters_officer_titles as $index => $title ) {
 			if ( empty( $title ) ) {
@@ -364,17 +373,17 @@ function wpt_setup_wizard_2() {
 	$oopt = '';
 	foreach ( $wp4toastmasters_officer_titles as $title ) {
 		if ( ! empty( $title ) ) {
-			$oopt .= sprintf( '<option value="%s">%s</option>', $title, $title );
+			$oopt .= sprintf( '<option value="%s">%s</option>', esc_attr( $title ), esc_html( $title ) );
 		}
 	}
 	?>
-	<h2>Step 2: User Accounts</h2>
-	<form method="post" action="<?php echo admin_url( 'admin.php?page=wp4t_setup_wizard' ); ?>">
+	<h2><?php esc_html_e( 'Step 2: User Accounts', 'rsvpmaker-for-toastmasters' ); ?></h2>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard' ) ); ?>">
 	<?php wp_nonce_field('setup_wizard'); ?>
 	<p><label>My Officer Role</label> <select name="myrole" >
 	<option value="">None</option>
 	<option value="Webmaster" selected="selected">Webmaster</option>
-	<?php echo $oopt; ?>
+	<?php echo wp_kses( $oopt, dcarr_kses_form() ); ?>
    </select></p>
    <h3>Invite Others</h3>
 	<p>It's a good idea to invite a few people who can review what you are doing with the website and join you in experimenting with using the online agenda. When the website is ready, you can invite in all your members using the roster spreadsheet from Club Central.</p>
@@ -386,7 +395,7 @@ function wpt_setup_wizard_2() {
 	<blockquote>
  <label>Officer Role</label> <select name="role[]" >
 	<option value="">None</option>
-		<?php echo $oopt; ?>
+		<?php echo wp_kses( $oopt, dcarr_kses_form() ); ?>
    </select>
    <label>Security </label> <select name="security[]" >
 	<option value="">Member</option>
@@ -419,27 +428,27 @@ function wpt_setup_wizard_3() {
 <div id="bullets">
 <h3>Basics</h3>
 	<ul>
-	<li><a target="_blank" href="<?php echo admin_url( 'post.php?post=' . $frontpage_id . '&action=edit' ); ?>">Edit your home page</a> - tell everyone what makes your club special! <a target="_blank" href="https://wordpress.org/support/article/wordpress-editor/">Learn about the WordPress editor</a>.</li>
-	<li>View the <a target="_blank" href="<?php echo get_permalink( $next ); ?>">role signup page</a> for a meeting and <a target="_blank" href="<?php echo get_permalink( $next ); ?>?show_agenda=1">agenda</a> for a meeting. Try signing up for a role. Explore the different options on the agenda menu, such as how to email it to the club. Ask club officers or other trusted users to test these features as well.</li>
-	<li>Once things are starting to look good, <a target="_blank" href="<?php echo admin_url( 'users.php?page=wp4t_add_awesome_member' ); ?>">add members</a> to your club website. You can save time by importing the member roster spreadsheet you can get from Club Central on toastmasters.org. <a target="blank" href="https://www.wp4toastmasters.com/2018/10/05/video-how-to-import-your-member-list-then-add-and-accounts-after-dues-renewal/">Learn How</a></li>
+	<li><a target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $frontpage_id . '&action=edit' ) ); ?>">Edit your home page</a> - tell everyone what makes your club special! <a target="_blank" href="https://wordpress.org/support/article/wordpress-editor/">Learn about the WordPress editor</a>.</li>
+	<li>View the <a target="_blank" href="<?php echo esc_url( get_permalink( $next ) ); ?>">role signup page</a> for a meeting and <a target="_blank" href="<?php echo esc_url( get_permalink( $next ) ); ?>?show_agenda=1">agenda</a> for a meeting. Try signing up for a role. Explore the different options on the agenda menu, such as how to email it to the club. Ask club officers or other trusted users to test these features as well.</li>
+	<li>Once things are starting to look good, <a target="_blank" href="<?php echo esc_url( admin_url( 'users.php?page=wp4t_add_awesome_member' ) ); ?>">add members</a> to your club website. You can save time by importing the member roster spreadsheet you can get from Club Central on toastmasters.org. <a target="blank" href="https://www.wp4toastmasters.com/2018/10/05/video-how-to-import-your-member-list-then-add-and-accounts-after-dues-renewal/">Learn How</a></li>
 </ul>
 <h3>Further Enhancements</h3>
 <ul>
-	<li>Open your primary <a href="<?php echo admin_url( 'admin.php?page=wp4t_agenda_template_editor' ); ?>">agenda template in the new template editor</a>. Learn how to add, edit, and rearrange the widgets representing roles on the agenda and notes. You can use the template to update all your other events to match. <a target="_blank" href="https://toastmost.org/knowledge-base/organize-agenda-tool/">Learn How</a></li>
-	<li><strong>Meeting online?</strong> <a target="_blank" href="<?php echo admin_url( 'post.php?post=' . $rsvp_options['rsvp_confirm'] . '&action=edit' ); ?>">Edit the confirmation message for guest registrations</a> to include the details about how to access your online meetings.</li>
+	<li>Open your primary <a href="<?php echo esc_url( admin_url( 'admin.php?page=wp4t_agenda_template_editor' ) ); ?>">agenda template in the new template editor</a>. Learn how to add, edit, and rearrange the widgets representing roles on the agenda and notes. You can use the template to update all your other events to match. <a target="_blank" href="https://toastmost.org/knowledge-base/organize-agenda-tool/">Learn How</a></li>
+	<li><strong>Meeting online?</strong> <a target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $rsvp_options['rsvp_confirm'] . '&action=edit' ) ); ?>">Edit the confirmation message for guest registrations</a> to include the details about how to access your online meetings.</li>
 	<?php
 	if(wp_is_block_theme())	{
 		?>
-		<li>Tweak the menu, layout, colors and other design elements with the <a target="_blank" href="<?php echo admin_url( 'site-editor.php' ); ?>">Site Editor</a>. <a target="_blank" href="https://toastmost.org/knowledge-base/editing-the-design-and-content-of-your-wordpress-website/">Learn How</a></li>
+		<li>Tweak the menu, layout, colors and other design elements with the <a target="_blank" href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>">Site Editor</a>. <a target="_blank" href="https://toastmost.org/knowledge-base/editing-the-design-and-content-of-your-wordpress-website/">Learn How</a></li>
 		<?php
 	}
 	else {
 		?>
-		<li>Check out the design options available in the <a target="_blank" href="<?php echo admin_url( 'customize.php?return=%2Fwp-admin%2F' ); ?>">Customize</a> tool. <a target="_blank" href="https://www.wp4toastmasters.com/2020/11/09/video-change-the-look-of-your-club-website/">Learn How</a></li>
+		<li>Check out the design options available in the <a target="_blank" href="<?php echo esc_url( admin_url( 'customize.php?return=%2Fwp-admin%2F' ) ); ?>">Customize</a> tool. <a target="_blank" href="https://www.wp4toastmasters.com/2020/11/09/video-change-the-look-of-your-club-website/">Learn How</a></li>
 		<?php
 	}
 	?>
-	<li>Set up the <a target="_blank" href="<?php echo admin_url( 'options-general.php?page=wp4toastmasters_settings&tab=application' ); ?>">online membership application</a> and online dues payment. <a target="_blank" href="https://toastmost.org/knowledge-base/web-based-membership-application/">Learn How</a></li>
+	<li>Set up the <a target="_blank" href="<?php echo esc_url( admin_url( 'options-general.php?page=wp4toastmasters_settings&tab=application' ) ); ?>">online membership application</a> and online dues payment. <a target="_blank" href="https://toastmost.org/knowledge-base/web-based-membership-application/">Learn How</a></li>
 	<li>Learn to <a target="_blank" href="https://toastmost.org/knowledge-base/where-to-find-things-administration-menus/">navigate the admin menus</a>. Where to find the various options, other than through this setup wizard.</li>
 	<li>Explore the <a target="_blank" href="https://toastmost.org/knowledge-base/">WordPress for Toastmasters knowledge base</a> for additional options.</li>
 	</ul>

@@ -23,13 +23,9 @@ if ( empty( $layout_css ) ) {
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title><?php wp_title( '|', true, 'right' ); ?></title>
-<style>
 <?php 
-echo wpt_default_agenda_css(); 
-echo get_option( 'wp4toastmasters_agenda_css' );
+	echo esc_html( '<style>'.wpt_default_agenda_css().get_option( 'wp4toastmasters_agenda_css' ).'.dateblock {margin-bottom: -1em;}'.'</style>' );
 ?>
-.dateblock {margin-bottom: -1em;}
-</style>
 </head>
 <body lang=EN-US style='tab-interval:.5in' <?php if(isset($_GET['show_agenda'])) echo ' id="show" '; ?> >
 <div class="Section1">
@@ -43,7 +39,7 @@ $content = do_blocks( $content );
 $output = wpautop( convert_chars( wptexturize( do_shortcode( $content ) ) ) );	
 $output = str_replace( '</p>', '</p><p>&nbsp;</p>', $output );
 $output = str_replace( '</div>', '</div><p>&nbsp;</p>', $output );
-echo $output;
+echo wp_kses_post($output);
 ?>
 </div>
 <?php

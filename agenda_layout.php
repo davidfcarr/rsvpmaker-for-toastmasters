@@ -70,7 +70,7 @@ function wp4t_agenda_layout_options() {
             wp_update_post($up);
         }
         else
-            printf('<p>Unknown layout: %s</p>',$l);
+            printf('<p>Unknown layout: %s</p>',esc_html($l));
     }
     if(isset($_POST['wp4toastmasters_agenda_css'])) {
         update_option( 'wp4toastmasters_agenda_css',sanitize_textarea_field(stripslashes($_POST['wp4toastmasters_agenda_css'])),false);
@@ -83,23 +83,23 @@ function wp4t_agenda_layout_options() {
         $notime = (bool) get_option('wp4t_disable_timeblock');
 ?>
 <div id="layoutcontrols">
-<form method="post" action="<?php echo $layoutlink; ?>">
-Agenda Items Font <input class="fontcontrol" type="number" name="main" value="<?php if($mainfont) echo $mainfont; ?>" />
+<form method="post" action="<?php echo esc_url($layoutlink); ?>">
+Agenda Items Font <input class="fontcontrol" type="number" name="main" value="<?php if($mainfont) echo esc_attr($mainfont); ?>" />
 <button>Update</button>
 </form>
-<form method="post" action="<?php echo $layoutlink; ?>">
-Sidebar Items Font <input class="fontcontrol" type="number" name="side" value="<?php if($sidebarfont) echo $sidebarfont; ?>" />
+<form method="post" action="<?php echo esc_url($layoutlink); ?>">
+Sidebar Items Font <input class="fontcontrol" type="number" name="side" value="<?php if($sidebarfont) echo esc_attr($sidebarfont); ?>" />
 <button>Update</button>
 </form>
-<form method="post" action="<?php echo $layoutlink; ?>">
+<form method="post" action="<?php echo esc_url($layoutlink); ?>">
 Layout Template <input type="radio" name="change_layout" value="default" checked="checked" /> Default (reset) <input type="radio" name="change_layout" value="nosidebar" /> No Sidebar <br />
 <input type="checkbox" name="voting_qr" value="1" /> Include QR Code for digital voting tool<br />
 <button>Update Layout</button>
-<?php if(current_user_can('manage_options')) { printf('<p><a href="%s">Update Officers List</a></p>',admin_url('options-general.php?page=wp4toastmasters_settings#officers')); } else echo '<p>Update officers list on the Settings -> Toastmasters screen (requires website administrator access)</p>'; ?>
-<p><a href="<?php echo $layout_edit; ?>">Advanced: open layout document in the WordPress editor</a></p>
+<?php if(current_user_can('manage_options')) { printf('<p><a href="%s">Update Officers List</a></p>',esc_url(admin_url('options-general.php?page=wp4toastmasters_settings#officers'))); } else echo '<p>Update officers list on the Settings -> Toastmasters screen (requires website administrator access)</p>'; ?>
+<p><a href="<?php echo esc_url($layout_edit); ?>">Advanced: open layout document in the WordPress editor</a></p>
 </form>
 </div>
-<form method="post" action="<?php echo $layoutlink; ?>">
+<form method="post" action="<?php echo esc_url($layoutlink); ?>">
 <?php
 if($notime)
 echo '<input type="hidden" name="wp4t_disable_timeblock" value="0"><button>Show Times on the Agenda</button>';
@@ -114,7 +114,7 @@ if(!empty($custom))
 </div>
 <div id="custom_css" style="display: none;">
 <h4>Custom CSS</h4>
-<form method="post" action="<?php echo $layoutlink; ?>">
+<form method="post" action="<?php echo esc_url($layoutlink); ?>">
     <?php wp4t_agenda_css_customization_form(); ?>
     <p><button>Update</button></p>
 </form>
@@ -125,7 +125,7 @@ if(!empty($custom))
         document.getElementById('customon').style = 'display:none';
     }
 </script>
-<iframe width="100%;" height="3000px;" src="<?php echo $agendalink; ?>"></iframe>
+<iframe width="100%;" height="3000px;" src="<?php echo esc_url($agendalink); ?>" ></iframe>
 <?php
 }
 wp4t_agenda_layout_options();

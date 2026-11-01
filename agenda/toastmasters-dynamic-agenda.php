@@ -161,6 +161,4 @@ function wp4t_dynamic_agenda_script() {
 		);
 		rsvpmaker_enqueue_block_store();
 	}
-	if(isset($_GET['transdebug']))
-	die('<pre>'.htmlentities(var_export($wp_scripts->registered,true)).'</pre>');
 }

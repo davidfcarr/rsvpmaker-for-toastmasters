@@ -40,6 +40,7 @@ require 'email-forwarders-and-groups.php';
 require 'agenda/toastmasters-dynamic-agenda.php';
 require 'mobile.php';
 require 'patterns.php';
+require 'shared.php';
 add_action( 'init', 'rsvptoast_load_plugin_textdomain' );
 if ( isset( $_GET['email_agenda'] ) || isset( $_GET['send_by_email'] ) ) {
 	global $email_context;

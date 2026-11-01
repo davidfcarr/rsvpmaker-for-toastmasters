@@ -1,5 +1,5 @@
-<div <?php echo get_block_wrapper_attributes(); ?>>
+<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
 <?php
-echo wp4t_agendanoterich2($attributes, $content);
+echo wp_kses_post( wp4t_agendanoterich2($attributes, $content) );
 ?>
 </div>

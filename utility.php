@@ -162,7 +162,7 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 
 
-		$options .= sprintf( '<option value="" selected="selected">%s</option>', __( 'Guest', 'rsvpmaker-for-toastmasters' ) );
+		$options .= sprintf( '<option value="" %s>%s</option>', selected( true, true, false ), esc_html__( 'Guest', 'rsvpmaker-for-toastmasters' ) );
 
 
 
@@ -206,15 +206,15 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 
 
-	$member->last_name = __( 'Available', 'rsvpmaker-for-toastmasters' );
+	$member->last_name = esc_html__( 'Available', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$member->first_name = __( 'Not', 'rsvpmaker-for-toastmasters' );
+	$member->first_name = esc_html__( 'Not', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$member->display_name = __( 'Not Available', 'rsvpmaker-for-toastmasters' );
+	$member->display_name = esc_html__( 'Not Available', 'rsvpmaker-for-toastmasters' );
 
 
 
@@ -234,15 +234,15 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 
 
-	$member->last_name = __( 'Announced', 'rsvpmaker-for-toastmasters' );
+	$member->last_name = esc_html__( 'Announced', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$member->first_name = __( 'To Be', 'rsvpmaker-for-toastmasters' );
+	$member->first_name = esc_html__( 'To Be', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$member->display_name = __( 'To Be Announced', 'rsvpmaker-for-toastmasters' );
+	$member->display_name = esc_html__( 'To Be Announced', 'rsvpmaker-for-toastmasters' );
 
 
 
@@ -278,15 +278,15 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 
 
-	$member->last_name = __( $reserved_role_label, 'rsvpmaker-for-toastmasters' );
+	$member->last_name = esc_html__( $reserved_role_label, 'rsvpmaker-for-toastmasters' );
 
 
 
-	$member->first_name = __( 'Reserved', 'rsvpmaker-for-toastmasters' );
+	$member->first_name = esc_html__( 'Reserved', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$member->display_name = __( 'Reserved', 'rsvpmaker-for-toastmasters' ) . ' ' . $reserved_role_label;
+	$member->display_name = esc_html__( 'Reserved', 'rsvpmaker-for-toastmasters' ) . ' ' . $reserved_role_label;
 
 
 
@@ -310,7 +310,7 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 
 
-			$s = ' selected="selected" ';
+			$s = selected( true, true, false );
 
 
 
@@ -339,7 +339,7 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 
 		elseif(isset($absences[$member->ID]))
-			$status = __('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
+			$status = esc_html__('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
 		elseif ( $member->ID > 0 ) {
 
 
@@ -352,7 +352,7 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 
 
 
-				$status = __( 'Last did', 'rsvpmaker-for-toastmasters' ) . ': ' . $held;
+				$status = esc_html__( 'Last did', 'rsvpmaker-for-toastmasters' ) . ': ' . $held;
 
 
 
@@ -557,7 +557,7 @@ function wp4t_awe_rest_user_options( $role, $post_id ) {
 	}
 
 	$options[] = array('label' => $reserved_role_label, 'name' => $reserved_role_label, 'value' => -3);
-	$options[] = array('label' => __('Round Robin','rsvpmaker-for-toastmasters'), 'name' => __('Round Robin','rsvpmaker-for-toastmasters'), 'value' => -4);
+	$options[] = array('label' => esc_html__('Round Robin','rsvpmaker-for-toastmasters'), 'name' => esc_html__('Round Robin','rsvpmaker-for-toastmasters'), 'value' => -4);
 
 	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
 
@@ -581,7 +581,7 @@ function wp4t_awe_rest_user_options( $role, $post_id ) {
 			$status = $haverole[$member->ID];
 
 		if(isset($absences[$member->ID]))
-			$status = __('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
+			$status = esc_html__('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
 
 		elseif ( $member->ID > 0 ) {
 
@@ -595,7 +595,7 @@ function wp4t_awe_rest_user_options( $role, $post_id ) {
 
 
 
-				$status = __( 'Last did', 'rsvpmaker-for-toastmasters' ) . ': ' . $held;
+				$status = esc_html__( 'Last did', 'rsvpmaker-for-toastmasters' ) . ': ' . $held;
 
 
 
@@ -835,7 +835,7 @@ function wpt_get_club_officers_test() {
 
 	foreach($officers as $slug => $officer) {
 
-		echo '<p>'.$officer['title'].': '.wp4t_get_member_name($officer['id']).'</p>';
+		echo '<p>' . esc_html( $officer['title'] ) . ': ' . esc_html( wp4t_get_member_name( $officer['id'] ) ) . '</p>';
 
 	}
 	$wp4toastmasters_officer_titles = get_option( 'wp4toastmasters_officer_titles' );
@@ -844,7 +844,7 @@ function wpt_get_club_officers_test() {
 
 	$slugs = get_option( 'wp4toastmasters_officer_slugs' );
 
-	printf('<p>Titles (%d): %s</p><p>IDs (%d): %s</p><p>Slugs (%d): %s</p>', count($wp4toastmasters_officer_titles), implode(', ',$wp4toastmasters_officer_titles), count($officer_ids), implode(', ',$officer_ids), count($slugs), implode(', ',$slugs));
+	printf('<p>' . esc_html__( 'Titles', 'rsvpmaker-for-toastmasters' ) . ' (%d): %s</p><p>' . esc_html__( 'IDs', 'rsvpmaker-for-toastmasters' ) . ' (%d): %s</p><p>' . esc_html__( 'Slugs', 'rsvpmaker-for-toastmasters' ) . ' (%d): %s</p>', count($wp4toastmasters_officer_titles), esc_html( implode(', ', (array) $wp4toastmasters_officer_titles) ), count($officer_ids), esc_html( implode(', ', (array) $officer_ids) ), count($slugs), esc_html( implode(', ', (array) $slugs) ) );
 
 	return ob_get_clean();
 
@@ -1490,7 +1490,7 @@ function wp4t_get_role_assignments( $post_id, $atts ) {
 
 
 
-				'role'      => __( 'Backup', 'rsvpmaker-for-toastmasters' ) . ' ' . $atts['role'],
+				'role'      => esc_html__( 'Backup', 'rsvpmaker-for-toastmasters' ) . ' ' . $atts['role'],
 
 
 
@@ -1534,7 +1534,7 @@ function wp4t_get_member_name( $user_id, $credentials = true ) {
 
 
 
-		return $user_id . ' (' . __( 'guest', 'rsvpmaker-for-toastmasters' ) . ')'; // guest ?
+		return $user_id . ' (' . esc_html__( 'guest', 'rsvpmaker-for-toastmasters' ) . ')'; // guest ?
 
 
 
@@ -1588,7 +1588,7 @@ function wp4t_get_member_name( $user_id, $credentials = true ) {
 
 	}
 	if($user_id == -4) {
-		return __('Round Robin','rsvpmaker-for-toastmasters');
+		return esc_html__('Round Robin','rsvpmaker-for-toastmasters');
 	}
 
 	if ( is_numeric( $user_id ) ) {
@@ -1603,7 +1603,7 @@ function wp4t_get_member_name( $user_id, $credentials = true ) {
 
 
 
-			return __( 'Member not found', 'rsvpmaker-for-toastmasters' );
+			return esc_html__( 'Member not found', 'rsvpmaker-for-toastmasters' );
 
 
 
@@ -1663,7 +1663,7 @@ function wp4t_get_member_name( $user_id, $credentials = true ) {
 
 
 
-		$name = $user_id . ' (' . __( 'guest', 'rsvpmaker-for-toastmasters' ) . ')';
+		$name = $user_id . ' (' . esc_html__( 'guest', 'rsvpmaker-for-toastmasters' ) . ')';
 
 
 
@@ -2126,19 +2126,19 @@ function wp4t_wp4_format_contact( $userdata, $name = true ) {
 
 
 
-	$contactmethods['home_phone'] = __( 'Home Phone', 'rsvpmaker-for-toastmasters' );
+	$contactmethods['home_phone'] = esc_html__( 'Home Phone', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$contactmethods['work_phone'] = __( 'Work Phone', 'rsvpmaker-for-toastmasters' );
+	$contactmethods['work_phone'] = esc_html__( 'Work Phone', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$contactmethods['mobile_phone'] = __( 'Mobile Phone', 'rsvpmaker-for-toastmasters' );
+	$contactmethods['mobile_phone'] = esc_html__( 'Mobile Phone', 'rsvpmaker-for-toastmasters' );
 
 
 
-	$contactmethods['user_email'] = __( 'Email', 'rsvpmaker-for-toastmasters' );
+	$contactmethods['user_email'] = esc_html__( 'Email', 'rsvpmaker-for-toastmasters' );
 
 
 
@@ -3261,7 +3261,7 @@ if ( strpos( $menu_html, '#rolesignup' ) || strpos( $menu_html, '#tmlogin' ) ) {
 
 
 
-			$evlist = sprintf( '<li class="menu-item menu-item-type-post_type menu-item-object-rsvpmaker menu-item-%d menu-item-has-children" ><a href="%s">%s</a><ul class="sub-menu">', $event->ID, wpt_login_permalink( $event->ID ), __( 'Role Signup', 'rsvpmaker-for-toastmasters' ) );
+			$evlist = sprintf( '<li class="menu-item menu-item-type-post_type menu-item-object-rsvpmaker menu-item-%d menu-item-has-children" ><a href="%s">%s</a><ul class="sub-menu">', $event->ID, wpt_login_permalink( $event->ID ), esc_html__( 'Role Signup', 'rsvpmaker-for-toastmasters' ) );
 
 
 
@@ -3285,7 +3285,7 @@ if ( strpos( $menu_html, '#rolesignup' ) || strpos( $menu_html, '#tmlogin' ) ) {
 
 
 
-			$evlist .= sprintf( '<li class="menu-item menu-item-type-post_type menu-item-object-rsvpmaker"><a href="%s">%s</a></li>', site_url( 'rsvpmaker/' ), __( 'Future Dates', 'rsvpmaker-for-toastmasters' ) );
+			$evlist .= sprintf( '<li class="menu-item menu-item-type-post_type menu-item-object-rsvpmaker"><a href="%s">%s</a></li>', site_url( 'rsvpmaker/' ), esc_html__( 'Future Dates', 'rsvpmaker-for-toastmasters' ) );
 
 
 
@@ -3325,7 +3325,7 @@ if ( strpos( $menu_html, '#rolesignup' ) || strpos( $menu_html, '#tmlogin' ) ) {
 
 
 
-		$label = ( is_user_logged_in() ) ? __( 'Dashboard', 'rsvpmaker-for-toastmasters' ) : __( 'Login', 'rsvpmaker-for-toastmasters' );
+		$label = ( is_user_logged_in() ) ? esc_html__( 'Dashboard', 'rsvpmaker-for-toastmasters' ) : esc_html__( 'Login', 'rsvpmaker-for-toastmasters' );
 
 
 
@@ -4537,11 +4537,11 @@ $preview = (empty($thumbnail)) ? '' : sprintf('<br>Suggestion <img src="%s" styl
 
 
 
-<h3>Add <?php echo $domain; ?></h3>
+<h3>Add <?php echo esc_html( $domain ); ?></h3>
 
 
 
-<form id="external" method="post" target="_blank" action="https://toastmost.org/calendar/"><input type="hidden" name="extcal" value="https://toastmost.org/calendar/"><input type="hidden" name="domain" value="<?php echo $domain; ?>">
+<form id="external" method="post" target="_blank" action="https://toastmost.org/calendar/"><input type="hidden" name="extcal" value="https://toastmost.org/calendar/"><input type="hidden" name="domain" value="<?php echo esc_attr( $domain ); ?>">
 
 
 
@@ -4553,15 +4553,15 @@ $preview = (empty($thumbnail)) ? '' : sprintf('<br>Suggestion <img src="%s" styl
 
 
 
-<p>Featured image (optional, include complete url)<br><input  style="width: 80%" type="text" name="image" value="<?php echo $thumbnail; ?>"><?php echo $preview; ?></p><p><button>Add</button></p></form>	
+<p>Featured image (optional, include complete url)<br><input  style="width: 80%" type="text" name="image" value="<?php echo esc_url( $thumbnail ); ?>"><?php echo wp_kses_post( $preview ); ?></p><p><button>Add</button></p></form>	
 
 
 
-<h3>Remove <?php echo $domain; ?></h3>
+<h3>Remove <?php echo esc_html( $domain ); ?></h3>
 
 
 
-<form id="remove_external" method="get" target="_blank" action="https://toastmost.org/calendar/"><input type="hidden" name="extcal" value="https://toastmost.org/calendar/"><input type="hidden" name="remove_ext" value="<?php echo $domain; ?>">
+<form id="remove_external" method="get" target="_blank" action="https://toastmost.org/calendar/"><input type="hidden" name="extcal" value="https://toastmost.org/calendar/"><input type="hidden" name="remove_ext" value="<?php echo esc_attr( $domain ); ?>">
 
 
 
@@ -4706,8 +4706,6 @@ return $option;
 
 
 }
-
-
 
 function wpt_norole($post_id, $return_ids = false) {
 
@@ -5889,579 +5887,579 @@ function wpt_mobile_translations() {
 
 
 
-		'Take Role' => __('Take Role','rsvpmaker-for-toastmasters'),
+		'Take Role' => esc_html__('Take Role','rsvpmaker-for-toastmasters'),
 
 
 
-		'Cancel' => __('Cancel','rsvpmaker-for-toastmasters'),
+		'Cancel' => esc_html__('Cancel','rsvpmaker-for-toastmasters'),
 
 
 
-		'Edit' => __('Edit','rsvpmaker-for-toastmasters'),
+		'Edit' => esc_html__('Edit','rsvpmaker-for-toastmasters'),
 
 
 
-		'Suggest' => __('Suggest','rsvpmaker-for-toastmasters'),
+		'Suggest' => esc_html__('Suggest','rsvpmaker-for-toastmasters'),
 
 
 
-		'Delete' => __('Delete','rsvpmaker-for-toastmasters'),
+		'Delete' => esc_html__('Delete','rsvpmaker-for-toastmasters'),
 
 
 
-		'Select' => __('Select','rsvpmaker-for-toastmasters'),
+		'Select' => esc_html__('Select','rsvpmaker-for-toastmasters'),
 
 
 
-		'Send Email' => __('Send Email','rsvpmaker-for-toastmasters'),
+		'Send Email' => esc_html__('Send Email','rsvpmaker-for-toastmasters'),
 
 
 
-		'Request by Email' => __('Request by Email','rsvpmaker-for-toastmasters'),
+		'Request by Email' => esc_html__('Request by Email','rsvpmaker-for-toastmasters'),
 
 
 
-		'Suggest' => __('Suggest','rsvpmaker-for-toastmasters'),
+		'Suggest' => esc_html__('Suggest','rsvpmaker-for-toastmasters'),
 
 
 
-		'Vote' => __('Vote','rsvpmaker-for-toastmasters'),
+		'Vote' => esc_html__('Vote','rsvpmaker-for-toastmasters'),
 
 
 
-		'Voting' => __('Voting','rsvpmaker-for-toastmasters'),
+		'Voting' => esc_html__('Voting','rsvpmaker-for-toastmasters'),
 
 
 
-		'Home' => __('Home','rsvpmaker-for-toastmasters'),
+		'Home' => esc_html__('Home','rsvpmaker-for-toastmasters'),
 
 
 
-		'Agenda' => __('Agenda','rsvpmaker-for-toastmasters'),
+		'Agenda' => esc_html__('Agenda','rsvpmaker-for-toastmasters'),
 
 
 
-		'Timer' => __('Timer','rsvpmaker-for-toastmasters'),
+		'Timer' => esc_html__('Timer','rsvpmaker-for-toastmasters'),
 
 
 
-		'Start' => __('Start','rsvpmaker-for-toastmasters'),
+		'Start' => esc_html__('Start','rsvpmaker-for-toastmasters'),
 
 
 
-		'Stop' => __('Stop','rsvpmaker-for-toastmasters'),
+		'Stop' => esc_html__('Stop','rsvpmaker-for-toastmasters'),
 
 
 
-		'Pause' => __('Pause','rsvpmaker-for-toastmasters'),
+		'Pause' => esc_html__('Pause','rsvpmaker-for-toastmasters'),
 
 
 
-		'Settings' => __('Settings','rsvpmaker-for-toastmasters'),
+		'Settings' => esc_html__('Settings','rsvpmaker-for-toastmasters'),
 
 
 
-		"Vote Counter's Tool" => __("Vote Counter's Tool",'rsvpmaker-for-toastmasters'),
+		"Vote Counter's Tool" => esc_html__("Vote Counter's Tool",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Publish" => __("Publish",'rsvpmaker-for-toastmasters'),
+		"Publish" => esc_html__("Publish",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Unpublish" => __("Unpublish",'rsvpmaker-for-toastmasters'),
+		"Unpublish" => esc_html__("Unpublish",'rsvpmaker-for-toastmasters'),
 
 
 
-		"New Ballot" => __("New Ballot",'rsvpmaker-for-toastmasters'),
+		"New Ballot" => esc_html__("New Ballot",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Include for every meeting" => __("Include for every meeting",'rsvpmaker-for-toastmasters'),
+		"Include for every meeting" => esc_html__("Include for every meeting",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Signature Required" => __("Signature Required",'rsvpmaker-for-toastmasters'),
+		"Signature Required" => esc_html__("Signature Required",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Send web voting link" => __("Send web voting link",'rsvpmaker-for-toastmasters'),
+		"Send web voting link" => esc_html__("Send web voting link",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Email the link to me" => __("Email the link to me",'rsvpmaker-for-toastmasters'),
+		"Email the link to me" => esc_html__("Email the link to me",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Email the link to members" => __("Email the link to members",'rsvpmaker-for-toastmasters'),
+		"Email the link to members" => esc_html__("Email the link to members",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Reset Ballot" => __("Reset Ballot",'rsvpmaker-for-toastmasters'),
+		"Reset Ballot" => esc_html__("Reset Ballot",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Domain or domain|code" => __("Domain or domain|code",'rsvpmaker-for-toastmasters'),
+		"Domain or domain|code" => esc_html__("Domain or domain|code",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Code or email" => __("Code or email",'rsvpmaker-for-toastmasters'),
+		"Code or email" => esc_html__("Code or email",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Add" => __("Add",'rsvpmaker-for-toastmasters'),
+		"Add" => esc_html__("Add",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Reset Clubs List" => __("Reset Clubs List",'rsvpmaker-for-toastmasters'),
+		"Reset Clubs List" => esc_html__("Reset Clubs List",'rsvpmaker-for-toastmasters'),
 
 
 
-		"Assign" => __("Assign","rsvpmaker-for-toastmasters"),
+		"Assign" => esc_html__("Assign","rsvpmaker-for-toastmasters"),
 
 
 
-		"Back to Vote Counter Controls?" => __("Back to Vote Counter Controls?","rsvpmaker-for-toastmasters"),
+		"Back to Vote Counter Controls?" => esc_html__("Back to Vote Counter Controls?","rsvpmaker-for-toastmasters"),
 
 
 
-		"Backup Speaker" => __("Backup Speaker","rsvpmaker-for-toastmasters"),
+		"Backup Speaker" => esc_html__("Backup Speaker","rsvpmaker-for-toastmasters"),
 
 
 
-		"Checking for ballots ..." => __("Checking for ballots ...","rsvpmaker-for-toastmasters"),
+		"Checking for ballots ..." => esc_html__("Checking for ballots ...","rsvpmaker-for-toastmasters"),
 
 
 
-		"Done" => __("Done","rsvpmaker-for-toastmasters"),
+		"Done" => esc_html__("Done","rsvpmaker-for-toastmasters"),
 
 
 
-		"Go Back" => __("Go Back","rsvpmaker-for-toastmasters"),
+		"Go Back" => esc_html__("Go Back","rsvpmaker-for-toastmasters"),
 
 
 
-		"Language Preference" => __("Language Preference","rsvpmaker-for-toastmasters"),
+		"Language Preference" => esc_html__("Language Preference","rsvpmaker-for-toastmasters"),
 
 
 
-		"Log missed translations" => __("Log missed translations","rsvpmaker-for-toastmasters"),
+		"Log missed translations" => esc_html__("Log missed translations","rsvpmaker-for-toastmasters"),
 
 
 
-		"Members can vote using the app or a web link." => __("Members can vote using the app or a web link.","rsvpmaker-for-toastmasters"),
+		"Members can vote using the app or a web link." => esc_html__("Members can vote using the app or a web link.","rsvpmaker-for-toastmasters"),
 
 
 
-		"Note" => __("Note","rsvpmaker-for-toastmasters"),
+		"Note" => esc_html__("Note","rsvpmaker-for-toastmasters"),
 
 
 
-		"Or Type Choice" => __("Or Type Choice","rsvpmaker-for-toastmasters"),
+		"Or Type Choice" => esc_html__("Or Type Choice","rsvpmaker-for-toastmasters"),
 
 
 
-		"Planned Absence" => __("Planned Absence","rsvpmaker-for-toastmasters"),
+		"Planned Absence" => esc_html__("Planned Absence","rsvpmaker-for-toastmasters"),
 
 
 
-		"Progress Report" => __("Progress Report","rsvpmaker-for-toastmasters"),
+		"Progress Report" => esc_html__("Progress Report","rsvpmaker-for-toastmasters"),
 
 
 
-		"Send Web Voting Link" => __("Send Web Voting Link","rsvpmaker-for-toastmasters"),
+		"Send Web Voting Link" => esc_html__("Send Web Voting Link","rsvpmaker-for-toastmasters"),
 
 
 
-		"Status: French translation started." => __("Status: French translation started.","rsvpmaker-for-toastmasters"),
+		"Status: French translation started." => esc_html__("Status: French translation started.","rsvpmaker-for-toastmasters"),
 
 
 
-		"Status: Spanish planned." => __("Status: Spanish planned.","rsvpmaker-for-toastmasters"),
+		"Status: Spanish planned." => esc_html__("Status: Spanish planned.","rsvpmaker-for-toastmasters"),
 
 
 
-		"Suggest Role" => __("Suggest Role","rsvpmaker-for-toastmasters"),
+		"Suggest Role" => esc_html__("Suggest Role","rsvpmaker-for-toastmasters"),
 
 
 
-		"Translation" => __("Translation","rsvpmaker-for-toastmasters"),
+		"Translation" => esc_html__("Translation","rsvpmaker-for-toastmasters"),
 
 
 
-		"Use this function to recommend that another member take the selected role" => __("Use this function to recommend that another member take the selected role","rsvpmaker-for-toastmasters"),
+		"Use this function to recommend that another member take the selected role" => esc_html__("Use this function to recommend that another member take the selected role","rsvpmaker-for-toastmasters"),
 
 
 
-		"Voted" => __("Voted","rsvpmaker-for-toastmasters"),
+		"Voted" => esc_html__("Voted","rsvpmaker-for-toastmasters"),
 
 
 
-		"beta" => __("beta","rsvpmaker-for-toastmasters"),
+		"beta" => esc_html__("beta","rsvpmaker-for-toastmasters"),
 
 
 
-	"Path Not Set" => __("Path Not Set",'rsvpmaker-for-toastmasters'),
+	"Path Not Set" => esc_html__("Path Not Set",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Dynamic Leadership" => __("Dynamic Leadership",'rsvpmaker-for-toastmasters'),
+	"Dynamic Leadership" => esc_html__("Dynamic Leadership",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Effective Coaching" => __("Effective Coaching",'rsvpmaker-for-toastmasters'),
+	"Effective Coaching" => esc_html__("Effective Coaching",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Engaging Humor" => __("Engaging Humor",'rsvpmaker-for-toastmasters'),
+	"Engaging Humor" => esc_html__("Engaging Humor",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Innovative Planning" => __("Innovative Planning",'rsvpmaker-for-toastmasters'),
+	"Innovative Planning" => esc_html__("Innovative Planning",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Leadership Development" => __("Leadership Development",'rsvpmaker-for-toastmasters'),
+	"Leadership Development" => esc_html__("Leadership Development",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Motivational Strategies" => __("Motivational Strategies",'rsvpmaker-for-toastmasters'),
+	"Motivational Strategies" => esc_html__("Motivational Strategies",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Persuasive Influence" => __("Persuasive Influence",'rsvpmaker-for-toastmasters'),
+	"Persuasive Influence" => esc_html__("Persuasive Influence",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Presentation Mastery" => __("Presentation Mastery",'rsvpmaker-for-toastmasters'),
+	"Presentation Mastery" => esc_html__("Presentation Mastery",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Strategic Relationships" => __("Strategic Relationships",'rsvpmaker-for-toastmasters'),
+	"Strategic Relationships" => esc_html__("Strategic Relationships",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Team Collaboration" => __("Team Collaboration",'rsvpmaker-for-toastmasters'),
+	"Team Collaboration" => esc_html__("Team Collaboration",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Visionary Communication" => __("Visionary Communication",'rsvpmaker-for-toastmasters'),
+	"Visionary Communication" => esc_html__("Visionary Communication",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Pathways 360" => __("Pathways 360",'rsvpmaker-for-toastmasters'),
+	"Pathways 360" => esc_html__("Pathways 360",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Pathways Mentor Program" => __("Pathways Mentor Program",'rsvpmaker-for-toastmasters'),
+	"Pathways Mentor Program" => esc_html__("Pathways Mentor Program",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Other" => __("Other",'rsvpmaker-for-toastmasters'),
+	"Other" => esc_html__("Other",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Level" => __("Level",'rsvpmaker-for-toastmasters'),
+	"Level" => esc_html__("Level",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Pathways 360Â° Evaluation" => __("Pathways 360Â° Evaluation",'rsvpmaker-for-toastmasters'),
+	"Pathways 360Â° Evaluation" => esc_html__("Pathways 360Â° Evaluation",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Mentor Program: Mentoring" => __("Mentor Program: Mentoring",'rsvpmaker-for-toastmasters'),
+	"Mentor Program: Mentoring" => esc_html__("Mentor Program: Mentoring",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Mentor Program: Advanced Mentoring" => __("Mentor Program: Advanced Mentoring",'rsvpmaker-for-toastmasters'),
+	"Mentor Program: Advanced Mentoring" => esc_html__("Mentor Program: Advanced Mentoring",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Ice Breaker" => __("Ice Breaker",'rsvpmaker-for-toastmasters'),
+	"Ice Breaker" => esc_html__("Ice Breaker",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Evaluation and Feedback - First Speech" => __("Evaluation and Feedback - First Speech",'rsvpmaker-for-toastmasters'),
+	"Evaluation and Feedback - First Speech" => esc_html__("Evaluation and Feedback - First Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Evaluation and Feedback - Second Speech" => __("Evaluation and Feedback - Second Speech",'rsvpmaker-for-toastmasters'),
+	"Evaluation and Feedback - Second Speech" => esc_html__("Evaluation and Feedback - Second Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Evaluation and Feedback - Evaluator Speech" => __("Evaluation and Feedback - Evaluator Speech",'rsvpmaker-for-toastmasters'),
+	"Evaluation and Feedback - Evaluator Speech" => esc_html__("Evaluation and Feedback - Evaluator Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Writing a Speech with Purpose" => __("Writing a Speech with Purpose",'rsvpmaker-for-toastmasters'),
+	"Writing a Speech with Purpose" => esc_html__("Writing a Speech with Purpose",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Introduction to Vocal Variety and Body Language" => __("Introduction to Vocal Variety and Body Language",'rsvpmaker-for-toastmasters'),
+	"Introduction to Vocal Variety and Body Language" => esc_html__("Introduction to Vocal Variety and Body Language",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Introduction to Vocal Variety and Body Language - Emphasis on Vocal Variety" => __("Introduction to Vocal Variety and Body Language - Emphasis on Vocal Variety",'rsvpmaker-for-toastmasters'),
+	"Introduction to Vocal Variety and Body Language - Emphasis on Vocal Variety" => esc_html__("Introduction to Vocal Variety and Body Language - Emphasis on Vocal Variety",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Researching and Presenting" => __("Researching and Presenting",'rsvpmaker-for-toastmasters'),
+	"Researching and Presenting" => esc_html__("Researching and Presenting",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Understanding Your Leadership Style" => __("Understanding Your Leadership Style",'rsvpmaker-for-toastmasters'),
+	"Understanding Your Leadership Style" => esc_html__("Understanding Your Leadership Style",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Understanding Your Communication Style" => __("Understanding Your Communication Style",'rsvpmaker-for-toastmasters'),
+	"Understanding Your Communication Style" => esc_html__("Understanding Your Communication Style",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Introduction to Toastmasters Mentoring" => __("Introduction to Toastmasters Mentoring",'rsvpmaker-for-toastmasters'),
+	"Introduction to Toastmasters Mentoring" => esc_html__("Introduction to Toastmasters Mentoring",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Negotiate the Best Outcome" => __("Negotiate the Best Outcome",'rsvpmaker-for-toastmasters'),
+	"Negotiate the Best Outcome" => esc_html__("Negotiate the Best Outcome",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Active Listening" => __("Active Listening",'rsvpmaker-for-toastmasters'),
+	"Active Listening" => esc_html__("Active Listening",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Connect with Storytelling" => __("Connect with Storytelling",'rsvpmaker-for-toastmasters'),
+	"Connect with Storytelling" => esc_html__("Connect with Storytelling",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Connect with Your Audience" => __("Connect with Your Audience",'rsvpmaker-for-toastmasters'),
+	"Connect with Your Audience" => esc_html__("Connect with Your Audience",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Creating Effective Visual Aids" => __("Creating Effective Visual Aids",'rsvpmaker-for-toastmasters'),
+	"Creating Effective Visual Aids" => esc_html__("Creating Effective Visual Aids",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Deliver Social Speeches - First Speech" => __("Deliver Social Speeches - First Speech",'rsvpmaker-for-toastmasters'),
+	"Deliver Social Speeches - First Speech" => esc_html__("Deliver Social Speeches - First Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Deliver Social Speeches - Second Speech" => __("Deliver Social Speeches - Second Speech",'rsvpmaker-for-toastmasters'),
+	"Deliver Social Speeches - Second Speech" => esc_html__("Deliver Social Speeches - Second Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Effective Body Language" => __("Effective Body Language",'rsvpmaker-for-toastmasters'),
+	"Effective Body Language" => esc_html__("Effective Body Language",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Focus on the Positive" => __("Focus on the Positive",'rsvpmaker-for-toastmasters'),
+	"Focus on the Positive" => esc_html__("Focus on the Positive",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Inspire Your Audience" => __("Inspire Your Audience",'rsvpmaker-for-toastmasters'),
+	"Inspire Your Audience" => esc_html__("Inspire Your Audience",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Know Your Sense of Humor" => __("Know Your Sense of Humor",'rsvpmaker-for-toastmasters'),
+	"Know Your Sense of Humor" => esc_html__("Know Your Sense of Humor",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Make Connections Through Networking" => __("Make Connections Through Networking",'rsvpmaker-for-toastmasters'),
+	"Make Connections Through Networking" => esc_html__("Make Connections Through Networking",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Prepare for an Interview" => __("Prepare for an Interview",'rsvpmaker-for-toastmasters'),
+	"Prepare for an Interview" => esc_html__("Prepare for an Interview",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Using Descriptive Language" => __("Using Descriptive Language",'rsvpmaker-for-toastmasters'),
+	"Using Descriptive Language" => esc_html__("Using Descriptive Language",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Using Presentation Software" => __("Using Presentation Software",'rsvpmaker-for-toastmasters'),
+	"Using Presentation Software" => esc_html__("Using Presentation Software",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Understanding Vocal Variety" => __("Understanding Vocal Variety",'rsvpmaker-for-toastmasters'),
+	"Understanding Vocal Variety" => esc_html__("Understanding Vocal Variety",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Manage Change" => __("Manage Change",'rsvpmaker-for-toastmasters'),
+	"Manage Change" => esc_html__("Manage Change",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Building a Social Media Presence" => __("Building a Social Media Presence",'rsvpmaker-for-toastmasters'),
+	"Building a Social Media Presence" => esc_html__("Building a Social Media Presence",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Create a Podcast" => __("Create a Podcast",'rsvpmaker-for-toastmasters'),
+	"Create a Podcast" => esc_html__("Create a Podcast",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Manage Online Meetings" => __("Manage Online Meetings",'rsvpmaker-for-toastmasters'),
+	"Manage Online Meetings" => esc_html__("Manage Online Meetings",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Managing a Difficult Audience" => __("Managing a Difficult Audience",'rsvpmaker-for-toastmasters'),
+	"Managing a Difficult Audience" => esc_html__("Managing a Difficult Audience",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Manage Projects Successfully - First Speech" => __("Manage Projects Successfully - First Speech",'rsvpmaker-for-toastmasters'),
+	"Manage Projects Successfully - First Speech" => esc_html__("Manage Projects Successfully - First Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Manage Projects Successfully - Second Speech" => __("Manage Projects Successfully - Second Speech",'rsvpmaker-for-toastmasters'),
+	"Manage Projects Successfully - Second Speech" => esc_html__("Manage Projects Successfully - Second Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Public Relations Strategies" => __("Public Relations Strategies",'rsvpmaker-for-toastmasters'),
+	"Public Relations Strategies" => esc_html__("Public Relations Strategies",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Question-and-Answer Session" => __("Question-and-Answer Session",'rsvpmaker-for-toastmasters'),
+	"Question-and-Answer Session" => esc_html__("Question-and-Answer Session",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Write a Compelling Blog" => __("Write a Compelling Blog",'rsvpmaker-for-toastmasters'),
+	"Write a Compelling Blog" => esc_html__("Write a Compelling Blog",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Lead in Any Situation" => __("Lead in Any Situation",'rsvpmaker-for-toastmasters'),
+	"Lead in Any Situation" => esc_html__("Lead in Any Situation",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Reflect on Your Path" => __("Reflect on Your Path",'rsvpmaker-for-toastmasters'),
+	"Reflect on Your Path" => esc_html__("Reflect on Your Path",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Ethical Leadership" => __("Ethical Leadership",'rsvpmaker-for-toastmasters'),
+	"Ethical Leadership" => esc_html__("Ethical Leadership",'rsvpmaker-for-toastmasters'),
 
 
 
-	"High Performance Leadership - First Speech" => __("High Performance Leadership - First Speech",'rsvpmaker-for-toastmasters'),
+	"High Performance Leadership - First Speech" => esc_html__("High Performance Leadership - First Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"High Performance Leadership - Second Speech" => __("High Performance Leadership - Second Speech",'rsvpmaker-for-toastmasters'),
+	"High Performance Leadership - Second Speech" => esc_html__("High Performance Leadership - Second Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Leading in Your Volunteer Organization" => __("Leading in Your Volunteer Organization",'rsvpmaker-for-toastmasters'),
+	"Leading in Your Volunteer Organization" => esc_html__("Leading in Your Volunteer Organization",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Lessons Learned" => __("Lessons Learned",'rsvpmaker-for-toastmasters'),
+	"Lessons Learned" => esc_html__("Lessons Learned",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Moderate a Panel Discussion" => __("Moderate a Panel Discussion",'rsvpmaker-for-toastmasters'),
+	"Moderate a Panel Discussion" => esc_html__("Moderate a Panel Discussion",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Prepare to Speak Professionally" => __("Prepare to Speak Professionally",'rsvpmaker-for-toastmasters'),
+	"Prepare to Speak Professionally" => esc_html__("Prepare to Speak Professionally",'rsvpmaker-for-toastmasters'),
 
 
 
-	"DTM Project Speech 1" => __("DTM Project Speech 1",'rsvpmaker-for-toastmasters'),
+	"DTM Project Speech 1" => esc_html__("DTM Project Speech 1",'rsvpmaker-for-toastmasters'),
 
 
 
-	"DTM Project Speech 2" => __("DTM Project Speech 2",'rsvpmaker-for-toastmasters'),
+	"DTM Project Speech 2" => esc_html__("DTM Project Speech 2",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Pathways 360 Evaluation" => __("Pathways 360 Evaluation",'rsvpmaker-for-toastmasters'),
+	"Pathways 360 Evaluation" => esc_html__("Pathways 360 Evaluation",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Reaching Consensus - Assignment Option 1" => __("Reaching Consensus - Assignment Option 1",'rsvpmaker-for-toastmasters'),
+	"Reaching Consensus - Assignment Option 1" => esc_html__("Reaching Consensus - Assignment Option 1",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Reaching Consensus - Assignment Option 2" => __("Reaching Consensus - Assignment Option 2",'rsvpmaker-for-toastmasters'),
+	"Reaching Consensus - Assignment Option 2" => esc_html__("Reaching Consensus - Assignment Option 2",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Improvement Through Positive Coaching" => __("Improvement Through Positive Coaching",'rsvpmaker-for-toastmasters'),
+	"Improvement Through Positive Coaching" => esc_html__("Improvement Through Positive Coaching",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Engage Your Audience with Humor" => __("Engage Your Audience with Humor",'rsvpmaker-for-toastmasters'),
+	"Engage Your Audience with Humor" => esc_html__("Engage Your Audience with Humor",'rsvpmaker-for-toastmasters'),
 
 
 
-	"The Power of Humor in an Impromptu Speech" => __("The Power of Humor in an Impromptu Speech",'rsvpmaker-for-toastmasters'),
+	"The Power of Humor in an Impromptu Speech" => esc_html__("The Power of Humor in an Impromptu Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Deliver Your Message With Humor" => __("Deliver Your Message With Humor",'rsvpmaker-for-toastmasters'),
+	"Deliver Your Message With Humor" => esc_html__("Deliver Your Message With Humor",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Present a Proposal" => __("Present a Proposal",'rsvpmaker-for-toastmasters'),
+	"Present a Proposal" => esc_html__("Present a Proposal",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Managing Time" => __("Managing Time",'rsvpmaker-for-toastmasters'),
+	"Managing Time" => esc_html__("Managing Time",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Planning and Implementing" => __("Planning and Implementing",'rsvpmaker-for-toastmasters'),
+	"Planning and Implementing" => esc_html__("Planning and Implementing",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Leading Your Team" => __("Leading Your Team",'rsvpmaker-for-toastmasters'),
+	"Leading Your Team" => esc_html__("Leading Your Team",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Manage Successful Events" => __("Manage Successful Events",'rsvpmaker-for-toastmasters'),
+	"Manage Successful Events" => esc_html__("Manage Successful Events",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Understanding Emotional Intelligence" => __("Understanding Emotional Intelligence",'rsvpmaker-for-toastmasters'),
+	"Understanding Emotional Intelligence" => esc_html__("Understanding Emotional Intelligence",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Motivate Others" => __("Motivate Others",'rsvpmaker-for-toastmasters'),
+	"Motivate Others" => esc_html__("Motivate Others",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Team Building" => __("Team Building",'rsvpmaker-for-toastmasters'),
+	"Team Building" => esc_html__("Team Building",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Understanding Conflict Resolution" => __("Understanding Conflict Resolution",'rsvpmaker-for-toastmasters'),
+	"Understanding Conflict Resolution" => esc_html__("Understanding Conflict Resolution",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Leading in Difficult Situations" => __("Leading in Difficult Situations",'rsvpmaker-for-toastmasters'),
+	"Leading in Difficult Situations" => esc_html__("Leading in Difficult Situations",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Persuasive Speaking" => __("Persuasive Speaking",'rsvpmaker-for-toastmasters'),
+	"Persuasive Speaking" => esc_html__("Persuasive Speaking",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Cross-Cultural Understanding" => __("Cross-Cultural Understanding",'rsvpmaker-for-toastmasters'),
+	"Cross-Cultural Understanding" => esc_html__("Cross-Cultural Understanding",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Successful Collaboration" => __("Successful Collaboration",'rsvpmaker-for-toastmasters'),
+	"Successful Collaboration" => esc_html__("Successful Collaboration",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Develop a Communication Plan" => __("Develop a Communication Plan",'rsvpmaker-for-toastmasters'),
+	"Develop a Communication Plan" => esc_html__("Develop a Communication Plan",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Communicate Change" => __("Communicate Change",'rsvpmaker-for-toastmasters'),
+	"Communicate Change" => esc_html__("Communicate Change",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Develop Your Vision - First Speech" => __("Develop Your Vision - First Speech",'rsvpmaker-for-toastmasters'),
+	"Develop Your Vision - First Speech" => esc_html__("Develop Your Vision - First Speech",'rsvpmaker-for-toastmasters'),
 
 
 
-	"Develop Your Vision - Second Speech" => __("Develop Your Vision - Second Speech",'rsvpmaker-for-toastmasters'),
+	"Develop Your Vision - Second Speech" => esc_html__("Develop Your Vision - Second Speech",'rsvpmaker-for-toastmasters'),
 
 
 
@@ -6557,7 +6555,7 @@ function wpt_mobile_translations() {
 
 
 
-			$try = __($miss,'wordpress');
+			$try = esc_html__($miss,'wordpress');
 
 
 
@@ -7050,7 +7048,7 @@ function wp4t_tm_member_profile_retrieve($identifier, $attributes) {
 
 	$response['map'] = wpt_get_contact_methods(true);
 
-	$response['options'] = [array('value' => 'any','label' => __('Choose an option','rsvpmaker-for-toastmasters'))];
+	$response['options'] = [array('value' => 'any','label' => esc_html__('Choose an option','rsvpmaker-for-toastmasters'))];
 
 	$officers = wpt_get_club_officers();
 
@@ -7078,11 +7076,11 @@ function wp4t_tm_member_profile_retrieve($identifier, $attributes) {
 
 	}
 
-	$response['options'][] = array('value' => 'list','label' => __('Member list (public profiles)','rsvpmaker-for-toastmasters'));
+	$response['options'][] = array('value' => 'list','label' => esc_html__('Member list (public profiles)','rsvpmaker-for-toastmasters'));
 
-	$response['options'][] = array('value' => 'officerslist','label' => __('Officers List','rsvpmaker-for-toastmasters'));
+	$response['options'][] = array('value' => 'officerslist','label' => esc_html__('Officers List','rsvpmaker-for-toastmasters'));
 
-	$response['options'][] = array('value' => 'nonofficers','label' => __('Non-officers list','rsvpmaker-for-toastmasters'));
+	$response['options'][] = array('value' => 'nonofficers','label' => esc_html__('Non-officers list','rsvpmaker-for-toastmasters'));
 
 	foreach($members as $key => $data) {
 
@@ -7295,3 +7293,4 @@ function wpt_sanitize_user_html( $description ) {
 
 	return wp_kses( $description, $allowed );
 }
+

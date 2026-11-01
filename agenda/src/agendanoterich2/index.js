@@ -47,7 +47,7 @@ registerBlockType( metadata.name, {
 	__experimentalLabel: ( attributes ) => {
 		const excerpt = excerptFirstThreeWords(attributes?.content || '', true);
 		if (!excerpt) {
-			return __('TM Agenda Note', 'rsvpmaker-for-toastmasters');
+			return esc_html__('TM Agenda Note', 'rsvpmaker-for-toastmasters');
 		}
 		return `${__('TM Agenda Note', 'rsvpmaker-for-toastmasters')}: ${excerpt}`;
 	},

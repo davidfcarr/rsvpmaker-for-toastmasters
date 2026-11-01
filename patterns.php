@@ -34,7 +34,7 @@ register_block_pattern_category(
 
     'toastmasters',
 
-    array( 'label' => __( 'Toastmasters', 'rsvpmaker-for-toastmasters' ) )
+    array( 'label' => esc_html__( 'Toastmasters', 'rsvpmaker-for-toastmasters' ) )
 
 );
 
@@ -44,11 +44,11 @@ register_block_pattern(
 
 		[
 
-			'title'       => __( 'Toastmasters Officer and Member Profile Listing', 'rsvpmaker-for-toastmasters' ),
+			'title'       => esc_html__( 'Toastmasters Officer and Member Profile Listing', 'rsvpmaker-for-toastmasters' ),
 
 			'categories'    => ['toastmasters'],
 
-			'description' => __( 'Displays member profile blocks for each of the standard officer roles, followed by a listing of the profiles of members who have chosen to make their profiles public.', 'rsvpmaker-for-toastmasters' ),
+			'description' => esc_html__( 'Displays member profile blocks for each of the standard officer roles, followed by a listing of the profiles of members who have chosen to make their profiles public.', 'rsvpmaker-for-toastmasters' ),
 
 			'content'     => wptm_register_member_listing_markup(),
 		]
@@ -61,11 +61,11 @@ register_block_pattern(
 
 		[
 
-			'title'       => __( 'Toastmasters Club Boilerplate', 'rsvpmaker-for-toastmasters' ),
+			'title'       => esc_html__( 'Toastmasters Club Boilerplate', 'rsvpmaker-for-toastmasters' ),
 
 			'categories'    => ['toastmasters'],
 
-			'description' => __( 'Standard Toastmasters International-approved copy for explaining the purpose of a Toastmasters club', 'rsvpmaker-for-toastmasters' ),
+			'description' => esc_html__( 'Standard Toastmasters International-approved copy for explaining the purpose of a Toastmasters club', 'rsvpmaker-for-toastmasters' ),
 
 			'content'     => '',
 		]

@@ -1,5 +1,5 @@
-<div <?php echo get_block_wrapper_attributes(); ?>>
+<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
 <?php
-echo wpt_member_access($attributes);
+echo wp_kses_post( wpt_member_access($attributes) );
 ?>
 </div>

@@ -182,19 +182,19 @@ export default function Edit({ attributes, attributes: { uid, time_allowed, edit
 		'core/strikethrough',
 	] }
 	onChange={ updateContent }
-	placeholder={ __( 'Enter default text (can be overridden with meeting-specific edits on the front end).', 'rsvpmaker-for-toastmasters' ) }
+	placeholder={ esc_html__( 'Enter default text (can be overridden with meeting-specific edits on the front end).', 'rsvpmaker-for-toastmasters' ) }
 />
 
-{isCheckingMeetingContent && <p><em>{ __( 'Checking for meeting-specific content ...', 'rsvpmaker-for-toastmasters' ) }</em></p>}
+{isCheckingMeetingContent && <p><em>{ esc_html__( 'Checking for meeting-specific content ...', 'rsvpmaker-for-toastmasters' ) }</em></p>}
 
-{hasMetaOverride && <p><em>{ __( 'Showing meeting-specific text.', 'rsvpmaker-for-toastmasters' ) }</em></p>}
+{hasMetaOverride && <p><em>{ esc_html__( 'Showing meeting-specific text.', 'rsvpmaker-for-toastmasters' ) }</em></p>}
 
 <InspectorControls>
 
 	<div>
 	<NumberControl
 
-			label={ __( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
+			label={ esc_html__( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
 
 			value={ time_allowed }
 

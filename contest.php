@@ -115,9 +115,20 @@ function toast_contest( $mode ) {
 add_shortcode( 'wpt_contests_prompt', 'wpt_contests_prompt' );
 function wpt_contests_prompt( $atts ) {
 	if ( is_user_logged_in() ) {
-		return sprintf( '<p>Judges/Organizers: see <a href="%s">contest links</a></p>', get_permalink() . '?scoring=mycontests' );
+		return sprintf(
+			'<p>%s <a href="%s">%s</a></p>',
+			esc_html__( 'Judges/Organizers: see', 'rsvpmaker-for-toastmasters' ),
+			esc_url( get_permalink() . '?scoring=mycontests' ),
+			esc_html__( 'contest links', 'rsvpmaker-for-toastmasters' )
+		);
 	} else {
-		return sprintf( '<p>Judges/Organizers: <a href="%s">login</a> to see assignments</p>', wp_login_url( get_permalink() . '?scoring=mycontests' ) );
+		return sprintf(
+			'<p>%s <a href="%s">%s</a> %s</p>',
+			esc_html__( 'Judges/Organizers:', 'rsvpmaker-for-toastmasters' ),
+			esc_url( wp_login_url( get_permalink() . '?scoring=mycontests' ) ),
+			esc_html__( 'login', 'rsvpmaker-for-toastmasters' ),
+			esc_html__( 'to see assignments', 'rsvpmaker-for-toastmasters' )
+		);
 	}
 }
 function wpt_shuffle_contestants() {
@@ -129,25 +140,30 @@ function wpt_shuffle_contestants() {
 		$order = $contestants;
 		shuffle( $order );
 		update_post_meta( $post->ID, 'tm_scoring_order', $order );
-		echo '<p>Speaking order set</p>';
+		echo '<p>' . esc_html__( 'Speaking order set', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	}
 	if ( empty( $order ) ) {
-		echo '<h1>Order Not Set - ' . esc_html($contest_name) . '</h1>';
+		echo '<h1>' . esc_html__( 'Order Not Set', 'rsvpmaker-for-toastmasters' ) . ' - ' . esc_html( $contest_name ) . '</h1>';
 		sort( $contestants );
 		foreach ( $contestants as $contestant ) {
-			printf( '<p>%s</p>', esc_html($contestant) );
+			printf( '<p>%s</p>', esc_html( $contestant ) );
 		}
-		printf( '<form method="post" action="%s"><button>Set Speaking Order</button><input type="hidden" name="shuffle" value="1">%s</form>', get_permalink( $post->ID ) . '?scoring=shuffle', rsvpmaker_nonce('return') );
+		printf(
+			'<form method="post" action="%s"><button>%s</button><input type="hidden" name="shuffle" value="1">%s</form>',
+			esc_url( get_permalink( $post->ID ) . '?scoring=shuffle' ),
+			esc_html__( 'Set Speaking Order', 'rsvpmaker-for-toastmasters' ),
+			wp_kses( rsvpmaker_nonce('return'), dcarr_kses_form() )
+		);
 	} else {
-		echo '<h1>Speaker Order  - ' . esc_html($contest_name) . '</h1>';
+		echo '<h1>' . esc_html__( 'Speaker Order', 'rsvpmaker-for-toastmasters' ) . ' - ' . esc_html( $contest_name ) . '</h1>';
 		foreach ( $order as $index => $contestant ) {
-			printf( '<p id="text%d">%s</p>', $index, esc_html($contestant) );
+			printf( '<p id="text%d">%s</p>', absint( $index ), esc_html( $contestant ) );
 		}
 	}
 }
 function wpt_mycontests() {
 	if ( ! is_user_logged_in() ) {
-		printf( '<p>You must <a href="%s">login</a> to see assignments</p>', wp_login_url( get_permalink() . '?scoring=mycontests' ) );
+		printf( '<p>You must <a href="%s">login</a> to see assignments</p>', esc_url( wp_login_url( get_permalink() . '?scoring=mycontests' ) ) );
 		return;
 	}
 	// if(current_user_can('manage_network')) contest_user_fix();
@@ -156,14 +172,14 @@ function wpt_mycontests() {
 	if(isset($_POST['trash_event'])) {
 		foreach($_POST['trash_event'] as $id) {
 			$sql = $wpdb->prepare("UPDATE $wpdb->posts SET post_status='trash' WHERE post_author=%d AND ID=%d",$current_user->ID,$id);
-			echo "<p>Moved event id #$id to the trash</p>";
+			printf( '<p>' . esc_html__( 'Moved event id', 'rsvpmaker-for-toastmasters' ) . ' #%d ' . esc_html__( 'to the trash', 'rsvpmaker-for-toastmasters' ) . '</p>', absint( $id ) );
 			$wpdb->query($sql);
 		}
 	}
 	$output    = $past = '';
 	$displayed = array();
 	$now       = time();
-	$results   = $wpdb->get_results( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND meta_value='" . $current_user->ID . "' ORDER BY meta_id" );
+	$results   = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND meta_value=%d ORDER BY meta_id", $current_user->ID ) );
 	foreach ( $results as $row ) {
 		if ( in_array( $row->post_id, $displayed ) ) {
 			continue;
@@ -288,7 +304,7 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 		$votinglink .= '?scoring=voting';
 	}
 	do_action( 'wpt_scoring_dashboard_top' );
-	$link = sprintf( '<div id="agendalogin"><a href="%s">' . __( 'Login', 'rsvpmaker-for-toastmasters' ) . '</a></div>', site_url() . '/wp-login.php?redirect_to=' . urlencode( $actionlink ) );
+	$link = sprintf( '<div id="agendalogin"><a href="%s">' . esc_html__( 'Login', 'rsvpmaker-for-toastmasters' ) . '</a></div>', site_url() . '/wp-login.php?redirect_to=' . urlencode( $actionlink ) );
 	$contest_selection = wpt_get_contest_array();
 	$contest_timing    = wpt_get_contest_array( 'timing' );
 	$demo = get_post_meta( $post->ID, '_contest_demo', true );
@@ -349,7 +365,7 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 				}
 				if ( $id ) {
 					$rp = get_post( $id );
-					printf( '<p>Created related contest: <a target="_blank" href="%s">%s</a></p>', add_query_arg('scoring','dashboard',get_permalink( $id )), $rp->post_title );
+					printf( '<p>Created related contest: <a target="_blank" href="%s">%s</a></p>', esc_url( add_query_arg('scoring','dashboard',get_permalink( $id )) ), esc_html( $rp->post_title ) );
 				}
 				if ( ! empty( $_POST['syncwith1'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 					add_post_meta($post->ID,'contest_sync_to',$id);
@@ -369,12 +385,12 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 	if ( ! empty( $_POST['contest_scoring'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		$scoring_index   = sanitize_text_field($_POST['contest_scoring']);
 		$contest_scoring = $contest_selection[ $scoring_index ];
-		printf('<p>New contest scoring %s</p>',var_export($contest_scoring,true));
+		printf('<p>New contest scoring %s</p>',esc_html( var_export($contest_scoring,true) ));
 		$timing          = $contest_timing[ $scoring_index ];
 		if ( ! empty( $contest_scoring ) ) {
 			update_post_meta( $post->ID, 'toast_contest_name', $scoring_index );
 			update_post_meta( $post->ID, 'toast_contest_scoring', $contest_scoring );
-			printf('<p>Record New contest scoring %s, %d</p>',var_export($contest_scoring,true),$post->ID);
+			printf('<p>Record New contest scoring %s, %d</p>',esc_html( var_export($contest_scoring,true) ),$post->ID);
 			update_post_meta( $post->ID, 'toast_timing', $timing );
 			update_post_meta( $post->ID, 'tm_contest_dashboard_users', $default_dashboard_users );
 			wp4t_add_contest_userlink( $current_user->ID, add_query_arg('scoring','dashboard',get_permalink($post->ID)), $post->ID );
@@ -433,8 +449,8 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 	$output .= '<p><a href="#morecontests" id="multicontest">+ Show options for multiple contests</a> (optionally, you can set the judges to be the same for all contests held on the same day)</p><div id="morecontests">';
 	for($i; $i < 6; $i++)
 		$output .= sprintf('<div class="more">Contest #%s <select name="contest_scoring_more[]">%s</select> %s</div>',$i,$options,wp4t_track_roles_ui('','_more[]'));
-	$output .= '<p><input type="checkbox" name="syncwith1" value="checked" checked="checked" /> Use same list of judges and functionaries for all contests</p></div>';
-	$output .= sprintf('<p><input type="radio" name="ballot_no_password" value="0"  checked="checked" /> User password required for access to ballot, timer\'s report form</p>
+	$output .= '<p><input type="checkbox" name="syncwith1" value="checked" ' . checked( true, true, false ) . ' /> Use same list of judges and functionaries for all contests</p></div>';
+	$output .= sprintf('<p><input type="radio" name="ballot_no_password" value="0" ' . checked( true, true, false ) . ' /> User password required for access to ballot, timer\'s report form</p>
 	<p><input type="radio" name="ballot_no_password" value="1"  /> No password. Ballots protected by coded links</p>
 	<p><em>By default, a password is required for all voting forms associated with a user account. You may turn off password protection to make it easier for judges to access thier ballots, which will still be private as long as the link is only shared with the individual judges. This setting also applies to the timer\'s report. Guest judge links, created by entering a name rather than choosing a user account, are not password protected. The contest dashboard is always password protected.</em></p>
 		<button>Set</button></div>
@@ -585,7 +601,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 					$judge[ $index ] = sanitize_text_field($judge_name);
 					$email = ( empty( $_POST['judge_email'][ $index ] ) ) ? '' : sanitize_text_field($_POST['judge_email'][ $index ]);
 					if ( ! empty( $email ) && rsvpmail_contains_email( $email ) ) {
-						echo "<p>judge email $email</p>";
+						printf( '<p>judge email %s</p>', esc_html( $email ) );
 						foreach($edits as $edit)
 						update_post_meta( $edit, 'judge_email' . $index, $email );
 					}
@@ -603,7 +619,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 						delete_post_meta( $edit, 'contest_user', $judge_id );
 						delete_post_meta( $edit, 'contest_link_' . $judge_id );	
 					}
-					echo 'delete contest_link_' . $judge_id . ' post ' . $post->ID;
+					printf( 'delete contest_link_%s post %d', esc_html( $judge_id ), esc_html( $post->ID ) );
 				}
 			}
 		}
@@ -668,7 +684,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 	}
 	if ( ! empty( $judges ) && ! empty( $order ) ) {
 		echo '<p><button id="votecheck">Start</button> checking for votes</p>';
-		echo '<div id="score_status"></div><div id="scores">' . toast_scoring_update_get( $post->ID ) . '</div>';
+		echo '<div id="score_status"></div><div id="scores">' . wp_kses_post( toast_scoring_update_get( $post->ID ) ) . '</div>';
 	}
 	if ( isset( $_POST['hide_ballot_links'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		$nolinks = (int) $_POST['hide_ballot_links'];
@@ -692,7 +708,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			),
 			get_permalink( $post->ID )
 		);
-		printf( '<p>Set order for %s <a target="_blank" href="%s">open in new tab</a></p>', $contest_name, $shuffle_link );
+		printf( '<p>Set order for %s <a target="_blank" href="%s">open in new tab</a></p>', esc_html( $contest_name ), esc_url( $shuffle_link ) );
 		$all_related = toast_related_contests($post->ID);
 		if ( !empty($all_related) ) {
 			foreach($all_related as $related) {
@@ -703,7 +719,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 					get_permalink( $related )
 				);
 				$other_contest_name = get_post_meta( $related, 'toast_contest_name', true );
-				printf( '<p class="other">Set order for %s <a target="_blank" href="%s">open in new tab</a></p>', $other_contest_name, $other_shuffle_link );	
+				printf( '<p class="other">Set order for %s <a target="_blank" href="%s">open in new tab</a></p>', esc_html( $other_contest_name ), esc_url( $other_shuffle_link ) );	
 			}
 		}
 	} elseif ( ! empty( $order ) ) {
@@ -713,11 +729,11 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		}
 		foreach ( $contestants as $contestant ) {
 			if ( ! in_array( $contestant, $order ) ) {
-				printf( '<div style="color: red; font-weight: bold;">Missing: %s</div>', $contestant );
+				printf( '<div style="color: red; font-weight: bold;">Missing: %s</div>', esc_html( $contestant ) );
 			}
 		}
 		foreach ( $order as $index => $next ) {
-			printf( '<div>#%d %s</div>', $index + 1, $next );
+			printf( '<div>#%d %s</div>', $index + 1, esc_html( $next ) );
 		}
 	}
 	if ( isset( $_POST['ballot_no_password'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
@@ -730,7 +746,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 	}
 	if ( ! $is_locked ) {
 		if ( isset( $_POST['importfrom'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
-			echo 'Copying setup from event post #' . $import = (int) $_POST['importfrom'];
+			printf( 'Copying setup from event post #%d', esc_html( $import = (int) $_POST['importfrom'] ) );
 			$users = get_post_meta( $import, 'contest_user' );
 			if ( $users ) {
 				foreach ( $users as $user ) {
@@ -760,18 +776,18 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 					$p   = explode( '?', $row->meta_value );
 					$url = get_permalink() . '?' . $p[1];
 					update_post_meta( $post->ID, $row->meta_key, $url );
-					// printf('<p>Setting %s %s %s</p>',$post->ID,$row->meta_key,$row->meta_value);
+					// printf('<p>Setting %s %s %s</p>',esc_html( $post->ID ),esc_html( $row->meta_key ),esc_html( $row->meta_value ));
 				}
 			}
 		}
 	}// end locked test
 	if ( ! empty( $judges ) ) {
 		$dashboard_forms = '';
-		$checked          = ( $nolinks ) ? '' : ' checked="checked" ';
 		$practice_contest = get_option( 'tm_practice_contest' );
 		$practice_judges  = get_post_meta( $practice_contest, 'tm_scoring_judges', true );
 		$update_practice = false;
-		echo '<h2>Voting Links</h2><p><input type="checkbox" id="showlinks" value="1" ' . $checked . ' /> Show Links </p><p class="votinglink">Share these personalized voting links with the judges. </p> ';
+		$checked = checked( ! $nolinks, true, false );
+		echo '<h2>' . esc_html__( 'Voting Links', 'rsvpmaker-for-toastmasters' ) . '</h2><p><input type="checkbox" id="showlinks" value="1" ' . $checked . ' /> ' . esc_html__( 'Show Links', 'rsvpmaker-for-toastmasters' ) . ' </p><p class="votinglink">' . esc_html__( 'Share these personalized voting links with the judges.', 'rsvpmaker-for-toastmasters' ) . ' </p> ';
 		wpt_contest_emaillinks_post();
 		if ( empty( $_POST['email_link'] ) ) {
 			echo '<p>To send these links by email, see the Email Links tab, below.</p>';
@@ -803,14 +819,14 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				$votinglink = add_query_arg('scoring','voting',get_permalink($c));
 				$contest_name   = get_post_meta( $c, 'toast_contest_name', true );
 				$v = $votinglink . '&judge=' . $key;
-				$links .= sprintf( '<p>%s <a target="_blank" href="%s">%s</a></p>', esc_html($contest_name), esc_attr($v), esc_html($v) );
-				$plainlinks .= esc_html($contest_name)."\n".$v."\n\n";
+				$links .= sprintf( '<p>%s <a target="_blank" href="%s">%s</a></p>', esc_html( $contest_name ), esc_url( $v ), esc_html( $v ) );
+				$plainlinks .= esc_html( $contest_name ) . "\n" . esc_url( $v ) . "\n\n";
 			}
 	
 			if ( ! empty( $username ) && ! $ballot_no_password ) {
 				$links .= sprintf( '<p>Voting links are password protected, user name: <strong>%s</strong> | <a href="%s">Login</a> | <a href="%s">Set/Reset password</a></p>', $username, wp_login_url( $v ), wp_login_url() . '?action=lostpassword' );
 			}
-			echo $links;
+			echo wp_kses( $links, dcarr_kses_form() );
 			if ( empty( $practice_judges[ $key ] ) ) {
 				$practice_judges[ $key ] = $value;
 				$update_practice         = true;
@@ -823,10 +839,10 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				),
 				get_permalink( $practice_contest )
 			);
-			$links .= sprintf( '<p>%s <a target="_blank" href="%s">%s</a></p>', 'Practice Contest Ballot for ' . esc_html($name), esc_attr($v), esc_html($v) );
-			$plainlinks .= "Practice Ballot\n".$v."\n\n";
-			$links .= '<p>See this <a href="https://toastmost.org/knowledge-base/digital-ballot-for-toastmasters-contests/">tutorial</a> on how the digital ballot works.</a>';
-			$plainlinks .= "Tutorial\nhttps://toastmost.org/knowledge-base/digital-ballot-for-toastmasters-contests/\n\n";
+			$links .= sprintf( '<p>%s <a target="_blank" href="%s">%s</a></p>', 'Practice Contest Ballot for ' . esc_html( $name ), esc_url( $v ), esc_html( $v ) );
+			$plainlinks .= "Practice Ballot\n" . esc_url( $v ) . "\n\n";
+			$links .= '<p>See this <a href="' . esc_url( 'https://toastmost.org/knowledge-base/digital-ballot-for-toastmasters-contests/' ) . '">tutorial</a> on how the digital ballot works.</a>';
+			$plainlinks .= "Tutorial\n" . esc_url( 'https://toastmost.org/knowledge-base/digital-ballot-for-toastmasters-contests/' ) . "\n\n";
 			// $email_links .= $links;
 			$email_links .= wpt_contest_emaillinks( $plainlinks, $key, 'judge', $value ); // value is user id or name
 			echo '</div>';
@@ -837,7 +853,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			update_post_meta( $practice_contest, 'tm_scoring_judges', $practice_judges );
 		}
 		if ( ! empty( $other_judges ) ) {
-			printf( '<p>%s judges only registered for other contest</p>', sizeof( $other_judges ) );
+			printf( '<p>%d judges only registered for other contest</p>', sizeof( $other_judges ) );
 		}
 		echo '<div class="votinglink">';
 		$timer_code = get_post_meta( $post->ID, 'tm_timer_code', true );
@@ -857,8 +873,8 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				get_permalink( $c )
 			);
 			$contest_name   = get_post_meta( $c, 'toast_contest_name', true );
-			$links .= sprintf( "<p>%s Timer's Report" . '<br /><a target="_blank" href="%s">%s</a></p>', $contest_name, $timer_link, $timer_link );
-			$plainlinks .= $contest_name."\n".$timer_link."\n\n";		
+			$links .= sprintf( "<p>%s Timer's Report" . '<br /><a target="_blank" href="%s">%s</a></p>', esc_html( $contest_name ), esc_url( $timer_link ), esc_url( $timer_link ) );
+			$plainlinks .= esc_html( $contest_name ) . "\n" . esc_url( $timer_link ) . "\n\n";		
 			if ( $timer_user && ! $ballot_no_password ) {
 				$userdata = get_userdata( $timer_user );
 				$username = $userdata->user_login;
@@ -877,12 +893,12 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			),
 			get_permalink( $practice_contest )
 		);
-		$links              .= sprintf( "<p>%s Timer's Report" . '<br /><a target="_blank" href="%s">%s</a></p>', 'Practice Contest', $practice_timer_link, $practice_timer_link );
-		$plainlinks .= "Practice Timer's Report\n$practice_timer_link\n\n";
-		echo $links;
+		$links              .= sprintf( "<p>%s Timer's Report" . '<br /><a target="_blank" href="%s">%s</a></p>', esc_html( 'Practice Contest' ), esc_url( $practice_timer_link ), esc_url( $practice_timer_link ) );
+		$plainlinks .= "Practice Timer's Report\n" . esc_url( $practice_timer_link ) . "\n\n";
+		echo wp_kses_post($links);
 		// $email_links .= $links;
 		$email_links .= wpt_contest_emaillinks( $plainlinks, $timer_code, 'timer', $timer_user );
-		echo $links;
+		echo wp_kses_post($links);
 		echo '</div>';
 	}
 	?>
@@ -925,12 +941,12 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			?>
 	<form method="post" action="<?php echo esc_attr($actionlink); ?>" >
 			<?php
-			echo wp4t_track_roles_ui( $track_role );
+			echo wp_kses(wp4t_track_roles_ui( $track_role ), dcarr_kses_form() )	;
 			?>
 <div id="role_track_status">
 			<?php
 			if ( ! empty( $track_role ) ) {
-				printf( '<p>Names pulled from %s role signups on the agenda.</p>', $track_role );}
+				printf( '<p>Names pulled from %s role signups on the agenda.</p>', esc_html($track_role) );}
 			?>
 	</div>
 <div id="manual_contestants">
@@ -941,7 +957,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			if ( is_array( $contestants ) ) {
 				foreach ( $contestants as $value ) {
 					// print_r($value);
-					printf( '<div><input type="text" name="contestant[]" value="%s"></div>', $value );
+					printf( '<div><input type="text" name="contestant[]" value="%s"></div>', esc_attr($value ));
 				}
 			}
 			$stop = 10;
@@ -982,25 +998,25 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				foreach ( $judges as $index => $value ) {
 					$selected_option = '';
 					if ( ! empty( $tiebreaker ) && ( $tiebreaker == $index ) ) {
-						$s = ' checked="checked" ';
+						$s = checked( true, true, false );
 					} else {
 						$s = '';
 					}
 					if ( isset( $_GET['debug'] ) ) {
-						printf( '<div>%s %s</div>', $index, $value );
+						printf( '<div>%s %s</div>', esc_html( (string) $index ), esc_html( (string) $value ) );
 					}
 					if ( is_numeric( $value ) ) {
 						$user            = $value;
 						$name            = wp4t_get_member_name( $value );
 						$open            = 'Open';
-						$selected_option = sprintf( '<option value="%s">%s</option>', $user, $name );
-						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /> %s<br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', $index, $user, $name, $index, $s, $index );
+						$selected_option = sprintf( '<option value="%s">%s</option>', esc_attr($user), esc_html($name) );
+						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /> %s<br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_html($name), esc_attr($index), $s, esc_attr($index) );
 					} else {
 						$user = 0;
 						$name = $value;
 						$open = 'Guest';
 						$email = get_post_meta($post->ID,'judge_email'.$index, true);
-						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /><input type="text" name="judge_name[%s]" value="%s" /><br /><input type="text" name="judge_email[%s]" value="%s" /><br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', $index, $user, $index, $name, $index, $email, $index, $s, $index );
+						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /><input type="text" name="judge_name[%s]" value="%s" /><br /><input type="text" name="judge_email[%s]" value="%s" /><br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_attr($index), esc_attr($name), esc_attr($index), esc_attr($email), esc_attr($index), $s, esc_attr($index) );
 					}
 				}
 			}
@@ -1008,13 +1024,13 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			for ( $i = 0; $i < 15; $i++ ) {
 				$index = $t + ( $i * 100 ) + rand( 1, 99 );
 				$drop  = str_replace( 'user', 'judge[' . $index . ']', $genericdrop );
-				$class = ( $i > 5 ) ? ' class="morejudges" ' : '';
-				printf( '<p %s>%s <input type="radio" name="tm_tiebreaker" value="%s" />Tiebreaker</p>', $class, $drop, $index );
+				$class = ( $i > 5 ) ? 'morejudges' : '';
+				printf( '<p class="%s">%s <input type="radio" name="tm_tiebreaker" value="%s" />Tiebreaker</p>', esc_attr($class), wp_kses($drop, dcarr_kses_form()), esc_attr($index) );
 			}
 			for ( $i = 0; $i < 15; $i++ ) {
 				$index = $t + ( $i * 100 ) + rand( 1, 99 );
-				$class = ( $i > 5 ) ? ' class="morejudges" ' : '';
-				printf( '<p %s>Name <input type="text" name="judge_name[%d]" value=""> Email <input type="text" name="judge_email[%d]" value=""><br /><input type="radio" name="tm_tiebreaker" value="%s" />Tiebreaker</p>', $class, $index, $index, $index );
+				$class = ( $i > 5 ) ? 'morejudges' : '';
+				printf( '<p class="%s">Name <input type="text" name="judge_name[%d]" value=""> Email <input type="text" name="judge_email[%d]" value=""><br /><input type="radio" name="tm_tiebreaker" value="%s" />Tiebreaker</p>', esc_attr($class), esc_attr($index), esc_attr($index), esc_attr($index) );
 			}
 			?>
 	<p><input type="checkbox" id="showmorejudges"> Show more judge assignment entries</p>
@@ -1034,20 +1050,20 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			if ( ! empty( $selected_option ) ) {
 				$drop = preg_replace( '/<select[^>]+>/', '$0' . $selected_option, $drop );
 			}
-			echo '<div><em>With</em> a user account ' . $drop . '</div>';
-			printf( '<p><em>Without</em> without a user account: Name <input name="timer_named[name]" value="%s"> Email <input name="timer_named[email]" value="%s"> </p>', $timer_named['name'], $timer_named['email'] );
+			echo '<div><em>With</em> a user account ' . wp_kses( $drop, dcarr_kses_form() ) . '</div>';
+			printf( '<p><em>Without</em> without a user account: Name <input name="timer_named[name]" value="%s"> Email <input name="timer_named[email]" value="%s"> </p>', esc_attr($timer_named['name']), esc_attr($timer_named['email'])	);
 			?>
 	<h3>Judging Links</h3>
 <p><input type="radio" name="hide_ballot_links" value="0" 
 			<?php
 			if ( empty( $nolinks ) ) {
-				echo ' checked="checked" ';}
+				echo checked( true, true, false );}
 			?>
 	 /> Show judge ballot links</p>
 <p><input type="radio" name="hide_ballot_links" value="1" 
 			<?php
 			if ( ! empty( $nolinks ) ) {
-				echo ' checked="checked" ';}
+				echo checked( true, true, false );}
 			?>
 	 /> Hide judge ballot links (if they're not being used)</p>
 	<p><button>Update Judge Assignments/Options</button></p>
@@ -1060,11 +1076,11 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 <section class="rsvpmaker"  id="email_links">
 <p>Use this form to email links to the judges and timer. You can send them one at a time or use the Send All Links button at the bottom.</p>
 <form method="post" action="<?php echo esc_attr($actionlink); ?>" >
-<input type="hidden" id="send_link_action" value="<?php echo get_rest_url( null, 'wptcontest/v1/send_link' )?>">
+<input type="hidden" id="send_link_action" value="<?php echo esc_url(get_rest_url( null, 'wptcontest/v1/send_link' ))?>">
 <p>You can customize this introduction to the list of links:</p>
 <textarea name="intro_note" id="intro_note" style="width: 90%" rows="3">Please confirm you received this email. We're planning to use a web-based voting / vote counting system for our upcoming contest, and these are the links we would like you to use for your role. You may want to try the practice link ahead of time.</textarea>
 		<?php
-		echo $email_links;
+		echo wp_kses($email_links, dcarr_kses_form());
 		?>
 <p><br /><button>Send All Links</button></p>
 	</section>
@@ -1073,7 +1089,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		echo '<h3>Backup Voting Forms</h3><p>If judges have problems with the online voting, you can record votes on their behalf.</p>';
 		echo '<div class="votingforms_tab">';
 		//sanitization occurs within wp4t_dashboard_vote function
-		echo $dashboard_forms . '</div>';
+		echo wp_kses($dashboard_forms, dcarr_kses_form()) . '</div>';
 		?>
 	</section>
 	<section class="rsvpmaker"  id="security">
@@ -1088,13 +1104,13 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 <p><input type="radio" name="ballot_no_password" value="0" 
 			<?php
 			if ( empty( $ballot_no_password ) ) {
-				echo ' checked="checked" ';}
+				echo checked( true, true, false );}
 			?>
 	 /> User password required for access to ballot, timer's report form</p>
 <p><input type="radio" name="ballot_no_password" value="1" 
 			<?php
 			if ( ! empty( $ballot_no_password ) ) {
-				echo ' checked="checked" ';}
+				echo checked( true, true, false );}
 			?>
 	 /> No password. Ballots protected by coded links</p>
 <p><em>By default, a password is required for all voting forms associated with a user account. You may turn off password protection to make it easier for judges to access thier ballots, which will still be private as long as the link is only shared with the individual judges. This setting also applies to the timer's report. Guest judge links, created by entering a name rather than choosing a user account, are not password protected. The contest dashboard is always password protected.</em></p>
@@ -1109,7 +1125,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				if ( ! empty( $selected_option ) ) {
 					$drop = preg_replace( '/<select[^>]+>/', '$0' . $selected_option, $drop );
 				}
-				echo '<div>' . $drop . '</div>';
+				echo '<div>' . wp_kses( $drop, dcarr_kses_form() ) . '</div>';
 			}
 			?>
 	<p><button>Submit</button></p>
@@ -1256,7 +1272,7 @@ function toast_scoring_update_get( $post_id ) {
 					else
 						$ranking[ $contestant ] += $inc;
 					if(isset($_GET['debug']))
-						printf('<p>Tiebreaker adjustment %s %s</p>',$contestant,$ranking[ $contestant ]);
+						printf('<p>Tiebreaker adjustment %s %s</p>',esc_html($contestant),esc_html($ranking[ $contestant ])	);
 				$inc += 0.01;
 			}
 			arsort( $ranking );
@@ -1304,7 +1320,7 @@ function toast_scoring_update() {
 		return;
 	}
 	$update = toast_scoring_update_get( sanitize_text_field($_GET['toast_scoring_update']) );
-	die( $update );
+	die( wp_kses($update, dcarr_kses_form()) );
 }
 function toast_scoring_sheet() {
 	ob_start();
@@ -1336,7 +1352,7 @@ function toast_scoring_sheet() {
 			}
 			if ( empty( $ballot_no_password ) && ( $current_user->ID != $judge_name ) && ! in_array( $current_user->ID, $dashboard_users ) ) {
 				echo wpt_mycontests();
-				printf( '<p>You must <a href="%s">login</a> to access this judge\'s voting form. %d</p>', wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) ), $post->ID);
+				printf( '<p>You must <a href="%s">login</a> to access this judge\'s voting form. %d</p>', esc_url(wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) )), $post->ID);
 				return;
 			}
 			$judge_name = wp4t_get_member_name( $judge_name );
@@ -1355,12 +1371,12 @@ function toast_scoring_sheet() {
 		}
 	}
 	$votinglink .= '&judge=' . $id;
-	$link = sprintf( '<div id="agendalogin"><a href="%s">' . __( 'Login', 'rsvpmaker-for-toastmasters' ) . '</a></div>', site_url() . '/wp-login.php?redirect_to=' . urlencode( $votinglink ) );
+	$link = sprintf( '<div id="agendalogin"><a href="%s">' . esc_html__( 'Login', 'rsvpmaker-for-toastmasters' ) . '</a></div>', site_url() . '/wp-login.php?redirect_to=' . urlencode( $votinglink ) );
 	if ( ! $id ) {
 		return sprintf( '<p>Before voting, you must either log in as a user authorized as a judge or access this page with a code provided for guest judges. %s</p>', $link ) . wpt_mycontests();
 	}
 	do_action( 'wpt_voting_form_top' );
-	printf( '<p><em>Voting Form for %s</em></p>', $judge_name );
+	printf( '<p><em>Voting Form for %s</em></p>', esc_html( $judge_name ) );
 	if ( isset( $_POST['signature'] ) && empty( $_POST['signature'] ) ) {
 		echo '<div style="color: red; padding: 20px;">Error: Signature left blank</div>';
 	} elseif ( isset( $_POST['vote'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
@@ -1374,7 +1390,7 @@ function toast_scoring_sheet() {
 		$votes = get_post_meta( $post->ID, 'tm_scoring_vote' . $id, true );
 	}
 	if ( is_array( $votes ) && ! isset( $_GET['judge_id'] ) ) {
-		printf( '<form action="%s" method="post">', $votinglink . '&check=' . time() );
+		printf( '<form action="%s" method="post">', esc_url( $votinglink . '&check=' . time() ) );
 		echo '<h2>Recorded</h2>';
 		$dashboard_users = get_post_meta( $post->ID, 'tm_contest_dashboard_users', true );
 		if(!$dashboard_users)
@@ -1387,22 +1403,22 @@ function toast_scoring_sheet() {
 			$userdata = get_userdata($did);
 			$emails[] = $userdata->user_email;
 		}
-		$message = 'My choices: ';
+		$message = esc_html__('My choices: ', 'rsvpmaker-for-toastmasters');
 		foreach ( $votes as $index => $vote ) {
-			printf( '<p>#%d %s</p>', $index + 1, $vote );
-			$message .= '#'.($index+1).' '.$vote.' ';
-			printf( '<input type="hidden" name="vote[]" value="%s">', $vote );
+			printf( '<p>#%d %s</p>', $index + 1, esc_html( $vote ) );
+			$message .= '#'.($index+1).' '.esc_html($vote).' ';
+			printf( '<input type="hidden" name="vote[]" value="%s">', esc_attr( $vote ) );
 			if ( empty( $vote ) ) {
 				$blanks = true;
 				echo '<div style="color: red;">Vote left blank</div>';
 			}
 		}
 		if(!empty($_POST['signature']))
-			$message .= ' -- Signed by '.sanitize_text_field(stripslashes($_POST['signature']));
+			$message .= ' -- Signed by '.esc_html(sanitize_text_field(stripslashes($_POST['signature'])));
 		else
-			$message .= ' -- votes from '.$judge_name;
+			$message .= ' -- votes from '.esc_html($judge_name);
 		if ( empty( $blanks ) ) {
-			printf('<p>Contest officials should see your votes within moments. As a backup, you can <a target="_blank" href="mailto:%s?subject=Toastmasters contest vote&body=%s">send your vote by email</a> if instructed to by the chief judge.</p>',implode(',',$emails),$message);
+			printf('<p>Contest officials should see your votes within moments. As a backup, you can <a target="_blank" href="mailto:%s?subject=Toastmasters contest vote&body=%s">send your vote by email</a> if instructed to by the chief judge.</p>',implode(',',array_map('esc_attr',$emails)),esc_attr($message));
 			echo '<p>Keep this page open until you confirm your votes have been received properly. Some contest organizers may require an analog signature on a printout or a paper ballot as a formality.</p>';
 			echo '<p><button>Resubmit</button></p><p><em>Resubmit resubmits your previous vote (does not allow you to change your vote). Only use if there is a problem with votes showing up on the voting dashboard monitored by conference officials.</em></p>';
 			do_action( 'wpt_contest_ballot_submitted' );
@@ -1412,13 +1428,13 @@ function toast_scoring_sheet() {
 			delete_post_meta( $post->ID, 'tm_scoring_vote' . $id );
 			echo '<p>Please correct errors and re-submit.</p>';
 		}
-		echo rsvpmaker_nonce('return').'</form>';
+		echo wp_kses(rsvpmaker_nonce('return'), dcarr_kses_form()).'</form>';
 	}
 	$order = get_post_meta( $post->ID, 'tm_scoring_order', true );
 	if ( empty( $order ) ) {
 		printf(
 			'<p>Contestant order not set. <a href="%s">Check Now</a></p>',
-			add_query_arg(
+			esc_url(add_query_arg(
 				array(
 					'scoring' => 'voting',
 					'judge'   => sanitize_text_field($_GET['judge']),
@@ -1426,7 +1442,7 @@ function toast_scoring_sheet() {
 				),
 				get_permalink()
 			)
-		); // site_url($_SERVER['REQUEST_URI'])
+		)); // site_url($_SERVER['REQUEST_URI'])
 		return ob_get_clean();
 	}
 	$scoring = get_post_meta( $post->ID, 'toast_contest_scoring', true );
@@ -1440,14 +1456,14 @@ function toast_scoring_sheet() {
 		if ( empty( $name ) ) {
 			continue;
 		}
-		printf( '<h3>Contestant #%d %s</h3><input type="hidden" id="contestant%d" value="%s">', $index + 1, $name, $index, $name );
+		printf( '<h3>Contestant #%d %s</h3><input type="hidden" id="contestant%d" value="%s">', $index + 1, esc_html($name), esc_html($index), esc_attr($name) );
 		echo "\n";
 		echo '<table><tr><th class="criteria">Criteria</th><th class="max">Max</th><th class="score">Score</th></tr>';
 		echo "\n";
 		$category_count = 0;
 		foreach ( $scoring as $category => $maxscore ) {
 			echo '<tr>';
-			printf( '<th  class="criteria">%s</th><td  class="max">%s</td>', $category, $maxscore );
+			printf( '<th  class="criteria">%s</th><td  class="max">%s</td>', esc_html($category), esc_html($maxscore) );
 			if ( ! isset( $score_me[ $index ] ) ) {
 				$score_me[ $index ] = 0;
 			}
@@ -1460,11 +1476,11 @@ function toast_scoring_sheet() {
 				$preselected = 0;
 			}
 			$category_count++;
-			printf( '<td class="score"><input type="number" min="0" max="%d" name="scores[%s][%s]" contestant="%d" class="score score%d" value="%d" /> </td></tr>', $maxscore, $category_count, $index, $index, $index, $preselected );
+			printf( '<td class="score"><input type="number" min="0" max="%d" name="scores[%s][%s]" contestant="%d" class="score score%d" value="%d" /> </td></tr>', esc_attr($maxscore), esc_attr($category_count), esc_attr($index), esc_attr($index), esc_attr($index), esc_attr($preselected) );
 			echo "\n";
 		}//end foreach scoring
 		echo '</table>';
-		printf( '<p><strong>Total <span id="sum%d">%s</span></strong></p>', $index, $score_me[ $index ] );
+		printf( '<p><strong>Total <span id="sum%d">%s</span></strong></p>', esc_attr($index), esc_html($score_me[ $index ] ) );
 	}//end foreach order
 	?>
 <div id="autorank"><button id="autorank_now">Show Ranking</button></div>
@@ -1476,29 +1492,29 @@ else {
 <p>Use the scoresheet above to guide your vote. If two contestants have the same score, use your judgement to break the tie -- you must choose first, second, and third.</p>
 <h2>Vote</h2>
 	<?php
-	echo '<form id="voting" method="post" action="' . $votinglink . '"><div id="nowvote"></div>';
+	echo '<form id="voting" method="post" action="' . esc_url($votinglink) . '"><div id="nowvote"></div>';
 	$vote_opt = '';
 	if ( ! empty( $contestants ) ) {
 		sort( $contestants );
 		foreach ( $contestants as $contestant ) {
-			$vote_opt .= sprintf( '<option value="%s">%s</option>', $contestant, $contestant );
+			$vote_opt .= sprintf( '<option value="%s">%s</option>', esc_attr($contestant), esc_html($contestant) );
 		}
 	}
 	$contestant_count = sizeof( $contestants );
 	if ( $tiebreaker == $id ) {
-		echo '<h3>As the tiebreaking judge, you should rank order ALL contestants.</h3>';
+		echo '<h3>' . esc_html__( 'As the tiebreaking judge, you should rank order ALL contestants.', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	}
 	$max = ( ( $tiebreaker == $id ) || ( $contestant_count < 3 ) ) ? $contestant_count : 3;
 	for ( $i = 1; $i <= $max; $i++ ) {
-		printf( '<div><select class="voteselect" name="vote[]"><option value="">Vote #%d</option>%s</select></div>', $i, $vote_opt );
+		printf( '<div><select class="voteselect" name="vote[]"><option value="">%s %d</option>%s</select></div>', esc_html__( 'Vote #', 'rsvpmaker-for-toastmasters' ), esc_attr( $i ), wp_kses( $vote_opt, dcarr_kses_form() ) );
 	}
 	global $rsvp_options;
 	?>
-<div><label>Signature:</label> <input type="text" name="signature" id="signature"> <br /><label>Date:</label> <input type="text" name="signature_date" value="<?php echo rsvpmaker_date( $rsvp_options['long_date'], time() ); ?>" />
-<br /><em>By typing your name and verifying the date, you are signing this ballot as your official vote</em></div>
+<div><label><?php echo esc_html__( 'Signature:', 'rsvpmaker-for-toastmasters' ); ?></label> <input type="text" name="signature" id="signature"> <br /><label><?php echo esc_html__( 'Date:', 'rsvpmaker-for-toastmasters' ); ?></label> <input type="text" name="signature_date" value="<?php echo esc_attr( rsvpmaker_date( $rsvp_options['long_date'], time() ) ); ?>" />
+<br /><em><?php echo esc_html__( 'By typing your name and verifying the date, you are signing this ballot as your official vote', 'rsvpmaker-for-toastmasters' ); ?></em></div>
 <div id="readyprompt"></div>
-<input type="hidden" name="judge_id" value="<?php echo esc_attr($id); ?>" />
-<button>Vote</button>
+<input type="hidden" name="judge_id" value="<?php echo esc_attr( $id ); ?>" />
+<button><?php echo esc_html__( 'Vote', 'rsvpmaker-for-toastmasters' ); ?></button>
 <?php rsvpmaker_nonce(); ?>
 </form>
 	<?php
@@ -1510,27 +1526,27 @@ function wp4t_dashboard_vote( $contestants, $id, $judge_name, $votinglink, $tieb
 	if ( $tiebreaker ) {
 		$judge_name = 'Tie Breaker';
 	}
-	echo '<h3>' . esc_html($judge_name) . '</h3><div id="votestatus' . esc_attr($id) . '"></div>';
-	echo '<form class="dashboard_votes" class="dashboard_votes" method="post" action="' . esc_attr($votinglink) . '">';
+	echo '<h3>' . esc_html( $judge_name ) . '</h3><div id="votestatus' . esc_attr( $id ) . '"></div>';
+	echo '<form class="dashboard_votes" class="dashboard_votes" method="post" action="' . esc_url( $votinglink ) . '">';
 	$vote_opt = '';
 	if ( ! empty( $contestants ) ) {
 		sort( $contestants );
 		foreach ( $contestants as $contestant ) {
-			$vote_opt .= sprintf( '<option value="%s">%s</option>', esc_attr($contestant), esc_attr($contestant) );
+			$vote_opt .= sprintf( '<option value="%s">%s</option>', esc_attr( $contestant ), esc_html( $contestant ) );
 		}
 	}
 	$contestant_count = ( empty( $contestants ) ) ? 0 : sizeof( $contestants );
 	if ( $tiebreaker == $id ) {
-		echo '<h3>As the tiebreaking judge, you should rank order ALL contestants.</h3>';
+		echo '<h3>' . esc_html__( 'As the tiebreaking judge, you should rank order ALL contestants.', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	}
 	$max = ( ( $tiebreaker ) || ( $contestant_count < 3 ) ) ? $contestant_count : 3;
 	for ( $i = 1; $i <= $max; $i++ ) {
-		printf( '<div><select class="voteselect" name="vote[]"><option value="">Vote #%d</option>%s</select></div>', esc_attr($i), $vote_opt );
+		printf( '<div><select class="voteselect" name="vote[]"><option value="">%s %d</option>%s</select></div>', esc_html__( 'Vote #', 'rsvpmaker-for-toastmasters' ), esc_attr( $i ), wp_kses( $vote_opt, dcarr_kses_form() ) );
 	}
 	?>
-	<p><input type="checkbox" name="dashboardvote" value="1" /> Record these choices on behalf of <?php echo esc_html($judge_name); ?></p>
-	<input type="hidden" name="judge_id" value="<?php echo esc_attr($id); ?>" />
-	<button>Vote</button>
+	<p><input type="checkbox" name="dashboardvote" value="1" /> <?php echo esc_html__( 'Record these choices on behalf of', 'rsvpmaker-for-toastmasters' ); ?> <?php echo esc_html( $judge_name ); ?></p>
+	<input type="hidden" name="judge_id" value="<?php echo esc_attr( $id ); ?>" />
+	<button><?php echo esc_html__( 'Vote', 'rsvpmaker-for-toastmasters' ); ?></button>
 	<?php rsvpmaker_nonce(); ?>
 	</form>
 	<?php
@@ -1551,11 +1567,24 @@ function wp4t_contest_demo( $atts ) {
 			$demo_id              = wp_insert_post( $demo );
 			add_post_meta( $demo_id, '_contest_demo', sanitize_text_field($_SERVER['REMOTE_ADDR']) );
 			$link    = get_permalink( $demo_id ) . '?scoring=dashboard';
-			$output .= sprintf( '<h3>Contest Demo Created!</h3><p>Scoring Dashboard: <a href="%s">%s</a></p>', $link, $link );
+			$output .= sprintf(
+				'<h3>%s</h3><p>%s <a href="%s">%s</a></p>',
+				esc_html__( 'Contest Demo Created!', 'rsvpmaker-for-toastmasters' ),
+				esc_html__( 'Scoring Dashboard:', 'rsvpmaker-for-toastmasters' ),
+				esc_url( $link ),
+				esc_html( $link )
+			);
 		}
 	}
 	if ( isset( $atts['form'] ) ) {
-		$output .= sprintf( '<form action="%s" method="post"><h3>Create Contest Page</h3><p><input type="text" name="demo_title" value="My Demo"><br /><em>Give your page a name, such as Area Contest or Video Speech Contest</em></p><button>Create</button>%s</form>', get_permalink( $post->ID ), rsvpmaker_nonce('return') );
+		$output .= sprintf(
+			'<form action="%s" method="post"><h3>%s</h3><p><input type="text" name="demo_title" value="My Demo"><br /><em>%s</em></p><button>%s</button>%s</form>',
+			esc_url( get_permalink( $post->ID ) ),
+			esc_html__( 'Create Contest Page', 'rsvpmaker-for-toastmasters' ),
+			esc_html__( 'Give your page a name, such as Area Contest or Video Speech Contest', 'rsvpmaker-for-toastmasters' ),
+			esc_html__( 'Create', 'rsvpmaker-for-toastmasters' ),
+			rsvpmaker_nonce('return')
+		);
 	}
 	return $output;
 }
@@ -1563,9 +1592,9 @@ $myusers_indexed = array();
 function wp4t_check_contest_collaborators() {
 	global $wpdb, $current_user, $myusers_indexed;
 	$myusers = array();
-	$results = $wpdb->get_results( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND meta_value='" . $current_user->ID . "' ORDER BY meta_id" );
+	$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND meta_value=%d ORDER BY meta_id", $current_user->ID ) );
 	foreach ( $results as $row ) {
-		$sql       = "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND post_id=" . $row->post_id;
+		$sql       = $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='contest_user' AND post_id=%d", $row->post_id );
 		$myresults = $wpdb->get_results( $sql );
 		foreach ( $myresults as $urow ) {
 			if ( is_numeric( $urow->meta_value ) && ! in_array( $urow->meta_value, $myusers ) ) {
@@ -1611,9 +1640,9 @@ function wp4t_judge_import_form( $action ) {
 				'<form action="%s" method="post"><h3>Import judges/settings (optional)</h3><p><select name="importfrom">%s</select></p>
 			<p>If the list of judges will be the same (or mostly the same) as for another contest, you can import those settings rather than setting them individually.</p>
 			<button>Import</button>%s</form>',
-				$action,
-				$opt,
-				rsvpmaker_nonce('return')
+				esc_url($action),
+				wp_kses($opt, dcarr_kses_form()),
+				wp_kses_post(rsvpmaker_nonce('return'))
 			);
 		}
 	}
@@ -1635,14 +1664,14 @@ function wp4t_track_roles_ui( $track_role = '', $slug = '' ) {
 		$track     = '';
 		$track_top = '<option value="">Select Role</option>';
 		foreach ( $roles as $role ) {
-			$s = ( $role == $track_role ) ? ' selected="selected" ' : '';
+			$s = selected( $role == $track_role, true, false );
 			if ( strpos( $role, 'peaker' ) || strpos( $role, 'peech' ) || strpos( $role, 'ontest' ) ) {
 				$track_top .= sprintf( '<option value="%s" %s>%s</option>', $role, $s, $role );
 			} else {
 				$track .= sprintf( '<option value="%s" %s>%s</option>', $role, $s, $role );
 			}
 		}
-		return sprintf( '<p>Sync With Agenda Role for Contestants <br /><select id="track_role%s" name="track_role%s" >%s<option value="cancel">Cancel Selection</option></select></p>', $slug, $slug, $track_top . $track );
+		return sprintf( '<p>Sync With Agenda Role for Contestants <br /><select id="track_role%s" name="track_role%s" >%s<option value="cancel">Cancel Selection</option></select></p>', esc_attr($slug), esc_attr($slug), wp_kses($track_top . $track, array('option' => array('value' => true, 'selected' => true, 'disabled' => true, 'label' => true))) );
 	}
 }
 function wp4t_tm_contest_sync( $sync = null ) {
@@ -1805,7 +1834,7 @@ function wpt_contest_emaillinks_post() {
 				$mail['from']     = $current_user->user_email;
 				$mail['fromname'] = $current_user->display_name;
 				rsvpmailer( $mail );
-				echo '<div>Emailing links to ' . sanitize_text_field($_POST['email_link'][ $code ]) . '</div>';
+				echo '<div>Emailing links to ' . esc_html(sanitize_text_field($_POST['email_link'][ $code ])) . '</div>';
 			}
 		}
 	}
@@ -1833,23 +1862,25 @@ function wpt_contest_emaillinks( $links, $code, $role, $user_id ) {
 	$subject = 'IMPORTANT for your role in our contest: ' . $role;
 	printf(
 		'<p class="email_links_new"><strong>Email links for %s</strong>',
-		$name);
-		echo '<input type="text" name="email_link['.$code.']" id="email_link'.$code.'" value="'.$email.'" />';
+		esc_html($name)
+	);
+		echo '<input type="text" name="email_link['.esc_attr($code).']" id="email_link'.esc_attr($code).'" value="'.esc_attr($email).'" />';
 		if($problem = rsvpmail_is_problem($email))
-			printf('<br /><span style="color:red">%s</span>',$problem);
+			printf('<br /><span style="color:red">%s</span>', esc_html($problem));
 		printf('<br /><input type="text" name="email_subject[%s]" id="email_subject%s" value="%s" size="80" />',
-		$code,
-		$code,
-		$subject);
+		esc_attr($code),
+		esc_attr($code),
+		esc_attr($subject));
 		
-		printf('<br />Note:<br /><textarea name="email_link_note[%s]" id="email_link_note%s" rows="4">%s</textarea><br />',$code,
-		$code,
-		"Your role: $role\n\n" . $links );
-		echo '<button class="send_contest_link" id="'.$code.'" >Send to '.$name.'</button>';
+		printf('<br />Note:<br /><textarea name="email_link_note[%s]" id="email_link_note%s" rows="4">%s</textarea><br />', esc_attr($code),
+		esc_attr($code),
+		esc_textarea("Your role: $role\n\n" . $links ) );
+		echo '<button class="send_contest_link" id="'.esc_attr($code).'" >Send to '.esc_html($name).'</button>';
 		printf(' * <button class="show_ballot_links_preview" id="%s">Show previews</button><div id="send_link_status%s"></p></div></p>',
-		$code,
-		$code);
-	echo '<div class="ballot_links_preview">' . $links . '</div>';
+		esc_attr($code),
+		esc_attr($code)
+	);
+	echo '<div class="ballot_links_preview">' . wp_kses($links, dcarr_kses_form()). '</div>';
 	return ob_get_clean();
 }
 function wp4t_contest_user_list_top( $judges, $timer_user, $dashboard_users ) {
@@ -1860,7 +1891,7 @@ function wp4t_contest_user_list_top( $judges, $timer_user, $dashboard_users ) {
 	}
 	$initial = $team;
 	if ( empty( $team ) ) {
-		$sql     = "SELECT * FROM $wpdb->postmeta WHERE meta_key='tm_contest_dashboard_users' AND meta_value LIKE '%\"$current_user->ID\"%' AND post_id != $post->ID";
+		$sql     = $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE meta_key='tm_contest_dashboard_users' AND meta_value LIKE %s AND post_id != %d", '%"' . $current_user->ID . '"%', $post->ID );
 		$results = $wpdb->get_results( $sql );
 		if ( $results ) {
 			foreach ( $results as $row ) {
@@ -1922,10 +1953,10 @@ function wp4t_contest_break_connection($sync_from) {
 $contest_name   = get_post_meta( $sync_from, 'toast_contest_name', true );
 $sync_link = add_query_arg('scoring','dashboard',get_permalink($sync_from));
 ?>
-<p>Controlled from <a href="<?php echo $sync_link; ?>"><?php echo $contest_name; ?></a>. Use the button below if you wish to break the connection and edit judges, timer, and security settings for this contest independently.</p>
-	<form method="post" action="<?php echo esc_attr($actionlink); ?>" >
+<p>Controlled from <a href="<?php echo esc_url($sync_link); ?>"><?php echo esc_html($contest_name); ?></a>. Use the button below if you wish to break the connection and edit judges, timer, and security settings for this contest independently.</p>
+	<form method="post" action="<?php echo esc_url($actionlink); ?>" >
 	<button>Break Connection</button>
-	<input type="hidden" name="break_connection" value="<?php echo $sync_from; ?>">
+	<input type="hidden" name="break_connection" value="<?php echo esc_attr($sync_from); ?>">
 	<?php rsvpmaker_nonce(); ?>
 	</form>
 <?php

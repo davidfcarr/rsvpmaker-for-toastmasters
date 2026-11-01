@@ -82,7 +82,7 @@ return (
 <InspectorControls>
 	<SelectControl
 	
-					label={ __( 'Role', 'rsvpmaker-for-toastmasters' ) }
+					label={ esc_html__( 'Role', 'rsvpmaker-for-toastmasters' ) }
 	
 					value={ role }
 	
@@ -113,7 +113,7 @@ return (
 	
 	<div style={ {width: '60%'} }>	<NumberControl
 	
-			label={ __( 'Count', 'rsvpmaker-for-toastmasters' ) }
+			label={ esc_html__( 'Count', 'rsvpmaker-for-toastmasters' ) }
 	
 			value={ count }
 			min = {1}
@@ -147,7 +147,7 @@ return (
 	
 						<NumberControl
 	
-								label={ __( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
+								label={ esc_html__( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
 	
 								value={ time_allowed }
 	
@@ -163,7 +163,7 @@ return (
 	
 				<NumberControl
 	
-					label={ __( 'Padding Time', 'rsvpmaker-for-toastmasters' ) }
+					label={ esc_html__( 'Padding Time', 'rsvpmaker-for-toastmasters' ) }
 	
 					min={0}
 	
@@ -192,7 +192,7 @@ return (
 	
 						<NumberControl
 	
-								label={ __( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
+								label={ esc_html__( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
 	
 								min={0}
 	
@@ -206,7 +206,7 @@ return (
 	<EndTime />
 
 	<ToggleControl
-			label={ __( 'Show Title Prompt', 'rsvpmaker-for-toastmasters' ) }	
+			label={ esc_html__( 'Show Title Prompt', 'rsvpmaker-for-toastmasters' ) }	
 			checked={ titlePrompt }
 			onChange={ ( titlePrompt ) => setAttributes( { titlePrompt } ) }
 	
@@ -229,7 +229,7 @@ return (
 	
 	<SelectControl
 	
-					label={ __( 'Backup for this Role', 'rsvpmaker-for-toastmasters' ) }
+					label={ esc_html__( 'Backup for this Role', 'rsvpmaker-for-toastmasters' ) }
 	
 					value={ backup }
 	

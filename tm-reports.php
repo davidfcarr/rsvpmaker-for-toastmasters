@@ -13,87 +13,87 @@ function toastmasters_reports_menu() {
 
 	$security = wp4t_get_tm_security();
 	$beta     = get_option( 'wp4toastmasters_beta' );
-	add_menu_page( __( 'Toastmasters', 'rsvpmaker-for-toastmasters' ), __( 'Toastmasters', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmasters_screen', 'toastmasters_screen', 'dashicons-microphone', '2.01' );
-	add_submenu_page( 'toastmasters_screen', __( 'My Progress', 'rsvpmaker-for-toastmasters' ), __( 'My Progress', 'rsvpmaker-for-toastmasters' ), 'read', 'wp4t_my_progress_report', 'wp4toastmasters_history' );
-	add_submenu_page( 'toastmasters_screen', __( 'Progress Reports (All Members)', 'rsvpmaker-for-toastmasters' ), __( 'Progress Reports (All Members)', 'rsvpmaker-for-toastmasters' ), $security['view_reports'], 'toastmasters_reports', 'wp4toastmasters_history' );
-	add_submenu_page( 'toastmasters_screen', __( 'Evaluations', 'rsvpmaker-for-toastmasters' ), __( 'Evaluations', 'rsvpmaker-for-toastmasters' ), 'read', 'wp4t_evaluations', 'wp4t_evaluations' );
-	add_submenu_page( 'toastmasters_screen', __( 'Member List', 'rsvpmaker-for-toastmasters' ), __( 'Member List', 'rsvpmaker-for-toastmasters' ), 'view_contact_info', 'contacts_list', 'wp4t_member_list' );
-	add_submenu_page( 'toastmasters_screen', __( 'Multi-Meeting Role Planner', 'rsvpmaker-for-toastmasters' ), __( 'Role Planner', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmasters_planner', 'toastmasters_planner' );
-	add_submenu_page( 'toastmasters_screen', __("Enable Mobile App",'rsvpmaker-for-toastmasters'), __("Enable Mobile App",'rsvpmaker-for-toastmasters'), 'read', "wp4t_enable_mobile", "wp4t_enable_mobile" );
-	add_submenu_page( 'toastmasters_screen', __( 'Suggest All Roles', 'rsvpmaker-for-toastmasters' ), __( 'Suggest All Roles', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_suggest_all_roles', 'wpt_suggest_all_roles' );
+	add_menu_page( esc_html__( 'Toastmasters', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Toastmasters', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmasters_screen', 'toastmasters_screen', 'dashicons-microphone', '2.01' );
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'My Progress', 'rsvpmaker-for-toastmasters' ), esc_html__( 'My Progress', 'rsvpmaker-for-toastmasters' ), 'read', 'wp4t_my_progress_report', 'wp4toastmasters_history' );
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'Progress Reports (All Members)', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Progress Reports (All Members)', 'rsvpmaker-for-toastmasters' ), $security['view_reports'], 'toastmasters_reports', 'wp4toastmasters_history' );
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'Evaluations', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Evaluations', 'rsvpmaker-for-toastmasters' ), 'read', 'wp4t_evaluations', 'wp4t_evaluations' );
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'Member List', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Member List', 'rsvpmaker-for-toastmasters' ), 'view_contact_info', 'contacts_list', 'wp4t_member_list' );
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'Multi-Meeting Role Planner', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Role Planner', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmasters_planner', 'toastmasters_planner' );
+	add_submenu_page( 'toastmasters_screen', esc_html__("Enable Mobile App",'rsvpmaker-for-toastmasters'), esc_html__("Enable Mobile App",'rsvpmaker-for-toastmasters'), 'read', "wp4t_enable_mobile", "wp4t_enable_mobile" );
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'Suggest All Roles', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Suggest All Roles', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_suggest_all_roles', 'wpt_suggest_all_roles' );
 	
 	$slug = 'wpt_member_signups_suggestions_screen';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-		add_submenu_page( 'toastmasters_screen', __( 'Member Signups and Suggestions', 'rsvpmaker-for-toastmasters' ), __( 'Member Signups and Suggestions', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_member_signups_suggestions_screen', 'wpt_member_signups_suggestions_screen' );
+		add_submenu_page( 'toastmasters_screen', esc_html__( 'Member Signups and Suggestions', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Member Signups and Suggestions', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_member_signups_suggestions_screen', 'wpt_member_signups_suggestions_screen' );
 	$slug = 'wp4t_pathways_report';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-		add_submenu_page( 'toastmasters_screen', __( 'Pathways Progress', 'rsvpmaker-for-toastmasters' ), __( 'Pathways Progress', 'rsvpmaker-for-toastmasters' ), $security['view_reports'], 'wp4t_pathways_report', 'wp4t_pathways_report' );
+		add_submenu_page( 'toastmasters_screen', esc_html__( 'Pathways Progress', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Pathways Progress', 'rsvpmaker-for-toastmasters' ), $security['view_reports'], 'wp4t_pathways_report', 'wp4t_pathways_report' );
 	$slug = 'wp4t_pathways_checklist';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-		add_submenu_page( 'toastmasters_screen', __( 'Pathways/BaseCamp checklist', 'rsvpmaker-for-toastmasters' ), __( 'Base Camp Checklist', 'rsvpmaker-for-toastmasters' ), 'read', 'wp4t_pathways_checklist', 'wp4t_pathways_checklist' );
+		add_submenu_page( 'toastmasters_screen', esc_html__( 'Pathways/BaseCamp checklist', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Base Camp Checklist', 'rsvpmaker-for-toastmasters' ), 'read', 'wp4t_pathways_checklist', 'wp4t_pathways_checklist' );
 	$slug = 'toastmasters_reports_dashboard';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-		add_submenu_page( 'toastmasters_screen', __( 'Reports Dashboard', 'rsvpmaker-for-toastmasters' ), __( 'Reports Dashboard', 'rsvpmaker-for-toastmasters' ), $security['view_reports'], 'toastmasters_reports_dashboard', 'toastmasters_reports_dashboard' );
+		add_submenu_page( 'toastmasters_screen', esc_html__( 'Reports Dashboard', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Reports Dashboard', 'rsvpmaker-for-toastmasters' ), $security['view_reports'], 'toastmasters_reports_dashboard', 'toastmasters_reports_dashboard' );
 	//$slug = 'wpt_my_data';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-		//add_submenu_page( 'toastmasters_screen', __( 'My Data', 'rsvpmaker-for-toastmasters' ), __( 'My Data', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_my_data', 'wpt_my_data' );
-	add_submenu_page( 'toastmasters_screen', __( 'About Toastmost', 'rsvpmaker-for-toastmasters' ), __( 'About Toastmost', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmasters_support', 'toastmasters_support' );	
-	add_submenu_page( 'toastmasters_screen', __( 'More', 'rsvpmaker-for-toastmasters' ), __( 'More', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmost_more', 'toastmost_more' );	
+		//add_submenu_page( 'toastmasters_screen', esc_html__( 'My Data', 'rsvpmaker-for-toastmasters' ), esc_html__( 'My Data', 'rsvpmaker-for-toastmasters' ), 'read', 'wpt_my_data', 'wpt_my_data' );
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'About Toastmost', 'rsvpmaker-for-toastmasters' ), esc_html__( 'About Toastmost', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmasters_support', 'toastmasters_support' );	
+	add_submenu_page( 'toastmasters_screen', esc_html__( 'More', 'rsvpmaker-for-toastmasters' ), esc_html__( 'More', 'rsvpmaker-for-toastmasters' ), 'read', 'toastmost_more', 'toastmost_more' );	
 	
-	add_menu_page( __( 'TM Administration', 'rsvpmaker-for-toastmasters' ), __( 'TM Administration', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_admin_screen', 'toastmasters_admin_screen', 'dashicons-microphone', '2.02' );
-	//add_submenu_page( 'toastmasters_admin_screen', __( 'Agenda Template Editor', 'rsvpmaker-for-toastmasters' ), __( 'Agenda Template Editor', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_agenda_template_editor', 'wp4t_agenda_template_editor' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Update Roles & Attendance', 'rsvpmaker-for-toastmasters' ), __( 'Update Roles & Attendance', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_reconcile', 'toastmasters_reconcile' );
-	//add_submenu_page( 'toastmasters_admin_screen', __( 'Edit Records', 'rsvpmaker-for-toastmasters' ), __( 'Edit Records', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4toastmasters_history_edit', 'wp4toastmasters_history_edit' );
-	//add_submenu_page( 'toastmasters_admin_screen', __( 'Add Speech', 'rsvpmaker-for-toastmasters' ), __( 'Add Speech', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_add_member_speech', 'wp4t_add_member_speech' );
+	add_menu_page( esc_html__( 'TM Administration', 'rsvpmaker-for-toastmasters' ), esc_html__( 'TM Administration', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_admin_screen', 'toastmasters_admin_screen', 'dashicons-microphone', '2.02' );
+	//add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Agenda Template Editor', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Agenda Template Editor', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_agenda_template_editor', 'wp4t_agenda_template_editor' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Update Roles & Attendance', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Update Roles & Attendance', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_reconcile', 'toastmasters_reconcile' );
+	//add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Edit Records', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Edit Records', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4toastmasters_history_edit', 'wp4toastmasters_history_edit' );
+	//add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Add Speech', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Add Speech', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_add_member_speech', 'wp4t_add_member_speech' );
 	$slug = 'toastmasters_mentors';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Mentors', 'rsvpmaker-for-toastmasters' ), __( 'Mentors', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_mentors', 'toastmasters_mentors' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Mentors', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Mentors', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_mentors', 'toastmasters_mentors' );
 	$slug = 'wpt_dues_report';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Track Dues', 'rsvpmaker-for-toastmasters' ), __( 'Track Dues', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wpt_dues_report', 'wpt_dues_report' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Review & Approve Member Applications', 'rsvpmaker-for-toastmasters' ), __( 'Review & Approve Member Applications', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_member_application_approval', 'wp4t_member_application_approval' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Member Application & Dues Setup', 'rsvpmaker-for-toastmasters' ), __( 'Member Application & Dues Setup', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_member_application_settings', 'wp4t_member_application_settings' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Role Descriptions Setup', 'rsvpmaker-for-toastmasters' ), __( 'Role Descriptions Setup', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wpt_role_descriptions', 'wpt_role_descriptions' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Reminder Email Log', 'rsvpmaker-for-toastmasters' ), __( 'Reminder Email Log', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_reminder_email_log', 'wp4t_reminder_log_admin_screen' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Track Dues', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Track Dues', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wpt_dues_report', 'wpt_dues_report' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Review & Approve Member Applications', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Review & Approve Member Applications', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_member_application_approval', 'wp4t_member_application_approval' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Member Application & Dues Setup', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Member Application & Dues Setup', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_member_application_settings', 'wp4t_member_application_settings' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Role Descriptions Setup', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Role Descriptions Setup', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wpt_role_descriptions', 'wpt_role_descriptions' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Reminder Email Log', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Reminder Email Log', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_reminder_email_log', 'wp4t_reminder_log_admin_screen' );
 
 	$slug = 'toastmost_import_export';if(in_array($slug, $menu_choices) || strpos($_SERVER['REQUEST_URI'],$slug) !== false  || strpos($_SERVER['REQUEST_URI'],'toastmost_') !== false)
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Import/Export', 'rsvpmaker-for-toastmasters' ), __( 'Import/Export', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmost_import_export', 'toastmost_import_export' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Setup Wizard', 'rsvpmaker-for-toastmasters' ), __( 'Setup Wizard', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_setup_wizard', 'wp4t_setup_wizard' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'FreeToastHost Importer', 'rsvpmaker-for-toastmasters' ), __( 'FreeToastHost Importer', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_fth_importer_docs', 'wp4t_fth_importer_docs' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Activity Log', 'rsvpmaker-for-toastmasters' ), __( 'Activity Log', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_activity_log', 'toastmasters_activity_log' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'Settings', 'rsvpmaker-for-toastmasters' ), __( 'Settings', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4toastmasters_settings', 'wp4toastmasters_settings' );
-	add_submenu_page( 'toastmasters_admin_screen', __( 'More', 'rsvpmaker-for-toastmasters' ), __( 'More', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmost_more', 'toastmost_more' );	
-	add_menu_page( __( 'TM Help', 'rsvpmaker-for-toastmasters' ), __( 'TM Help', 'rsvpmaker-for-toastmasters' ),'edit_users', 'toastmasters_admin_help', 'toastmasters_admin_help', 'dashicons-editor-help', '2.05' );
-	add_submenu_page( 'toastmasters_admin_help', __( 'Todo List', 'rsvpmaker-for-toastmasters' ), __( 'Todo List', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_todolist_screen', 'wp4t_todolist_screen' );
-	add_submenu_page( 'edit.php?post_type=tmminutes', __( 'Minutes from Meeting Records', 'rsvpmaker-for-toastmasters' ), __( 'Minutes from Meeting Records', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_meeting_minutes', 'toastmasters_meeting_minutes' );
-	add_submenu_page( 'edit.php?post_type=tmminutes', __( 'Minutes Templates', 'rsvpmaker-for-toastmasters' ), __( 'Minutes Templates', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_minutes_templates', 'toastmasters_minutes_templates' );
-	add_submenu_page( 'edit.php?post_type=tmminutes', __( 'Review/Approve Applications', 'rsvpmaker-for-toastmasters' ), __( 'Review/Approve Applications', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_member_application_approval', 'wp4t_member_application_approval' );
-	add_submenu_page( 'edit.php?post_type=tmminutes', __( 'Member Votes', 'rsvpmaker-for-toastmasters' ), __( 'Member Votes', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_member_votes', 'toastmasters_member_votes' );
-	add_submenu_page( 'edit.php?post_type=tmminutes', __( 'Minutes Help', 'rsvpmaker-for-toastmasters' ), __( 'Minutes Help', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_minutes_help', 'toastmasters_minutes_help' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Import/Export', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Import/Export', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmost_import_export', 'toastmost_import_export' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Setup Wizard', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Setup Wizard', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_setup_wizard', 'wp4t_setup_wizard' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'FreeToastHost Importer', 'rsvpmaker-for-toastmasters' ), esc_html__( 'FreeToastHost Importer', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_fth_importer_docs', 'wp4t_fth_importer_docs' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Activity Log', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Activity Log', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmasters_activity_log', 'toastmasters_activity_log' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'Settings', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Settings', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4toastmasters_settings', 'wp4toastmasters_settings' );
+	add_submenu_page( 'toastmasters_admin_screen', esc_html__( 'More', 'rsvpmaker-for-toastmasters' ), esc_html__( 'More', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'toastmost_more', 'toastmost_more' );	
+	add_menu_page( esc_html__( 'TM Help', 'rsvpmaker-for-toastmasters' ), esc_html__( 'TM Help', 'rsvpmaker-for-toastmasters' ),'edit_users', 'toastmasters_admin_help', 'toastmasters_admin_help', 'dashicons-editor-help', '2.05' );
+	add_submenu_page( 'toastmasters_admin_help', esc_html__( 'Todo List', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Todo List', 'rsvpmaker-for-toastmasters' ), 'manage_options', 'wp4t_todolist_screen', 'wp4t_todolist_screen' );
+	add_submenu_page( 'edit.php?post_type=tmminutes', esc_html__( 'Minutes from Meeting Records', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Minutes from Meeting Records', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_meeting_minutes', 'toastmasters_meeting_minutes' );
+	add_submenu_page( 'edit.php?post_type=tmminutes', esc_html__( 'Minutes Templates', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Minutes Templates', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_minutes_templates', 'toastmasters_minutes_templates' );
+	add_submenu_page( 'edit.php?post_type=tmminutes', esc_html__( 'Review/Approve Applications', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Review/Approve Applications', 'rsvpmaker-for-toastmasters' ), 'edit_users', 'wp4t_member_application_approval', 'wp4t_member_application_approval' );
+	add_submenu_page( 'edit.php?post_type=tmminutes', esc_html__( 'Member Votes', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Member Votes', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_member_votes', 'toastmasters_member_votes' );
+	add_submenu_page( 'edit.php?post_type=tmminutes', esc_html__( 'Minutes Help', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Minutes Help', 'rsvpmaker-for-toastmasters' ), 'edit_others_pages', 'toastmasters_minutes_help', 'toastmasters_minutes_help' );
 }
 
 function toastmost_more () {
 	if(isset($_POST['choices']) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		update_user_meta(get_current_user_id(),'wp4t_menu_choices',$_POST['choices']);
 	}
-	echo '<h1>'.__('More Menu Items','rsvpmaker-for-toastmasters').'</h1>';
-	printf('<form method="post" action="%s">',admin_url('admin.php?page=toastmost_more'));
+	echo '<h1>' . esc_html__( 'More Menu Items', 'rsvpmaker-for-toastmasters' ) . '</h1>';
+	printf('<form method="post" action="%s">', esc_url( admin_url('admin.php?page=toastmost_more') ) );
 	rsvpmaker_nonce();
-	echo '<p>'.__('Check off any of the following menu items to add them to the Toastmasters menu. Uncheck to remove.','rsvpmaker-for-toastmasters').'</p>';
+	echo '<p>' . esc_html__( 'Check off any of the following menu items to add them to the Toastmasters menu. Uncheck to remove.', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	$choices = array(
-		'wpt_member_signups_suggestions_screen' => __('Member Signups and Suggestions','rsvpmaker-for-toastmasters'),
-		'wp4t_pathways_report' => __('Pathways Progress','rsvpmaker-for-toastmasters'),
-		'wp4t_pathways_checklist' => __('Pathways/BaseCamp checklist','rsvpmaker-for-toastmasters'),
-		'toastmasters_reports_dashboard' => __('Reports Dashboard','rsvpmaker-for-toastmasters'),
-		'wpt_my_data' => __('My Data','rsvpmaker-for-toastmasters'),
+		'wpt_member_signups_suggestions_screen' => esc_html__('Member Signups and Suggestions','rsvpmaker-for-toastmasters'),
+		'wp4t_pathways_report' => esc_html__('Pathways Progress','rsvpmaker-for-toastmasters'),
+		'wp4t_pathways_checklist' => esc_html__('Pathways/BaseCamp checklist','rsvpmaker-for-toastmasters'),
+		'toastmasters_reports_dashboard' => esc_html__('Reports Dashboard','rsvpmaker-for-toastmasters'),
+		'wpt_my_data' => esc_html__('My Data','rsvpmaker-for-toastmasters'),
 	);
 	if(current_user_can('edit_users')) {
-		$choices['toastmasters_mentors'] = __('Mentors','rsvpmaker-for-toastmasters');
-		$choices['wpt_role_descriptions'] = __('Role Descriptions Setup','rsvpmaker-for-toastmasters');
-		$choices['wpt_dues_report'] = __('Track Dues','rsvpmaker-for-toastmasters');
-		$choices['toastmost_import_export'] = __('Import/Export','rsvpmaker-for-toastmasters');
+		$choices['toastmasters_mentors'] = esc_html__('Mentors','rsvpmaker-for-toastmasters');
+		$choices['wpt_role_descriptions'] = esc_html__('Role Descriptions Setup','rsvpmaker-for-toastmasters');
+		$choices['wpt_dues_report'] = esc_html__('Track Dues','rsvpmaker-for-toastmasters');
+		$choices['toastmost_import_export'] = esc_html__('Import/Export','rsvpmaker-for-toastmasters');
 	}
 
 	$current = get_user_meta(get_current_user_id(),'wp4t_menu_choices',true);
 	if(!is_array($current))
 		$current = [];
 	foreach($choices as $slug => $label) {
-		printf('<p><label><input type="checkbox" name="choices[]" value="%s" %s> %s</label></p>',$slug,in_array($slug,$current) ? ' checked' : '',$label);
+		printf('<p><label><input type="checkbox" name="choices[]" value="%s" %s> %s</label></p>', esc_attr( $slug ), in_array( $slug, $current ) ? ' checked' : '', esc_html( $label ) );
 	}
-	submit_button('Save Menu Choices');
+	submit_button( esc_html__( 'Save Menu Choices', 'rsvpmaker-for-toastmasters' ) );
 	echo '</form>';
 }
 
@@ -127,13 +127,13 @@ function wpt_role_descriptions_listing() {
 
 	$output .= sprintf('<form method="get" action="%s" target="_blank"><input type="hidden" name="print_this" value="1"><input type="hidden" name="no_title" value="1">',get_permalink());
 	foreach($role_pages as $roleslug => $page_id) {
-		$editlink = (current_user_can('edit_posts')) ? sprintf(' | <a href="%s">%s</a>', admin_url('post.php?action=edit&post='.$page_id), __('Edit', 'rsvpmaker-for-toastmasters')) : '';
-		$output .= sprintf('<p><input type="checkbox" name="roles[]" value="%s" checked="checked" /> <a href="%s">%s</a> | <a href="%s">Print</a>%s</p>', $roleslug, get_permalink($page_id), $toast_roles[$roleslug] ?? $roleslug, get_permalink($page_id).'?print_this=1', $editlink);
+		$editlink = (current_user_can('edit_posts')) ? sprintf(' | <a href="%s">%s</a>', esc_url( admin_url('post.php?action=edit&post='.$page_id) ), esc_html__('Edit', 'rsvpmaker-for-toastmasters')) : '';
+		$output .= sprintf('<p><input type="checkbox" name="roles[]" value="%s" ' . checked( true, true, false ) . ' /> <a href="%s">%s</a> | <a href="%s">Print</a>%s</p>', $roleslug, get_permalink($page_id), $toast_roles[$roleslug] ?? $roleslug, get_permalink($page_id).'?print_this=1', $editlink);
 	}
-	$output .= sprintf('<p><a href="%s">%s</a></p>',get_permalink().'?all=1', __('View All', 'rsvpmaker-for-toastmasters'));
-	$output .= sprintf('<p><input type="checkbox" name="eachpage" value="1" checked="checked"> One Role Per Page </p><p><input type="submit" value="%s"></p></form>', __('Format Selected for Printing', 'rsvpmaker-for-toastmasters'));
+	$output .= sprintf('<p><a href="%s">%s</a></p>',get_permalink().'?all=1', esc_html__('View All', 'rsvpmaker-for-toastmasters'));
+	$output .= sprintf('<p><input type="checkbox" name="eachpage" value="1" ' . checked( true, true, false ) . '> One Role Per Page </p><p><input type="submit" value="%s"></p></form>', esc_html__('Format Selected for Printing', 'rsvpmaker-for-toastmasters'));
 	if(current_user_can('manage_options'))
-		$output .= sprintf('<p><a href="%s">%s</a></p>',admin_url('admin.php?page=wpt_role_descriptions'), __('Role List & Descriptions Setup', 'rsvpmaker-for-toastmasters'));
+		$output .= sprintf('<p><a href="%s">%s</a></p>', esc_url( admin_url('admin.php?page=wpt_role_descriptions') ), esc_html__('Role List & Descriptions Setup', 'rsvpmaker-for-toastmasters'));
 	return $output;
 }
 
@@ -145,7 +145,7 @@ function wpt_role_descriptions_listing_content($content) {
 	if(!$role_page_listing)
 		return $content;
 	if(!isset($_GET['print_this']) && $post->post_parent == $role_page_listing) {
-		$content .= sprintf('<p><a href="%s">%s</a></p>',add_query_arg('print_this', '1', get_permalink()), __('Print', 'rsvpmaker-for-toastmasters'));
+		$content .= sprintf('<p><a href="%s">%s</a></p>',add_query_arg('print_this', '1', get_permalink()), esc_html__('Print', 'rsvpmaker-for-toastmasters'));
 	}
 	return $content;
 }
@@ -442,26 +442,26 @@ elseif(!empty($_POST['deletepage'])) {
 } else {
 	$role_pages = get_option('wp4t_role_pages',[]);
 }
-printf('<form method="post" action="%s">', admin_url('admin.php?page=wpt_role_descriptions'));
+printf('<form method="post" action="%s">', esc_url( admin_url('admin.php?page=wpt_role_descriptions') ));
 $code = '';
 foreach($toast_roles as $roleslug => $rolename) {
 	$page_id = $role_pages[$roleslug] ?? 0;
 	if($page_id) {
 		$page = get_post($page_id);
 		$code .= sprintf('<pre>$deflaultcontent["%s"] = \'%s\';</pre>',$roleslug, esc_html($page->post_content));
-		$edit_link = admin_url('post.php?action=edit&post='.$page_id);
-		printf('<p><span style="display:inline-block; width: 300px;"><a target="_blank" href="%s">Edit: %s</a></span> <input type="checkbox" name="deletepage[]" value="%s"> Delete %s</p>',$edit_link, $rolename, $roleslug, $rolename);
+		$edit_link = esc_url( admin_url('post.php?action=edit&post='.$page_id) );
+		printf('<p><span style="display:inline-block; width: 300px;"><a target="_blank" href="%s">Edit: %s</a></span> <input type="checkbox" name="deletepage[]" value="%s"> Delete %s</p>', esc_url( $edit_link ), esc_html( $rolename ), esc_attr( $roleslug ), esc_html( $rolename ) );
 	} else {
-		printf('<p><span style="display:inline-block; width: 300px;"><input type="checkbox" name="addpage[]" value="%s"> Add: %s</span></p>',$roleslug, $rolename);
+		printf('<p><span style="display:inline-block; width: 300px;"><input type="checkbox" name="addpage[]" value="%s"> Add: %s</span></p>', esc_attr( $roleslug ), esc_html( $rolename ) );
 	}
 }
 submit_button('Add Pages');
 printf('</form>');
 	if($role_page_listing) {
-		printf('<p><a href="%s">%s</a></p>',get_permalink($role_page_listing), 'Role Descriptions Index');
+		printf('<p><a href="%s">%s</a></p>', esc_url( get_permalink( $role_page_listing ) ), esc_html( 'Role Descriptions Index' ) );
 	}
 if(isset($_GET['showcode'])) {
-echo $code;
+echo esc_html( $code );
 }
 
 if((isset($_POST['toastmasters_custom_roles_properties']) || isset($_POST['add_custom_role'])) && rsvpmaker_verify_nonce()) {
@@ -511,7 +511,7 @@ update_option('toastmasters_custom_roles_properties', $toastmasters_custom_roles
 
 }
 
-printf('<h2>%s</h2><form method="post" action="%s">', __('Custom Roles', 'rsvpmaker-for-toastmasters'), admin_url('admin.php?page=wpt_role_descriptions'));
+printf('<h2>%s</h2><form method="post" action="%s">', esc_html__('Custom Roles', 'rsvpmaker-for-toastmasters'), esc_url( admin_url('admin.php?page=wpt_role_descriptions') ));
 rsvpmaker_nonce();
 $custom_roles = get_option( 'toastmasters_custom_roles', array() );
 
@@ -523,7 +523,7 @@ if ( ! empty( $custom_roles ) ) {
 
 		$properties = (isset($toast_role_properties[$role])) ? $toast_role_properties[$role] : array('time' => 0, 'titlePrompt' => false);
 
-		printf( '<p>Custom Role<br /><input type="text" name="toastmasters_custom_roles[%s]" value="%s" /> Time Allowed <input type="number" name="toastmasters_custom_roles_properties[%s][time]" value="%s" /> <input type="checkbox" name="toastmasters_custom_roles_properties[%s][titlePrompt]" value="1" %s /> Prompt for Note or Title <input type="checkbox" name="toastmasters_custom_roles_remove[]" value="%s" /> Remove</p>', $index, esc_attr($role), $index, esc_attr($properties['time']), $index, checked( $properties['titlePrompt'], true, false ), $index );
+		printf( '<p>Custom Role<br /><input type="text" name="toastmasters_custom_roles[%s]" value="%s" /> Time Allowed <input type="number" name="toastmasters_custom_roles_properties[%s][time]" value="%s" /> <input type="checkbox" name="toastmasters_custom_roles_properties[%s][titlePrompt]" value="1" %s /> Prompt for Note or Title <input type="checkbox" name="toastmasters_custom_roles_remove[]" value="%s" /> Remove</p>', esc_attr( $index ), esc_attr( $role ), esc_attr( $index ), esc_attr( $properties['time'] ), esc_attr( $index ), checked( $properties['titlePrompt'], true, false ), esc_attr( $index ) );
 
 	}
 
@@ -536,28 +536,28 @@ echo '</form>';
 function toastmasters_admin_help() {
 ?>
 <h1>Help for Toastmost Website Administrators</h1>
-<p>Consult the <a href="<?php echo admin_url('admin.php?page=wp4t_todolist_screen'); ?>">Todo List</a> for a prioritized list of common tasks, with links to documentation and tutorial resources as well as links to where you can turn on features such as online payments.</p>
+<p>Consult the <a href="<?php echo esc_url( admin_url('admin.php?page=wp4t_todolist_screen') ); ?>">Todo List</a> for a prioritized list of common tasks, with links to documentation and tutorial resources as well as links to where you can turn on features such as online payments.</p>
 <p>The primary documentation is in the <a  target="_blank" href="https://toastmost.org/knowledge-base/">Knowledge Base on toastmost.org</a>.</p>
-<p>Contact Toastmost creator David F. Carr, DTM, at <a target="_blank" href="mailto:david@toastmost.org?subject=Toastmost question (<?php echo $_SERVER['SERVER_NAME'] ?>)">david@toastmost.org.</a></p>
+<p>Contact Toastmost creator David F. Carr, DTM, at <a target="_blank" href="mailto:david@toastmost.org?subject=Toastmost question (<?php echo esc_attr( $_SERVER['SERVER_NAME'] ); ?>)">david@toastmost.org.</a></p>
 <p>Volunteer help wanted: get in touch if you can help improve the documentation and training materials for this volunteer-led project. <a target="_blank" href="mailto:david@toastmost.org?subject=Toastmost documentation and training">Volunteer</a></p>
 <?php
 }
 function toastmasters_admin_screen() {
 	global $submenu, $current_user, $rsvp_options;
-	$hook = wp4t_tm_admin_page_top( __( 'Toastmasters Administration', 'rsvpmaker-for-toastmasters' ) . ': ' . wp4t_get_member_name( $current_user->ID ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'Toastmasters Administration', 'rsvpmaker-for-toastmasters' ) . ': ' . wp4t_get_member_name( $current_user->ID ) );
 	echo '<div style="width: 50%; float: right; padding-left: 10px;">';
 	$templates    = array();
 	$meetings     = future_toastmaster_meetings( 20 );
-	$meetingslist = '<h2>' . __( 'Upcoming Meetings', 'rsvpmaker-for-toastmasters' ) . '</h2>';
+	$meetingslist = '<h2>' . esc_html__( 'Upcoming Meetings', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	if ( empty( $meetings ) ) {
 		$meetingslist .= '<p>No meetings found</p>';
 	} else {
 		foreach ( $meetings as $meeting ) {
-			$editlink    = admin_url( 'post.php?action=edit&post=' . $meeting->ID );
+			$editlink    = esc_url( admin_url( 'post.php?action=edit&post=' . $meeting->ID ) );
 			$viewlink    = get_permalink( $meeting->ID );
 			$signupslink = add_query_arg( 'edit_roles_new', '1', $viewlink );
 			$layout_id = wp4toastmasters_agenda_layout_check( );
-			$layout_link = admin_url('post.php?post='.$layout_id.'&action=edit');
+			$layout_link = esc_url( admin_url('post.php?post='.$layout_id.'&action=edit') );
 			$meetingslist .= sprintf(
 				'<p>%s %s </p><ul>
 	<li><a href="%s" target="_blank">%s</a></li>
@@ -587,8 +587,8 @@ function toastmasters_admin_screen() {
 		echo '<h2>Active Templates</h2>';
 		foreach ( $templates as $tid ) {
 			$template = get_post( $tid );
-			printf( '<p><a href="%s">Edit Template: %s</a></p>', admin_url( 'post.php?action=edit&post=' . $template->ID ), $template->post_title );
-			printf( '<p><a href="%s">Create / Update Events based on %s</a></p>', admin_url( 'edit.php?post_type=rsvpmaker&page=rsvpmaker_template_list&t=' . $template->ID ), $template->post_title );
+			printf( '<p><a href="%s">Edit Template: %s</a></p>', esc_url( admin_url( 'post.php?action=edit&post=' . $template->ID ) ), esc_html( $template->post_title ) );
+			printf( '<p><a href="%s">Create / Update Events based on %s</a></p>', esc_url( admin_url( 'edit.php?post_type=rsvpmaker&page=rsvpmaker_template_list&t=' . $template->ID ) ), esc_html( $template->post_title ) );
 			// http://beta.local/wp-admin/edit.php?post_type=rsvpmaker&page=rsvpmaker_template_list&t=7
 		}
 	} else {
@@ -596,11 +596,11 @@ function toastmasters_admin_screen() {
 		// default template
 		if ( ! empty( $template ) ) {
 			echo '<h2>Default Template</h2>';
-			printf( '<p><a href="%s">Edit Template: %s</a></p>', admin_url( 'post.php?action=edit&post=' . $template->ID ), $template->post_title );
-			printf( '<p><a href="%s">Create / Update Events based on %s</a></p>', admin_url( 'edit.php?post_type=rsvpmaker&page=rsvpmaker_template_list&t=' . $template->ID ), $template->post_title );
+			printf( '<p><a href="%s">Edit Template: %s</a></p>', esc_url( admin_url( 'post.php?action=edit&post=' . $template->ID ) ), esc_html( $template->post_title ) );
+			printf( '<p><a href="%s">Create / Update Events based on %s</a></p>', esc_url( admin_url( 'edit.php?post_type=rsvpmaker&page=rsvpmaker_template_list&t=' . $template->ID ) ), esc_html( $template->post_title ) );
 		}
 	}
-	echo $meetingslist;
+	echo wp_kses_post( $meetingslist );
 	echo '</div>'; // end float right section
 	echo '<h2>Tools</h2>';
 	$tip['toastmasters_reconcile']    = 'Update records for speech and role signups';
@@ -620,7 +620,7 @@ function toastmasters_admin_screen() {
 		$text  = ( empty( $tip[ $slug ] ) ) ? '' : ' - ' . $tip[ $slug ];
 		$title = $item[0];
 		if ( current_user_can( $cap ) ) {
-			printf( '<p><a href="%s">%s</a>%s</p>', admin_url( 'admin.php?page=' . $slug ), $title, $text );
+			printf( '<p><a href="%s">%s</a>%s</p>', esc_url( admin_url( 'admin.php?page=' . $slug ) ), esc_html( $title ), esc_html( $text ) );
 		}
 	}//end foreach
 	echo '<h2>Website Administration</h2>';
@@ -643,25 +643,25 @@ function wp4t_wp_ajax_remove_meta_speech() {
 	global $wpdb;
 	$user_id = (int) $_REQUEST['user_id'];
 	$project = sanitize_text_field($_REQUEST['project']);
-	$sql     = "DELETE FROM $wpdb->usermeta WHERE user_id=$user_id AND meta_key='Speaker' AND meta_value LIKE '%" . $project . "%' ";
+	$sql     = $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE user_id=%d AND meta_key='Speaker' AND meta_value LIKE %s", $user_id, '%' . $wpdb->esc_like( $project ) . '%' );
 	$wpdb->query( $sql );
-	die( $sql );
+	die( esc_html( $sql ) );
 }
 add_action( 'wp4t_wp_ajax_remove_meta_speech', 'wp4t_wp_ajax_remove_meta_speech' );
 function wp4t_tm_select_member( $page, $field ) {
 	$user_id = ( isset( $_REQUEST[ $field ] ) ) ? (int) $_REQUEST[ $field ] : 0;
-	printf( '<form method="get" action="%s" id="wp4t_tm_select_member"><input type="hidden" id="tm_page" name="page" value="%s" />', admin_url( 'admin.php' ), $page );
-	echo wp4t_awe_user_dropdown( $field, $user_id, true, __( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
-	echo '<button>' . __( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
+	printf( '<form method="get" action="%s" id="wp4t_tm_select_member"><input type="hidden" id="tm_page" name="page" value="%s" />', esc_url( admin_url( 'admin.php' ) ), esc_attr( $page ) );
+	echo wp4t_awe_user_dropdown( $field, $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+	echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 	rsvpmaker_nonce();
 	echo '</form>';
 	return $user_id;
 }
 function wp4t_add_member_speech(  ) {
 		$user_id = (isset($_REQUEST['toastmaster'])) ? intval($_REQUEST['toastmaster']) : 0;
-		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="wp4t_add_member_speech" />', admin_url( 'admin.php' ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, __( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
-		echo '<button>' . __( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
+		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="wp4t_add_member_speech" />', esc_url( admin_url( 'admin.php' ) ) );
+		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="wp4t_add_member_speech">';
 		rsvpmaker_nonce();
 		echo '</form>';
@@ -693,8 +693,8 @@ function wp4t_add_member_speech(  ) {
 		$function = 'wp4t_add_member_speech';
 		wp4t_record_history_to_table($user_id, $role, $timestamp, 0, $function, $manual,$p,$title,$intro, sanitize_text_field($_SERVER['SERVER_NAME']));
 		$speech_url = admin_url( 'admin.php?page=toastmasters_reports&tab=speeches&toastmaster=' . $user_id );
-		echo '<em>' . __( 'Saved:', 'rsvpmaker-for-toastmasters' ) . ' ' . $manual . ' ' . $project_text . ' ' . $speech_title . ' for ' . rsvpmaker_date( 'F j, Y', $date ) . '</em> ';
-		printf( '<a href="%s">%s</a>', $speech_url, __( 'Refresh speech list', 'rsvpmaker-for-toastmasters' ) );
+		echo '<em>' . esc_html__( 'Saved:', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $manual ) . ' ' . esc_html( $project_text ) . ' ' . esc_html( $speech_title ) . ' for ' . esc_html( rsvpmaker_date( 'F j, Y', $date ) ) . '</em> ';
+		printf( '<a href="%s">%s</a>', esc_url( $speech_url ), esc_html__( 'Refresh speech list', 'rsvpmaker-for-toastmasters' ) );
 	} elseif ( isset( $_REQUEST['_role_meta'] ) || isset( $_REQUEST['project'] ) ) {
 		if ( isset( $_REQUEST['project'] ) ) {
 			$role = sanitize_text_field($_REQUEST['project']);
@@ -715,17 +715,17 @@ function wp4t_add_member_speech(  ) {
 		$function = 'add_member_role';
 		wp4t_record_history_to_table($user_id, $role, $timestamp, 0, $function);
 		$speech_url = admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' . $user_id );
-		echo '<em>' . __( 'Saved:', 'rsvpmaker-for-toastmasters' ) . ' ' . $role . ' for ' . rsvpmaker_date( 'F j, Y', $date ) . '</em> ';
-		printf( '<a href="%s">%s</a>', $speech_url, __( 'Refresh to see changes', 'rsvpmaker-for-toastmasters' ) );
+		echo '<em>' . esc_html__( 'Saved:', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $role ) . ' for ' . rsvpmaker_date( 'F j, Y', $date ) . '</em> ';
+		printf( '<a href="%s">%s</a>', esc_url( $speech_url ), esc_html__( 'Refresh to see changes', 'rsvpmaker-for-toastmasters' ) );
 	} 
 	
 	if ( $user_id ) {
 		global $post;
 		$post = (object) array( 'ID' => 0 ); // fake post object, expected by wp4t_speaker_details function
-		printf( '<div id="add_speech_div"><h2>%s</h2><form id="add_speech_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', __( 'Add Speech' ), admin_url( 'admin.php?page=wp4t_add_member_speech' ), $user_id );
+		printf( '<div id="add_speech_div"><h2>%s</h2><form id="add_speech_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', esc_html__( 'Add Speech' ), esc_url( admin_url( 'admin.php?page=wp4t_add_member_speech' ) ), $user_id );
 		echo str_replace( '[]', '_meta', wp4t_speaker_details( '', 0, array() ) );
-		printf( '<div>%s: <input name="project_month" id="project_month_add" size="4" value="%s" /> %s: <input name="project_day" id="project_day_add" size="4" value="%s" /> %s: <input name="project_year" id="project_year_add" size="8" value="%s" /></div>', __( 'Month', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm' ), __( 'Day', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'd' ), __( 'Year', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'Y' ) );
-		submit_button( __( 'Save', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<div>%s: <input name="project_month" id="project_month_add" size="4" value="%s" /> %s: <input name="project_day" id="project_day_add" size="4" value="%s" /> %s: <input name="project_year" id="project_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm' ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'd' ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'Y' ) );
+		submit_button( esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) );
 		rsvpmaker_nonce();
 		echo '</form></div><div id="add_speech_status"></div>';
 		global $toast_roles;
@@ -741,19 +741,19 @@ function wp4t_add_member_speech(  ) {
 		foreach ( $projects as $code => $role ) {
 			$role_list .= '<option value="' . $code . '">' . $role . '</option>';
 		}
-		printf( '<div id="add_role_div"><h2>%s</h2><form id="add_role_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', __( 'Add Role' ), admin_url( 'admin.php?page=wp4t_add_member_speech' ), $user_id );
+		printf( '<div id="add_role_div"><h2>%s</h2><form id="add_role_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', esc_html__( 'Add Role' ), esc_url( admin_url( 'admin.php?page=wp4t_add_member_speech' ) ), $user_id );
 		printf( '<p><select name="_role_meta" id="_role_meta">%s</select></p>', $role_list );
-		printf( '<div>%s: <input name="project_month" id="role_month_add" size="4" value="%s" /> %s: <input name="project_day" id="role_day_add" size="4" value="%s" /> %s: <input name="role_year" id="role_year_add" size="8" value="%s" /></div>', __( 'Month', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm' ), __( 'Day', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'd' ), __( 'Year', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'Y' ) );
-		submit_button( __( 'Save', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<div>%s: <input name="project_month" id="role_month_add" size="4" value="%s" /> %s: <input name="project_day" id="role_day_add" size="4" value="%s" /> %s: <input name="role_year" id="role_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm' ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'd' ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'Y' ) );
+		submit_button( esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) );
 		rsvpmaker_nonce();
 		echo '</form></div><div id="add_role_status"></div>';
 	}
 }
 function wp4t_tm_member_edit( $id = 0 ) {
 	if ( ! $id ) {
-		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', admin_url( 'admin.php' ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, __( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
-		echo '<button>' . __( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
+		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', esc_url( admin_url( 'admin.php' ) ) );
+		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="edit">';
 		rsvpmaker_nonce();
 		echo '</form>';
@@ -761,9 +761,9 @@ function wp4t_tm_member_edit( $id = 0 ) {
 </section>
 <section class="rsvpmaker"  id="edit_stats_count">
 		<?php
-		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', admin_url( 'admin.php' ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, __( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
-		echo '<button>' . __( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
+		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', esc_url( admin_url( 'admin.php' ) ) );
+		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="edit_stats">';
 		rsvpmaker_nonce();
 		echo '</form>';
@@ -790,7 +790,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 			print_r( $tmstats['pure_count'] );
 			echo '</p>';
 		}
-		echo '<h2>' . __( 'Edit Details', 'rsvpmaker-for-toastmasters' ) . ': ' . esc_html($userdata->first_name . ' ' . $userdata->last_name) . '</h2>';
+		echo '<h2>' . esc_html__( 'Edit Details', 'rsvpmaker-for-toastmasters' ) . ': ' . esc_html($userdata->first_name . ' ' . $userdata->last_name) . '</h2>';
 		echo $tmstats['editdetail'];
 		?>
 </section>
@@ -799,7 +799,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		if ( $_REQUEST['page'] == 'wp4t_tm_member_edit' ) {
 			wp4t_tm_select_member( 'wp4t_tm_member_edit', 'toastmaster' );
 		}
-		$hook = wp4t_tm_admin_page_top( __( 'Edit Overview Stats', 'rsvpmaker-for-toastmasters' ) . ': ' . $userdata->first_name . ' ' . $userdata->last_name );
+		$hook = wp4t_tm_admin_page_top( esc_html__( 'Edit Overview Stats', 'rsvpmaker-for-toastmasters' ) . ': ' . $userdata->first_name . ' ' . $userdata->last_name );
 		if ( isset( $_POST['stat'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 			$stats = $tmstats['pure_count'];
 			if ( ! empty( $_POST['education_awards'] ) ) {
@@ -851,13 +851,13 @@ function wp4t_tm_member_edit( $id = 0 ) {
 					echo "delete $deletethis <br />";
 				}
 			}
-			echo '<div class="updated"><p>' . __( 'Updated', 'rsvpmaker-for-toastmasters' ) . '</p></div>';
+			echo '<div class="updated"><p>' . esc_html__( 'Updated', 'rsvpmaker-for-toastmasters' ) . '</p></div>';
 		}
 		// refresh the list now that changes have been posted
 		$stats = wp4t_awesome_get_stats( $userdata->ID );
-		printf( '<form method="post" id="edit_member_stats" action="%s"><input type="hidden" name="action" value="edit_member_stats" /><input type="hidden" name="toastmaster" value="%s" />', admin_url( 'admin.php?page=' . sanitize_text_field($_REQUEST['page']) . '&toastmaster=' ) . $id, $id );
+		printf( '<form method="post" id="edit_member_stats" action="%s"><input type="hidden" name="action" value="edit_member_stats" /><input type="hidden" name="toastmaster" value="%s" />', esc_url( admin_url( 'admin.php?page=' . sanitize_text_field($_REQUEST['page']) . '&toastmaster=' ) . $id ), $id );
 		echo '<table>';
-		printf( '<tr><td>Educational Awards</td><td><input type="text" size="10" name="education_awards" value="%s"><br />Use the abbreviations CC,  ACB, ACS, ACG, CL, ALB, ALS, DTM</td><td></td></tr>', $userdata->education_awards );
+		printf( '<tr><td>Educational Awards</td><td><input type="text" size="10" name="education_awards" value="%s"><br />Use the abbreviations CC,  ACB, ACS, ACG, CL, ALB, ALS, DTM</td><td></td></tr>', esc_attr( $userdata->education_awards ) );
 		foreach ( $manuals as $role => $display ) {
 			if ( strpos( $display, 'Manual/Path' ) ) { // don't include placeholder select manual field
 				continue;
@@ -871,17 +871,17 @@ function wp4t_tm_member_edit( $id = 0 ) {
 			$stat     = ( isset( $stats[ $role ] ) ) ? $stats[ $role ] : 0;
 			$pure     = ( isset( $tmstats['pure_count'][ $role ] ) ) ? $tmstats['pure_count'][ $role ] : 0;
 			$difftext = ( $stat != $pure ) ? sprintf( 'detailed records: %s, adjustment: %s', $pure, ( $stat - $pure ) ) : '';
-			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', $role, $role, $stat, $difftext );
+			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', esc_html( $role ), esc_attr( $role ), $stat, $difftext );
 		}
 		foreach ( $competent_leader as $role ) {
 			$stat     = ( isset( $stats[ $role ] ) ) ? $stats[ $role ] : 0;
 			$pure     = ( isset( $tmstats['pure_count'][ $role ] ) ) ? $tmstats['pure_count'][ $role ] : 0;
 			$difftext = ( $stat != $pure ) ? sprintf( 'detailed records: %s, adjustment: %s', $pure, ( $stat - $pure ) ) : '';
-			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', $role, $role, $stat, $difftext );
+			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', esc_html( $role ), esc_attr( $role ), $stat, $difftext );
 		}
 		echo '</table>';
 		foreach ( $projects as $key => $project ) {
-			$s = ( empty( $stats[ $key ] ) ) ? '' : ' checked="checked" ';
+			$s = checked( ! empty( $stats[ $key ] ), true, false );
 			printf( '<p><input type="checkbox" name="stat[%s]" value="1" %s> %s</p>', $key, $s, $project );
 		}
 		submit_button( 'Save Changes', 'primary', 'edit_stats' );
@@ -898,7 +898,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		ksort( $listing );
 		echo implode( "\n", $listing );
 	} else {
-		printf( '<p><a href="%s">%s</a></p>', admin_url( 'admin.php?page=toastmasters_reports&edit_all#edit' ), __( 'Show editable data for all members', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'admin.php?page=toastmasters_reports&edit_all#edit' ) ), esc_html__( 'Show editable data for all members', 'rsvpmaker-for-toastmasters' ) );
 	}
 	// wp4t_tm_admin_page_bottom($hook);
 }
@@ -911,26 +911,26 @@ function wp4t_role_array() {
 	global $toast_roles;
 	$custom_roles = get_option( 'toastmasters_custom_roles' );
 	$toast_roles = array(
-		'Ah Counter' => __('Ah Counter','rsvpmaker-for-toastmasters'),
-		'Body Language Monitor' => __('Body Language Monitor','rsvpmaker-for-toastmasters'),
-		'Evaluator' => __('Evaluator','rsvpmaker-for-toastmasters'),
-		'General Evaluator' => __('General Evaluator','rsvpmaker-for-toastmasters'),
-		'Grammarian' => __('Grammarian','rsvpmaker-for-toastmasters'),
-		'Humorist' => __('Humorist','rsvpmaker-for-toastmasters'),
-		'Speaker' => __('Speaker','rsvpmaker-for-toastmasters'),
-		'Topics Master' => __('Topics Master','rsvpmaker-for-toastmasters'),
-		'Table Topics' => __('Table Topics','rsvpmaker-for-toastmasters'),
-		'Timer' => __('Timer','rsvpmaker-for-toastmasters'),
-		'Toastmaster of the Day' => __('Toastmaster of the Day','rsvpmaker-for-toastmasters'),
-		'Vote Counter' => __('Vote Counter','rsvpmaker-for-toastmasters'),
-		'Contest Master' => __('Contest Master','rsvpmaker-for-toastmasters'),
-		'Chief Judge' => __('Chief Judge','rsvpmaker-for-toastmasters'),
-		'Ballot Counter' => __('Ballot Counter','rsvpmaker-for-toastmasters'),
-		'Evaluation Contestant' => __('Evaluation Contestant','rsvpmaker-for-toastmasters'),
-		'Table Topics Contestant' => __('Table Topics Contestant','rsvpmaker-for-toastmasters'),
-		'Humorous Contest Speaker' => __('Humorous Contest Speaker','rsvpmaker-for-toastmasters'),
-		'International Contest Speaker' => __('International Contest Speaker','rsvpmaker-for-toastmasters'),
-		'Tall Tales Contest Speaker' => __('Tall Tales Contest Speaker','rsvpmaker-for-toastmasters'),
+		'Ah Counter' => esc_html__('Ah Counter','rsvpmaker-for-toastmasters'),
+		'Body Language Monitor' => esc_html__('Body Language Monitor','rsvpmaker-for-toastmasters'),
+		'Evaluator' => esc_html__('Evaluator','rsvpmaker-for-toastmasters'),
+		'General Evaluator' => esc_html__('General Evaluator','rsvpmaker-for-toastmasters'),
+		'Grammarian' => esc_html__('Grammarian','rsvpmaker-for-toastmasters'),
+		'Humorist' => esc_html__('Humorist','rsvpmaker-for-toastmasters'),
+		'Speaker' => esc_html__('Speaker','rsvpmaker-for-toastmasters'),
+		'Topics Master' => esc_html__('Topics Master','rsvpmaker-for-toastmasters'),
+		'Table Topics' => esc_html__('Table Topics','rsvpmaker-for-toastmasters'),
+		'Timer' => esc_html__('Timer','rsvpmaker-for-toastmasters'),
+		'Toastmaster of the Day' => esc_html__('Toastmaster of the Day','rsvpmaker-for-toastmasters'),
+		'Vote Counter' => esc_html__('Vote Counter','rsvpmaker-for-toastmasters'),
+		'Contest Master' => esc_html__('Contest Master','rsvpmaker-for-toastmasters'),
+		'Chief Judge' => esc_html__('Chief Judge','rsvpmaker-for-toastmasters'),
+		'Ballot Counter' => esc_html__('Ballot Counter','rsvpmaker-for-toastmasters'),
+		'Evaluation Contestant' => esc_html__('Evaluation Contestant','rsvpmaker-for-toastmasters'),
+		'Table Topics Contestant' => esc_html__('Table Topics Contestant','rsvpmaker-for-toastmasters'),
+		'Humorous Contest Speaker' => esc_html__('Humorous Contest Speaker','rsvpmaker-for-toastmasters'),
+		'International Contest Speaker' => esc_html__('International Contest Speaker','rsvpmaker-for-toastmasters'),
+		'Tall Tales Contest Speaker' => esc_html__('Tall Tales Contest Speaker','rsvpmaker-for-toastmasters'),
 	);
 	if ( ! empty( $custom_roles ) ) {
 		foreach ( $custom_roles as $role ) {
@@ -1003,7 +1003,7 @@ function wp4t_get_speaking_track( $user_id ) {
 		"SELECT `$speech_history_table`.`manual`
 		FROM `$history_table`
 		JOIN `$speech_history_table` ON `$history_table`.`id` = `$speech_history_table`.`history_id`
-		WHERE `$speech_history_table`.`user_id` = %d
+		WHERE `$history_table`.`user_id` = %d
 		AND `$speech_history_table`.`manual` NOT LIKE %s
 		ORDER BY `$history_table`.`datetime` DESC
 		LIMIT 1",
@@ -1035,13 +1035,13 @@ function toastmasters_reconcile() {
 	$domain = $_SERVER['SERVER_NAME'];
 	$history_table = $wpdb->base_prefix.'tm_history';
 	wp4t_update_user_role_archive_all();
-	echo '<p><em>' . __( 'Use this form to reconcile and add to your record of roles filled at past meetings (members who signed up and did not attend and others who took roles at the last minute)', 'rsvpmaker-for-toastmasters' ) . '</em></p>';
+	echo '<p><em>' . esc_html__( 'Use this form to reconcile and add to your record of roles filled at past meetings (members who signed up and did not attend and others who took roles at the last minute)', 'rsvpmaker-for-toastmasters' ) . '</em></p>';
 	if(!empty($_POST['post_id'])) {
 		$event_id = intval($_POST['post_id']);
 		?>
 		<p>If this information is now up to date, you have the option of creating meeting minutes that include this information. You'll be able to edit them and add further notes in the WordPress editor.</p>
 		<?php
-		printf('<p><a href="%s">Create Minutes</a></p>',admin_url("?draft=tmminutes&minutes_from_history=$event_id"));
+		printf('<p><a href="%s">Create Minutes</a></p>', esc_url( admin_url("?draft=tmminutes&minutes_from_history=$event_id") ));
 	}
 	echo '<style>.wp4t_agenda_note{display: none;}</style>';
 	if ( ! empty( $_POST['post_id'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
@@ -1052,13 +1052,13 @@ function toastmasters_reconcile() {
 			'<div id="message" class="updated">
 		<p><strong>%s. <a href="%s">%s</a></strong></p></div>',
 			__( 'Reconciliation report updated', 'rsvpmaker-for-toastmasters' ),
-			admin_url("post-new.php?post_type=tmminutes&minutes_from_history=$event_id"),
+			esc_url( admin_url("post-new.php?post_type=tmminutes&minutes_from_history=$event_id") ),
 			__('Create Minutes','rsvpmaker-for-toastmasters')
 		);
 	}
 	if ( ! empty( $_REQUEST['history'] ) ) {
 		$r_post = get_post( intval($_REQUEST['history']) );
-		printf( '<form action="%s" method="post">', admin_url( 'admin.php?page=toastmasters_reconcile&history=' . sanitize_text_field($_REQUEST['history']) ) );
+		printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_reconcile&history=' . sanitize_text_field($_REQUEST['history']) ) ) );
 		if ( ! isset( $nextdate ) ) {
 			$nextdate = strtotime( '-1 year' );
 		}
@@ -1069,19 +1069,19 @@ function toastmasters_reconcile() {
 		$yearback = (int) date( 'Y', strtotime( '-1 year' ) );
 		$yearnow  = (int) date( 'Y' );
 		for ( $i = $yearback; $i <= $yearnow; $i++ ) {
-			$s = ( $i == $year ) ? ' selected="selected" ' : '';
+			$s = selected( $i == $year, true, false );
 			printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
 		}
 		echo '<select> ';
 		echo 'Month <select name="month">';
 		for ( $i = 1; $i < 13; $i++ ) {
-			$s = ( $i == $month ) ? ' selected="selected" ' : '';
+			$s = selected( $i == $month, true, false );
 			printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
 		}
 		echo '<select> ';
 		echo 'Day <select name="day">';
 		for ( $i = 1; $i < 32; $i++ ) {
-			$s = ( $i == $day ) ? ' selected="selected" ' : '';
+			$s = selected( $i == $day, true, false );
 			printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
 		}
 		echo '<select></p>';
@@ -1099,23 +1099,23 @@ function toastmasters_reconcile() {
 			$rdate = get_post_meta( $row->ID, '_reconciled', true );
 			$s     = '';
 			if ( isset( $_REQUEST['post_id'] ) && ( $row->ID == $_REQUEST['post_id'] ) ) {
-				$s = ' selected="selected" ';
+				$s = selected( true, true, false );
 			}
 			if ( $rdate ) {
 				$r = " (reconciled $rdate)";
 			} else {
 				$r = '';
 			}
-			$options .= sprintf( '<option value="%d" %s>%s %s</option>', $row->ID, $s, $row->date, $r );
+			$options .= sprintf( '<option value="%d" %s>%s %s</option>', $row->ID, $s, esc_html( $row->date ), esc_html( $r ) );
 		}
 		?>
 <p><strong>Update Meeting Records</strong></p>
-<form method="get" action="<?php echo admin_url( 'admin.php' ); ?>">
+<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
 <input type="hidden" name="page" value="toastmasters_reconcile" />
 <select id="pick_event" name="post_id">
-		<?php echo $options; ?>
+		<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 </select>
-<br /><button><?php _e( 'Get', 'rsvpmaker-for-toastmasters' ); ?></button>
+<br /><button><?php esc_html_e( 'Get', 'rsvpmaker-for-toastmasters' ); ?></button>
 <?php rsvpmaker_nonce(); ?>
 </form>
 		<?php
@@ -1130,7 +1130,7 @@ function toastmasters_reconcile() {
 			$r_post = $past[0];
 		}
 		printf( '<h2>%s</h2>', $r_post->date );
-		printf( '<form action="%s" method="post">', admin_url( 'admin.php?page=toastmasters_reconcile' ) );
+		printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_reconcile' ) ) );
 	} // not history
 		if(isset($_POST['history_role_update'])) {
 			foreach($_POST['history_role_update'] as $history_id => $user_id) {
@@ -1249,7 +1249,7 @@ function toastmasters_reconcile() {
 		$members[ $index ] = $userdata;
 	}
 	ksort( $members );
-	echo '<h2>' . __( 'Others attending', 'rsvpmaker-for-toastmasters' ) . '</h2>';
+	echo '<h2>' . esc_html__( 'Others attending', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	$count = 0;
 	foreach ( $members as $index => $userdata ) {
 		if(in_array($userdata->ID,$present))
@@ -1259,7 +1259,7 @@ function toastmasters_reconcile() {
 			echo '<br />';
 		}
 		$count++;
-		printf( '%s %s %s', $att, $userdata->first_name, $userdata->last_name );
+		printf( '%s %s %s', $att, esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 	}
 	if ( ! empty( $role_holder ) ) {
 		$marked_out = '<p>Held a role: ';
@@ -1309,7 +1309,7 @@ if(isset($_POST['tid'])) {
 	if(isset($_POST['termids']))
 		$new['tax_input'] = array('minutes-type' => explode(',',$_POST['termids']));
 	$post_id = wp_insert_post($new);
-	printf('<div class="notice notice-success"><p><strong>%s</strong> draft created: <a href="%s">Edit</a></p></div>',$new['post_title'],admin_url('post.php?action=edit&post='.$post_id));
+	printf('<div class="notice notice-success"><p><strong>%s</strong> draft created: <a href="%s">Edit</a></p></div>', $new['post_title'], esc_url( admin_url('post.php?action=edit&post='.$post_id) ));
 }
 ?>
 <p>You can designate one or more minutes documents to serve as templates for a board meeting or other meeting type. A template is simply an outline of the elements you expect to be included in meeting minutes.  An "Executive Board Minutes Template" (loosely based on one from Toastmasters International) is created by default as a starting point.</p>
@@ -1481,17 +1481,17 @@ elseif(isset($_POST['new_template_title'])) {
 }
 foreach($templates as $tid) {
 	$title = get_the_title($tid);
-	printf('<h2>%s</h2>',$title);
-	printf('<p><a href="%s">Edit</a></p>',admin_url('post.php?action=edit&post='.$tid));
+	printf('<h2>%s</h2>', esc_html( $title ));
+	printf('<p><a href="%s">Edit</a></p>', esc_url( admin_url('post.php?action=edit&post='.$tid) ));
 	$terms = wp_get_post_terms( $tid, array( 'minutes-type' ) );
 foreach ( $terms as $term ) :
 $termIds[] = $term->term_id;
 echo $term->taxonomy .' '. $term->name.'<br />';
 endforeach;
 printf('<p>Create a minutes document based on <strong>%s</strong></p>
-<form method="post" action="%s"><input type="hidden" name="tid" value="%d">',$title,admin_url('edit.php?post_type=tmminutes&page=toastmasters_minutes_templates'),$tid);
+<form method="post" action="%s"><input type="hidden" name="tid" value="%d">', $title, esc_url( admin_url('edit.php?post_type=tmminutes&page=toastmasters_minutes_templates') ), $tid);
 echo '<p>New Document Title:<br /><input type="text" name="title"></p>';
-printf('<p>Example: <em>%s Executive Board Minutes for %s</em>',get_option('blogname'),rsvpmaker_date($rsvp_options['long_date']));
+printf('<p>Example: <em>%s Executive Board Minutes for %s</em>', esc_html( get_option('blogname') ), esc_html( rsvpmaker_date($rsvp_options['long_date']) ));
 if(isset($termIds))
 	printf('<input  type="hidden" name="termids" value="%s">',implode(',',$termIds));
 submit_button('Create Draft');
@@ -1499,7 +1499,7 @@ echo '</form>';
 }
 printf('<h2>Create a New Minutes Template</h2>
 <form method="post" action="%s">
-Title <input type="text" name="new_template_title"></p>',admin_url('edit.php?post_type=tmminutes&page=toastmasters_minutes_templates'));
+Title <input type="text" name="new_template_title"></p>', esc_url( admin_url('edit.php?post_type=tmminutes&page=toastmasters_minutes_templates') ));
 submit_button('Create New Template');
 echo '</form>';
 }
@@ -1509,7 +1509,7 @@ function toastmasters_minutes_help() {
 <h1>Toastmasters Meeting Minutes On Your Website</h1>
 <p>You can record meeting minutes on the website to make them part of the permanent records of your club. Minutes documents can only be viewed by a logged in member of your club. To create a new minutes document for a board meeting or any other purpose, click <strong>Add New</strong> on the menu in this section.</p>
 <p>If your club creates detailed minutes for each meeting, including speeches given and members present or absent, you can use the <a href="<?php echo admin_url('edit.php?post_type=tmminutes&page=toastmasters_meeting_minutes'); ?>">Minutes from Meeting Records</a> function to simplify that process.</p>
-<p>The meeting listing can be viewed at <a href="<?php echo $minutes_archive; ?>"><?php echo $minutes_archive; ?></a>, and a link to it is at the top of the members dashboard. Optionally, you can add this link to the public menus of your website. However, website visitors who are not logged in or not members of the club will not see the contents of the minutes documents, only the headlines, followed by a login prompt.</p>
+<p>The meeting listing can be viewed at <a href="<?php echo esc_url( $minutes_archive ); ?>"><?php echo esc_html( $minutes_archive ); ?></a>, and a link to it is at the top of the members dashboard. Optionally, you can add this link to the public menus of your website. However, website visitors who are not logged in or not members of the club will not see the contents of the minutes documents, only the headlines, followed by a login prompt.</p>
 <?php
 }
 function toastmasters_meeting_minutes() {
@@ -1517,7 +1517,7 @@ function toastmasters_meeting_minutes() {
 	global $wpdb, $post, $rsvp_options, $current_user;
 	if ( ! empty( $_REQUEST['history'] ) ) {
 		$r_post = get_post( $_REQUEST['history'] );
-		printf( '<form action="%s" method="post">', admin_url( 'admin.php?page=toastmasters_reconcile&history=' . sanitize_text_field($_REQUEST['history']) ) );
+		printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_reconcile&history=' . sanitize_text_field($_REQUEST['history']) ) ) );
 		if ( ! isset( $nextdate ) ) {
 			$nextdate = strtotime( '-1 year' );
 		}
@@ -1528,19 +1528,19 @@ function toastmasters_meeting_minutes() {
 		$yearback = (int) date( 'Y', strtotime( '-10 year' ) );
 		$yearnow  = (int) date( 'Y' );
 		for ( $i = $yearback; $i <= $yearnow; $i++ ) {
-				$s = ( $i == $year ) ? ' selected="selected" ' : '';
+				$s = selected( $i == $year, true, false );
 				printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
 		}
 		echo '<select> ';
 		echo 'Month <select name="month">';
 		for ( $i = 1; $i < 13; $i++ ) {
-				$s = ( $i == $month ) ? ' selected="selected" ' : '';
+				$s = selected( $i == $month, true, false );
 				printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
 		}
 		echo '<select> ';
 		echo 'Day <select name="day">';
 		for ( $i = 1; $i < 32; $i++ ) {
-				$s = ( $i == $day ) ? ' selected="selected" ' : '';
+				$s = selected( $i == $day, true, false );
 				printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
 		}
 		echo '<select></p>';
@@ -1558,14 +1558,14 @@ function toastmasters_meeting_minutes() {
 			$rdate = get_post_meta( $row->ID, '_reconciled', true );
 			$s     = '';
 			if ( isset( $_REQUEST['post_id'] ) && ( $row->ID == $_REQUEST['post_id'] ) ) {
-				$s = ' selected="selected" ';
+				$s = selected( true, true, false );
 			}
 			if ( $rdate ) {
 				$r = " (reconciled $rdate)";
 			} else {
 				$r = '';
 			}
-			$options .= sprintf( '<option value="%d" %s>%s %s</option>', $row->ID, $s, $row->date, $r );
+			$options .= sprintf( '<option value="%d" %s>%s %s</option>', $row->ID, $s, esc_html( $row->date ), esc_html( $r ) );
 		}
 if ( isset( $_REQUEST['post_id'] ) ) {
 			$id             = (int) $_REQUEST['post_id'];
@@ -1581,33 +1581,33 @@ if ( isset( $_REQUEST['post_id'] ) ) {
 	$minutes_content = wpt_minutes_from_history($r_post->ID);
 	if(empty($_GET['rsvp_print'])) {
 		?>
-<p>Use this report to gather information recorded through the agenda and the <a href="<?php echo admin_url( 'admin.php?page=toastmasters_reconcile' ); ?>">Update History</a> screen for each meeting date. If your club publishes weekly meeting minutes, this gives you the raw data.</p>
-	<form method="get" action="<?php echo admin_url( 'admin.php' ); ?>">
+<p>Use this report to gather information recorded through the agenda and the <a href="<?php echo esc_url( admin_url( 'admin.php?page=toastmasters_reconcile' ) ); ?>"><?php esc_html_e( 'Update History', 'rsvpmaker-for-toastmasters' ); ?></a> screen for each meeting date. If your club publishes weekly meeting minutes, this gives you the raw data.</p>
+	<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
 	<input type="hidden" name="page" value="toastmasters_meeting_minutes" />
 	<select id="pick_event" name="post_id">
-		<?php echo $options; ?>
+		<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	</select>
-	<button><?php _e( 'Get', 'rsvpmaker-for-toastmasters' ); ?></button>
+	<button><?php esc_html_e( 'Get', 'rsvpmaker-for-toastmasters' ); ?></button>
 	<?php rsvpmaker_nonce(); ?>
 	</form>
 	
 		<?php	
 }
 	if($r_post->ID && !isset($_REQUEST['rsvp_print'])) {
-		printf( '<h2><a href="%s">Edit records for %s</a></h2>',admin_url('admin.php?page=toastmasters_reconcile&post_id='.$r_post->ID), $r_post->date );
+		printf( '<h2><a href="%s">%s</a></h2>', esc_url( admin_url( 'admin.php?page=toastmasters_reconcile&post_id=' . absint( $r_post->ID ) ) ), esc_html( sprintf( 'Edit records for %s', $r_post->date ) ) );
 		$existing = toastmasters_minutes_exist($r_post->ID);
 		if($existing) {
-			printf('<p><a href="%s">Edit existing minutes document for %s</a> | <a href="%s" target="_blank">Print or Copy and Paste to Word</a></p>',admin_url("post.php?post=$existing&action=edit"),$r_post->date,add_query_arg('print',1,get_permalink($existing)));
+			printf('<p><a href="%s">%s</a> | <a href="%s" target="_blank">%s</a></p>', esc_url( admin_url( 'post.php?post=' . absint( $existing ) . '&action=edit' ) ), esc_html( sprintf( 'Edit existing minutes document for %s', $r_post->date ) ), esc_url( add_query_arg('print',1,get_permalink($existing)) ), esc_html__('Print or Copy and Paste to Word','rsvpmaker-for-toastmasters'));
 			$existing_post = get_post($existing);
 			$minutes_content = do_blocks($existing_post->post_content);
 		}
 		else {
-			printf('<p><a href="%s">Create minutes document for %s</a></p>',admin_url('?draft=tmminutes&minutes_from_history='.$r_post->ID),$r_post->date);
+			printf('<p><a href="%s">%s</a></p>', esc_url( admin_url( '?draft=tmminutes&minutes_from_history=' . absint( $r_post->ID ) ) ), esc_html( sprintf( 'Create minutes document for %s', $r_post->date ) ) );
 		}
 	}
-	echo $minutes_content;
+	echo wp_kses_post( $minutes_content );
 if(empty($_GET['rsvp_print']))
-	printf('<p><a href="%s">Make Corrections</a></p>',admin_url('admin.php?page=toastmasters_reconcile&post_id='.$r_post->ID.'&'.rsvpmaker_nonce('query')) );
+	printf('<p><a href="%s">Make Corrections</a></p>', esc_url( admin_url('admin.php?page=toastmasters_reconcile&post_id='.$r_post->ID.'&'.rsvpmaker_nonce('query')) ));
 }
 add_action('admin_bar_menu', 'wp4t_add_toolbar_items', 100);
 function wp4t_add_toolbar_items($admin_bar){
@@ -1616,20 +1616,20 @@ function wp4t_add_toolbar_items($admin_bar){
 	{
 		$admin_bar->add_menu( array(
 			'id'    => 'email-minutes',
-			'title' => __('Email Minutes','rsvpmaker-for-toastmasters'),
+			'title' => esc_html__('Email Minutes','rsvpmaker-for-toastmasters'),
 			'href'  => add_query_arg('send_by_email',1,get_permalink($post->ID)),
 			'meta'  => array(
 				'target'  => '_blank',
-				'title' => __('Email_Minutes'),            
+				'title' => esc_html__('Email_Minutes'),            
 			),
 		));	
 		$admin_bar->add_menu( array(
 			'id'    => 'print-minutes',
-			'title' => __('Print','rsvpmaker-for-toastmasters'),
+			'title' => esc_html__('Print','rsvpmaker-for-toastmasters'),
 			'href'  => add_query_arg('print',1,get_permalink($post->ID)),
 			'meta'  => array(
 				'target'  => '_blank',
-				'title' => __('Print'),           
+				'title' => esc_html__('Print'),           
 			),
 		));	
 	}
@@ -1657,14 +1657,14 @@ function toastmasters_attendance_report() {
 		<?php
 		foreach ( $_GET as $name => $value ) {
 			if ( ( $name != 'start_month' ) && ( $name != 'start_year' ) ) {
-				printf( '<input type="hidden" name="%s" value="%s" />', $name, $value );
+				printf( '<input type="hidden" name="%s" value="%s" />', esc_attr( $name ), esc_attr( $value ) );
 			}
 		}
 		?>
 			
-		<?php _e( 'Start Month', 'rsvpmaker-for-toastmasters' ); ?>: <input name="start_month" size="6" value="<?php echo esc_attr($month); ?>">
-		<?php _e( 'Start Year', 'rsvpmaker-for-toastmasters' ); ?>: <input name="start_year"  size="6" value="<?php echo esc_attr($year); ?>">
-<button><?php _e( 'Set', 'rsvpmaker-for-toastmasters' ); ?></button> <?php echo $startmsg; ?>
+		<?php esc_html_e( 'Start Month', 'rsvpmaker-for-toastmasters' ); ?>: <input name="start_month" size="6" value="<?php echo esc_attr($month); ?>">
+		<?php esc_html_e( 'Start Year', 'rsvpmaker-for-toastmasters' ); ?>: <input name="start_year"  size="6" value="<?php echo esc_attr($year); ?>">
+<button><?php esc_html_e( 'Set', 'rsvpmaker-for-toastmasters' ); ?></button> <?php echo esc_html( $startmsg ); ?>
 <?php rsvpmaker_nonce(); ?>
 </form>
 		<?php
@@ -1699,7 +1699,7 @@ function toastmasters_attendance_report() {
 		}
 		$userdata = get_userdata( $user_id );
 		echo '<tr><td>';
-		printf( '<a href="%s&member=%d">', admin_url( 'admin.php?page=toastmasters_reports_dashboard&report=attendance'.$start ), intval($userdata->ID) );
+		printf( '<a href="%s&member=%d">', esc_url( admin_url( 'admin.php?page=toastmasters_reports_dashboard&report=attendance'.$start ) ), intval($userdata->ID) );
 		echo esc_attr($userdata->first_name);
 		echo ' ';
 		echo esc_attr($userdata->last_name);
@@ -1725,7 +1725,7 @@ function wp4t_awesome_get_attendance_detail( $user_id ) {
 	}
 	$results = wp4t_history_query("user_id=$user_id AND domain='".$_SERVER['SERVER_NAME']."' ".$start_date);
 	$userdata = get_userdata( $user_id );
-	$output   = sprintf( '<h2>%s %s</h2>', $userdata->first_name, $userdata->last_name );
+	$output   = sprintf( '<h2>%s %s</h2>', esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 	$dates    = array();
 	foreach ( $results as $row ) {
 		if ( ! in_array( $row->datetime, $dates ) ) {
@@ -1735,7 +1735,7 @@ function wp4t_awesome_get_attendance_detail( $user_id ) {
 	sort( $dates );
 	foreach ( $dates as $date ) {
 		$t       = strtotime( $date );
-		$output .= '<div>' . rsvpmaker_date( $rsvp_options['long_date'], $t ) . '</div>';
+		$output .= '<div>' . esc_html( rsvpmaker_date( $rsvp_options['long_date'], $t ) ) . '</div>';
 		$y       = date( 'Y', $t );
 		if ( empty( $peryear[ $y ] ) ) {
 			$peryear[ $y ] = 0;
@@ -1793,7 +1793,7 @@ function toastmasters_cc() {
 	arsort( $ccs );
 	if ( ! isset( $_REQUEST['all'] ) ) {
 		$datefilter = strtotime( '3 months ago' );
-		printf( '<p><em>' . __( 'Filtered by default to show members active within the last 3 months (since %1$s) <a href="%2$s">(show all)', 'rsvpmaker-for-toastmasters' ) . '</a></em></p>', date( 'm/d/Y', $datefilter ), site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) . '&all=1' );
+		printf( '<p><em>' . esc_html__( 'Filtered by default to show members active within the last 3 months (since %1$s) <a href="%2$s">(show all)', 'rsvpmaker-for-toastmasters' ) . '</a></em></p>', date( 'm/d/Y', $datefilter ), site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) . '&all=1' );
 	}
 	echo '<table>';
 	foreach ( $ccs as $member => $count ) {
@@ -1803,7 +1803,7 @@ function toastmasters_cc() {
 		}
 		$ts = strtotime( wp4t_get_latest_visit( $userdata->ID ) );
 		if ( $ts ) {
-			$d = sprintf( '<br />' . __( 'Last attended', 'rsvpmaker-for-toastmasters' ) . ': %s', date( 'm/d/Y', $ts ) );
+			$d = sprintf( '<br />' . esc_html__( 'Last attended', 'rsvpmaker-for-toastmasters' ) . ': %s', date( 'm/d/Y', $ts ) );
 		} else {
 			$d = '';
 		}
@@ -1874,17 +1874,17 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 	}
 	echo '<h3>' . esc_html($userdata->first_name . ' ' . $userdata->last_name) . '</h3>';
 	echo wp_kses_post($progress);
-	echo '<h4>' . __( 'Advanced Communicator Bronze', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+	echo '<h4>' . esc_html__( 'Advanced Communicator Bronze', 'rsvpmaker-for-toastmasters' ) . '</h4>';
 	$done = ( $advanced_completed >= 2 ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : (int) $advanced_completed;
-	echo '<p>' . __( 'Complete 2 advanced manuals', 'rsvpmaker-for-toastmasters' ) . ': ' . $done . '</p>';
-	echo '<h4>' . __( 'Advanced Communicator Silver', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+	echo '<p>' . esc_html__( 'Complete 2 advanced manuals', 'rsvpmaker-for-toastmasters' ) . ': ' . $done . '</p>';
+	echo '<h4>' . esc_html__( 'Advanced Communicator Silver', 'rsvpmaker-for-toastmasters' ) . '</h4>';
 	$done = ( $advanced_completed >= 4 ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : (int) $advanced_completed;
-	echo '<p>' . __( 'Complete 2 more advanced manuals (total 4)', 'rsvpmaker-for-toastmasters' ) . ': ' . $done . '</p>';
-	echo '<p>' . __( 'Deliver 2 educational presentations', 'rsvpmaker-for-toastmasters' ) . '</p>';
+	echo '<p>' . esc_html__( 'Complete 2 more advanced manuals (total 4)', 'rsvpmaker-for-toastmasters' ) . ': ' . $done . '</p>';
+	echo '<p>' . esc_html__( 'Deliver 2 educational presentations', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	echo '<blockquote>';
 	$ms = array(
-		'BETTER SPEAKER SERIES'  => __( 'BETTER SPEAKER SERIES', 'rsvpmaker-for-toastmasters' ),
-		'SUCCESSFUL CLUB SERIES' => __( 'SUCCESSFUL CLUB SERIES', 'rsvpmaker-for-toastmasters' ),
+		'BETTER SPEAKER SERIES'  => esc_html__( 'BETTER SPEAKER SERIES', 'rsvpmaker-for-toastmasters' ),
+		'SUCCESSFUL CLUB SERIES' => esc_html__( 'SUCCESSFUL CLUB SERIES', 'rsvpmaker-for-toastmasters' ),
 	);
 	foreach ( $ms as $manual => $display ) {
 		if ( empty( $counts[ $manual ] ) ) {
@@ -1897,12 +1897,12 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 			$project_array = $counts[ $project ];
 			foreach ( $project_array as $project_row ) {
 				$t = (int) $project_row['date'];
-				printf( '<li>%s - %s</li>', $project_row['title'], rsvpmaker_date( 'F jS, Y', $t ) );
+				printf( '<li>%s - %s</li>', esc_html( $project_row['title'] ), esc_html( rsvpmaker_date( 'F jS, Y', $t ) ) );
 			}
 			echo '</ul>';
 		}
 	}
-	echo '<p>' . __( 'Note: Successful Club series projects can also be applied to Advanced Leader Bronze (but same the project cannot be counted twice)', 'rsvpmaker-for-toastmasters' ) . '</p>';
+	echo '<p>' . esc_html__( 'Note: Successful Club series projects can also be applied to Advanced Leader Bronze (but same the project cannot be counted twice)', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	echo '</blockquote>';
 	foreach ( $advanced_projects as $key => $project ) {
 		if ( strpos( $key, 'CS' ) ) {
@@ -1911,9 +1911,9 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 			printf( '<p>%s: %s</p>', $project, $done );
 		}
 	}
-	echo '<h4>' . __( 'Advanced Communicator Gold', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+	echo '<h4>' . esc_html__( 'Advanced Communicator Gold', 'rsvpmaker-for-toastmasters' ) . '</h4>';
 	$done = ( $advanced_completed >= 6 ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : (int) $advanced_completed;
-	echo '<p>' . __( 'Complete 2 more advanced manuals (6 total)', 'rsvpmaker-for-toastmasters' ) . ': ' . $done . '</p>';
+	echo '<p>' . esc_html__( 'Complete 2 more advanced manuals (6 total)', 'rsvpmaker-for-toastmasters' ) . ': ' . $done . '</p>';
 	foreach ( $advanced_projects as $key => $project ) {
 		if ( strpos( $key, 'CG' ) ) {
 			$plus = '';// (current_user_can('edit_member_stats')) ? wp4t_increment_stat_button($user_id,$key) : '';
@@ -1921,12 +1921,12 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 			printf( '<p>%s: %s</p>', $project, $done );
 		}
 	}
-	echo '<h4>' . __( 'Advanced Leader Bronze', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-	echo '<p>' . __( 'Deliver 2 educational presentations', 'rsvpmaker-for-toastmasters' ) . '</p>';
+	echo '<h4>' . esc_html__( 'Advanced Leader Bronze', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+	echo '<p>' . esc_html__( 'Deliver 2 educational presentations', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	echo '<blockquote>';
 	$ms = array(
-		'SUCCESSFUL CLUB SERIES'       => __( 'SUCCESSFUL CLUB SERIES', 'rsvpmaker-for-toastmasters' ),
-		'LEADERSHIP EXCELLENCE SERIES' => __( 'LEADERSHIP EXCELLENCE SERIES', 'rsvpmaker-for-toastmasters' ),
+		'SUCCESSFUL CLUB SERIES'       => esc_html__( 'SUCCESSFUL CLUB SERIES', 'rsvpmaker-for-toastmasters' ),
+		'LEADERSHIP EXCELLENCE SERIES' => esc_html__( 'LEADERSHIP EXCELLENCE SERIES', 'rsvpmaker-for-toastmasters' ),
 	);
 	foreach ( $ms as $manual => $display ) {
 		if ( empty( $counts[ $manual ] ) ) {
@@ -1939,12 +1939,12 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 			$project_array = $counts[ $project ];
 			foreach ( $project_array as $project_row ) {
 				$t = (int) $project_row['date'];
-				printf( '<li>%s - %s</li>', $project_row['title'], rsvpmaker_date( 'F jS, Y', $t ) );
+				printf( '<li>%s - %s</li>', esc_html( $project_row['title'] ), esc_html( rsvpmaker_date( 'F jS, Y', $t ) ) );
 			}
 			echo '</ul>';
 		}
 	}
-	echo '<p>' . __( 'Note: Successful Club series projects can also be applied to Advanced Communicator Silver (but the same project cannot be counted twice)', 'rsvpmaker-for-toastmasters' ) . '</p>';
+	echo '<p>' . esc_html__( 'Note: Successful Club series projects can also be applied to Advanced Communicator Silver (but the same project cannot be counted twice)', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	echo '</blockquote>';
 	foreach ( $advanced_projects as $key => $project ) {
 		if ( strpos( $key, 'LB' ) ) {
@@ -1953,7 +1953,7 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 			printf( '<p>%s: %s</p>', $project, $done );
 		}
 	}
-	echo '<h4>' . __( 'Advanced Leader Silver', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+	echo '<h4>' . esc_html__( 'Advanced Leader Silver', 'rsvpmaker-for-toastmasters' ) . '</h4>';
 	foreach ( $advanced_projects as $key => $project ) {
 		if ( strpos( $key, 'LS' ) ) {
 			$plus = ''; // (current_user_can('edit_member_stats')) ? wp4t_increment_stat_button($user_id,$key) : '';
@@ -2124,7 +2124,7 @@ function wp4t_is_requirement_met( $user_id, $choices, $goal, $echo = true, $role
 	}
 	if ( $score >= $goal ) {
 		if ( $echo ) {
-			echo '<div><span style="color: green; font-weight: bold">' . __( 'Goal Met!', 'rsvpmaker-for-toastmasters' ) . '</span>' . "</div>\n";
+			echo '<div><span style="color: green; font-weight: bold">' . esc_html__( 'Goal Met!', 'rsvpmaker-for-toastmasters' ) . '</span>' . "</div>\n";
 		}
 		return true;
 	} else {
@@ -2148,7 +2148,7 @@ width: 150px;
 ';
 	if ( ! isset( $_REQUEST['all'] ) ) {
 		$datefilter = strtotime( '3 months ago' );
-		printf( __( '<p><em>Filtered by default to show members active within the last 3 months (since %1$s) <a href="%2$s">(show all)</a></em></p>', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm/d/Y', $datefilter ), site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) . '&all=1' );
+		printf( esc_html__( '<p><em>Filtered by default to show members active within the last 3 months (since %1$s) <a href="%2$s">(show all)</a></em></p>', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm/d/Y', $datefilter ), site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) . '&all=1' );
 	}
 	$text = '';
 	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
@@ -2162,7 +2162,7 @@ width: 150px;
 		}
 		$ts = strtotime( wp4t_get_latest_visit( $userdata->ID ) );
 		if ( $ts ) {
-			$d = sprintf( '<br />' . __( 'Last attended', 'rsvpmaker-for-toastmasters' ) . ': %s', rsvpmaker_date( 'm/d/Y', $ts ) );
+			$d = sprintf( '<br />' . esc_html__( 'Last attended', 'rsvpmaker-for-toastmasters' ) . ': %s', rsvpmaker_date( 'm/d/Y', $ts ) );
 		} else {
 			$d = '';
 		}
@@ -2191,16 +2191,16 @@ width: 150px;
 			$table2 .= '<tr><td>' . $count . '</td>' . $project_gaps[ $user->ID ] . '</tr>';
 		}
 	}
-	echo '<table><tr><th>#</th><th class="name">Name</th><th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 1</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 2</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 3</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 4</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 5</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 6</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 7</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 8</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 9</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . " 10</th>
+	echo '<table><tr><th>#</th><th class="name">Name</th><th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 1</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 2</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 3</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 4</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 5</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 6</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 7</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 8</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 9</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . " 10</th>
 </tr>
 $table2
 </table>";
@@ -2215,14 +2215,14 @@ function wp4t_cl_progress( $userdata ) {
 	if ( empty( $project_gaps[ $userdata->ID ] ) ) {
 		$project_gaps[ $userdata->ID ] = '';
 	}
-	printf( '<h2 id="%d">%s %s</h2>', $userdata->ID, $userdata->first_name, $userdata->last_name );
-	$project_gaps[ $userdata->ID ] .= sprintf( '<td class="name"><a href="#%s">%s %s</a></td>', $userdata->ID, $userdata->first_name, $userdata->last_name );
+	printf( '<h2 id="%d">%s %s</h2>', $userdata->ID, esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
+	$project_gaps[ $userdata->ID ] .= sprintf( '<td class="name"><a href="#%s">%s %s</a></td>', $userdata->ID, esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 	$tmstats   = wp4t_get_tm_stats( $userdata->ID );
 	$myroles   = $tmstats['count'];
 	$roledates = $tmstats['roledates'];
 	$completed = 0;
-	echo '<h3>' . __( 'PROJECT 1: Listening', 'rsvpmaker-for-toastmasters' ) . '<br />
-' . __( 'COMPLETE 3 OF 4', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+	echo '<h3>' . esc_html__( 'PROJECT 1: Listening', 'rsvpmaker-for-toastmasters' ) . '<br />
+' . esc_html__( 'COMPLETE 3 OF 4', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	$choices = array(
 		'Ah Counter',
 		'Grammarian',
@@ -2233,13 +2233,13 @@ function wp4t_cl_progress( $userdata ) {
 	$met     = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . __( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . __( 'Listening: 3 OF 4', 'rsvpmaker-for-toastmasters' ) . '</td>';
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . esc_html__( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . esc_html__( 'Listening: 3 OF 4', 'rsvpmaker-for-toastmasters' ) . '</td>';
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . sprintf( '</div><a href="#%s">%s</a></td>', $userdata->ID, __( 'Listening: 3 OF 4', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . sprintf( '</div><a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Listening: 3 OF 4', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 2: Critical Thinking', 'rsvpmaker-for-toastmasters' ) . '<br />
- ' . __( 'COMPLETE 2 OF 3', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+	echo '<h3>' . esc_html__( 'PROJECT 2: Critical Thinking', 'rsvpmaker-for-toastmasters' ) . '<br />
+ ' . esc_html__( 'COMPLETE 2 OF 3', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	$choices = array(
 		'Grammarian',
 		'General Evaluator',
@@ -2249,13 +2249,13 @@ function wp4t_cl_progress( $userdata ) {
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', __( 'Critical Thinking: 2 OF 3', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', esc_html__( 'Critical Thinking: 2 OF 3', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Critical Thinking: 2 OF 3', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Critical Thinking: 2 OF 3', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 3: Giving Feedback', 'rsvpmaker-for-toastmasters' ) . '<br />
-' . __( 'COMPLETE 3 OF 3', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+	echo '<h3>' . esc_html__( 'PROJECT 3: Giving Feedback', 'rsvpmaker-for-toastmasters' ) . '<br />
+' . esc_html__( 'COMPLETE 3 OF 3', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	$choices = array(
 		'Grammarian',
 		'General Evaluator',
@@ -2265,19 +2265,19 @@ function wp4t_cl_progress( $userdata ) {
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . __( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', __( 'Feedback: 3 OF 3', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . esc_html__( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', esc_html__( 'Feedback: 3 OF 3', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Feedback: 3 OF 3', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Feedback: 3 OF 3', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 4: Time Management', 'rsvpmaker-for-toastmasters' ) . '<br />
-  ' . __( 'COMPLETE TIMER', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+	echo '<h3>' . esc_html__( 'PROJECT 4: Time Management', 'rsvpmaker-for-toastmasters' ) . '<br />
+  ' . esc_html__( 'COMPLETE TIMER', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	$choices = array(
 		'Timer',
 	);
 	$goal = 1;
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
-	echo '<h3>+1 ' . __( 'Other', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+	echo '<h3>+1 ' . esc_html__( 'Other', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	$choices = array(
 		'Grammarian',
 		'Speaker',
@@ -2289,16 +2289,16 @@ function wp4t_cl_progress( $userdata ) {
 	if ( $met && $met2 ) {
 		$completed++;
 		echo '<h4 style="color: green;">Project Complete</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', __( 'Timer + One Other', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', esc_html__( 'Timer + One Other', 'rsvpmaker-for-toastmasters' ) );
 	} elseif ( $met ) {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">' . __( 'Goal 1', 'rsvpmaker-for-toastmasters' ) . '</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'DONE Timer TO DO + One Other', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">' . esc_html__( 'Goal 1', 'rsvpmaker-for-toastmasters' ) . '</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'DONE Timer TO DO + One Other', 'rsvpmaker-for-toastmasters' ) );
 	} elseif ( $met2 ) {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">' . __( 'Goal 2', 'rsvpmaker-for-toastmasters' ) . '</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'TO DO Timer DONE + One Other', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">' . esc_html__( 'Goal 2', 'rsvpmaker-for-toastmasters' ) . '</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'TO DO Timer DONE + One Other', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Timer + One Other', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Timer + One Other', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 5: Planning and Implementation', 'rsvpmaker-for-toastmasters' ) . '<br />
-  ' . __( 'COMPLETE 3 OF 4', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+	echo '<h3>' . esc_html__( 'PROJECT 5: Planning and Implementation', 'rsvpmaker-for-toastmasters' ) . '<br />
+  ' . esc_html__( 'COMPLETE 3 OF 4', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	$choices = array(
 		'Speaker',
 		'Topics Master',
@@ -2309,13 +2309,13 @@ function wp4t_cl_progress( $userdata ) {
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', __( 'Planning & Implementation: 3 OF 4', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', esc_html__( 'Planning & Implementation: 3 OF 4', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Planning & Implementation: 3 OF 4', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Planning & Implementation: 3 OF 4', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 6: Organization and Delegation', 'rsvpmaker-for-toastmasters' ) . '<br />
-  ' . __( 'COMPLETE 1 OF 6', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+	echo '<h3>' . esc_html__( 'PROJECT 6: Organization and Delegation', 'rsvpmaker-for-toastmasters' ) . '<br />
+  ' . esc_html__( 'COMPLETE 1 OF 6', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	$choices = array(
 		'Help Organize a Club Speech Contest',
 		'Help Organize a Club Special Event',
@@ -2328,13 +2328,13 @@ function wp4t_cl_progress( $userdata ) {
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . __( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', __( 'Organization & Delegation: 1 of 6', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . esc_html__( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', esc_html__( 'Organization & Delegation: 1 of 6', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">TO DO</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Organization & Delegation: 1 of 6', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">TO DO</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Organization & Delegation: 1 of 6', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 7: Facilitation', 'rsvpmaker-for-toastmasters' ) . '<br />
-  ' . __( 'COMPLETE 2 OF 4', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+	echo '<h3>' . esc_html__( 'PROJECT 7: Facilitation', 'rsvpmaker-for-toastmasters' ) . '<br />
+  ' . esc_html__( 'COMPLETE 2 OF 4', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	$choices = array(
 		'Befriend a Guest',
 		'General Evaluator',
@@ -2345,20 +2345,20 @@ function wp4t_cl_progress( $userdata ) {
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . __( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', __( 'Facilitation: 2 OF 4', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . esc_html__( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', esc_html__( 'Facilitation: 2 OF 4', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">TO DO</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Facilitation: 2 of 4', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">TO DO</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Facilitation: 2 of 4', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 8: Motivation', 'rsvpmaker-for-toastmasters' ) . '<br />
-  ' . __( 'COMPLETE 1 CHAIR', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+	echo '<h3>' . esc_html__( 'PROJECT 8: Motivation', 'rsvpmaker-for-toastmasters' ) . '<br />
+  ' . esc_html__( 'COMPLETE 1 CHAIR', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	$choices = array(
 		'Membership Campaign Chair',
 		'Club Speech Contest Chair',
 	);
 	$goal = 1;
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
-	echo '<h3> +2 ' . __( 'OTHERS', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+	echo '<h3> +2 ' . esc_html__( 'OTHERS', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	$choices = array(
 		'Evaluator',
 		'General Evaluator',
@@ -2369,17 +2369,17 @@ function wp4t_cl_progress( $userdata ) {
 	$met2 = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met && $met2 ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . __( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', __( 'Motivation: Chair + 1 Other', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">' . esc_html__( 'Done!', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '%s</td>', esc_html__( 'Motivation: Chair + 1 Other', 'rsvpmaker-for-toastmasters' ) );
 	} elseif ( $met ) {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">' . __( 'Goal 1', 'rsvpmaker-for-toastmasters' ) . '</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'DONE Chair TO DO + One Other', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">' . esc_html__( 'Goal 1', 'rsvpmaker-for-toastmasters' ) . '</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'DONE Chair TO DO + One Other', 'rsvpmaker-for-toastmasters' ) );
 	} elseif ( $met2 ) {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">Goal 2</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'TO DO Chair DONE + One Other', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div width="width: 100%; border: thin solid red; font-weight: bold;"><div style="width: 50%; background-color: red; color: #fff;">Goal 2</div></div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'TO DO Chair DONE + One Other', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Motivation: Chair + 1 Other', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Motivation: Chair + 1 Other', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 9: Mentoring', 'rsvpmaker-for-toastmasters' ) . '<br />
-  ' . __( 'COMPLETE 1 OF 3', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
+	echo '<h3>' . esc_html__( 'PROJECT 9: Mentoring', 'rsvpmaker-for-toastmasters' ) . '<br />
+  ' . esc_html__( 'COMPLETE 1 OF 3', 'rsvpmaker-for-toastmasters' ) . "</h3>\n";
 	$choices = array(
 		'Mentor for a New Member',
 		'Mentor for an Existing Member',
@@ -2389,20 +2389,20 @@ function wp4t_cl_progress( $userdata ) {
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', __( 'Mentoring: 1 of 3', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', esc_html__( 'Mentoring: 1 of 3', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Mentoring: 1 of 3', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Mentoring: 1 of 3', 'rsvpmaker-for-toastmasters' ) );
 	}
-	echo '<h3>' . __( 'PROJECT 10: Team Building', 'rsvpmaker-for-toastmasters' ) . '<br />
-  ' . __( 'COMPLETE TOASTMASTER + GENERAL EVALUATOR', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+	echo '<h3>' . esc_html__( 'PROJECT 10: Team Building', 'rsvpmaker-for-toastmasters' ) . '<br />
+  ' . esc_html__( 'COMPLETE TOASTMASTER + GENERAL EVALUATOR', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	$choices = array(
 		'Toastmaster of the Day',
 		'General Evaluator',
 	);
 	$goal = 2;
 	$met  = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
-	echo '<h3>' . __( 'OR 1 OF THE FOLLOWING', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+	echo '<h3>' . esc_html__( 'OR 1 OF THE FOLLOWING', 'rsvpmaker-for-toastmasters' ) . '</h3>';
 	$choices = array(
 		'Membership Campaign Chair',
 		'Club PR Campaign Chair',
@@ -2415,10 +2415,10 @@ function wp4t_cl_progress( $userdata ) {
 	$met2 = wp4t_is_requirement_met( $userdata->ID, $choices, $goal, true, $roledates );
 	if ( $met || $met2 ) {
 		$completed++;
-		echo '<h4 style="color: green;">' . __( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', __( 'Team Building', 'rsvpmaker-for-toastmasters' ) );
+		echo '<h4 style="color: green;">' . esc_html__( 'Project Complete', 'rsvpmaker-for-toastmasters' ) . '</h4>';
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; background-color: red; color: #fff; font-weight: bold;">Done!</div>' . sprintf( '%s</td>', esc_html__( 'Team Building', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . __( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, __( 'Team Building', 'rsvpmaker-for-toastmasters' ) );
+		$project_gaps[ $userdata->ID ] .= '<td class="project"><div style="width: 100%; border: thin solid red; font-weight: bold;">' . esc_html__( 'TO DO', 'rsvpmaker-for-toastmasters' ) . '</div>' . sprintf( '<a href="#%s">%s</a></td>', $userdata->ID, esc_html__( 'Team Building', 'rsvpmaker-for-toastmasters' ) );
 	}
 	return $completed;
 }
@@ -2455,7 +2455,7 @@ function wp4t_last_filled_role( $user_id, $role ) {
 	if ( $held ) {
 		$result = array(
 			'index' => date( 'Y-m-d', strtotime( $held ) ),
-			'text'  => '<br />' . __( 'Last held role', 'rsvpmaker-for-toastmasters' ) . ': ' . $held,
+			'text'  => '<br />' . esc_html__( 'Last held role', 'rsvpmaker-for-toastmasters' ) . ': ' . $held,
 		);
 	} else {
 		$result = array(
@@ -2466,7 +2466,7 @@ function wp4t_last_filled_role( $user_id, $role ) {
 	return $result;
 }
 function toastmasters_mentors() {
-	$hook = wp4t_tm_admin_page_top( __( 'Mentors', 'rsvpmaker-for-toastmasters' ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'Mentors', 'rsvpmaker-for-toastmasters' ) );
 	if ( isset( $_POST['mentor'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		foreach ( $_POST['mentor'] as $user_id => $mentor ) {
 			if ( ! empty( $mentor ) ) {
@@ -2474,13 +2474,13 @@ function toastmasters_mentors() {
 			}
 		}
 		echo '<div id="message" class="updated">
-		<p><strong>' . __( 'Mentor list updated', 'rsvpmaker-for-toastmasters' ) . '</strong></p>
+		<p><strong>' . esc_html__( 'Mentor list updated', 'rsvpmaker-for-toastmasters' ) . '</strong></p>
 	</div>';
 	}
 	if ( isset( $_REQUEST['edit'] ) ) {
-		printf( '<h2><a class="add-new-h2" href="%s">%s</a></h2>', admin_url( 'admin.php?page=toastmasters_mentors' ), __( 'Return to Report', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<h2><a class="add-new-h2" href="%s">%s</a></h2>', esc_url( admin_url( 'admin.php?page=toastmasters_mentors' ) ), esc_html__( 'Return to Report', 'rsvpmaker-for-toastmasters' ) );
 	} else {
-		printf( '<h2><a class="add-new-h2" href="%s">%s</a></h2>', admin_url( 'admin.php?page=toastmasters_mentors&edit=1' ), __( 'Edit', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<h2><a class="add-new-h2" href="%s">%s</a></h2>', esc_url( admin_url( 'admin.php?page=toastmasters_mentors&edit=1' ) ), esc_html__( 'Edit', 'rsvpmaker-for-toastmasters' ) );
 	}
 	echo '<p>Mentor: Mentee(s)</p>';
 	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
@@ -2503,27 +2503,27 @@ function toastmasters_mentors() {
 	}
 	ksort( $members );
 	if ( isset( $_REQUEST['edit'] ) && current_user_can( 'edit_others_rsvpmakers' ) ) {
-		printf( '<form action="%s" method="post">', admin_url( 'admin.php?page=toastmasters_mentors&edit=1' ) );
+		printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_mentors&edit=1' ) ) );
 	}
 	foreach ( $members as $userdata ) {
 		if ( isset( $_REQUEST['edit'] ) && current_user_can( 'edit_others_rsvpmakers' ) ) {
-			printf( '<p>%s %s: <input type="text" name="mentor[%d]" value="%s" /></p>', $userdata->first_name, $userdata->last_name, $userdata->ID, $userdata->mentor );
+			printf( '<p>%s %s: <input type="text" name="mentor[%d]" value="%s" /></p>', esc_html( $userdata->first_name ), esc_html( $userdata->last_name ), $userdata->ID, esc_attr( $userdata->mentor ) );
 		} else {
-			printf( '<p>%s %s: %s</p>', $userdata->first_name, $userdata->last_name, $userdata->mentor );
+			printf( '<p>%s %s: %s</p>', esc_html( $userdata->first_name ), esc_html( $userdata->last_name ), esc_html( $userdata->mentor ) );
 		}
 	}
 	if ( isset( $_REQUEST['edit'] ) && current_user_can( 'edit_others_rsvpmakers' ) ) {
 		rsvpmaker_nonce();
-		echo '<button>' . __( 'Save', 'rsvpmaker-for-toastmasters' ) . '</button></form>';
+		echo '<button>' . esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) . '</button></form>';
 	}
 	wp4t_tm_admin_page_bottom( $hook );
 }
 function toastmasters_edit_stats() {
-	$hook = wp4t_tm_admin_page_top( __( 'Edit Member Stats', 'rsvpmaker-for-toastmasters' ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'Edit Member Stats', 'rsvpmaker-for-toastmasters' ) );
 	global $wpdb;
 	global $toast_roles;
 	global $competent_leader;
-	$tasks = '<option value="">' . __( 'Choose a Project', 'rsvpmaker-for-toastmasters' ) . '</option>';
+	$tasks = '<option value="">' . esc_html__( 'Choose a Project', 'rsvpmaker-for-toastmasters' ) . '</option>';
 	foreach ( $competent_leader as $task ) {
 		$tasks .= sprintf( '<option value="%s">%s</option>', $task, $task );
 	}
@@ -2542,7 +2542,7 @@ th.role {
 }
 </style>
 	<?php
-	echo '<div class="wrap"><h2>' . __( 'Edit Member Stats', 'rsvpmaker-for-toastmasters' ) . '</h2>';
+	echo '<div class="wrap"><h2>' . esc_html__( 'Edit Member Stats', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	if ( isset( $_POST['newstat'] ) && $_POST['newstat'] && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		$wpdb->show_errors();
 		foreach ( $_POST['newstat'] as $user_id => $newroles ) {
@@ -2579,7 +2579,7 @@ th.role {
 			__( 'Member stats updated', 'rsvpmaker-for-toastmasters' )
 		);
 	}
-	printf( '<form action="%s" method="post">', admin_url( 'admin.php?page=toastmasters_edit_stats' ) );
+	printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_edit_stats' ) ) );
 	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
 	foreach ( $blogusers as $user ) {
 		$userdata = get_userdata( $user->ID );
@@ -2590,7 +2590,7 @@ th.role {
 		$members[ $index ]      = $userdata;
 		$achievements[ $index ] = wp4t_awesome_get_stats( $userdata->ID );
 	}
-	$l = '<table class="wp-list-table widefat fixed posts" ><tr><th  class="role">' . __( 'COMPETENT COMMUNICATION', 'rsvpmaker-for-toastmasters' ) . '</th>';
+	$l = '<table class="wp-list-table widefat fixed posts" ><tr><th  class="role">' . esc_html__( 'COMPETENT COMMUNICATION', 'rsvpmaker-for-toastmasters' ) . '</th>';
 	foreach ( $toast_roles as $role ) {
 		if ( $role == 'Topics Master' ) {
 			$role = 'TT Master';
@@ -2602,7 +2602,7 @@ th.role {
 	$ed = '';
 	foreach ( $members as $index => $userdata ) {
 		$myroles = $achievements[ $index ];
-		printf( '<h3 id="%d">%s %s - <a href="%s">' . __( 'View', 'rsvpmaker-for-toastmasters' ) . '</a></h3>', intval($userdata->ID), esc_html($userdata->first_name), esc_html($userdata->last_name), admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' ) . intval($userdata->ID) );
+		printf( '<h3 id="%d">%s %s - <a href="%s">' . esc_html__( 'View', 'rsvpmaker-for-toastmasters' ) . '</a></h3>', intval($userdata->ID), esc_html($userdata->first_name), esc_html($userdata->last_name), esc_url( admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' ) . intval($userdata->ID) ) );
 		echo $l;
 		echo '<tr><td>';
 			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', intval($userdata->ID), 'COMPETENT COMMUNICATION', $myroles['COMPETENT COMMUNICATION'] );
@@ -2632,12 +2632,12 @@ th.role {
 			echo '</p>';
 		}
 				printf(
-					'<p><b>' . __( 'Additonal Competent Leader Credits for', 'rsvpmaker-for-toastmasters' ) . ' %s %s</b></p>
+					'<p><b>' . esc_html__( 'Additonal Competent Leader Credits for', 'rsvpmaker-for-toastmasters' ) . ' %s %s</b></p>
 				<p><select name="editcl[%d][]">%s</select><select name="editcl[%d][]">%s</select></p>
 				<p><select name="editcl[%d][]">%s</select><select name="editcl[%d][]">%s</select></p>
 				',
-					$userdata->first_name,
-					$userdata->last_name,
+					esc_html( $userdata->first_name ),
+					esc_html( $userdata->last_name ),
 					$userdata->ID,
 					$tasks,
 					$userdata->ID,
@@ -2652,18 +2652,18 @@ th.role {
 	wp4t_tm_admin_page_bottom( $hook );
 }
 function wp4t_import_fth() {
-	$hook = wp4t_tm_admin_page_top( __( 'Import Free Toast Host Data', 'rsvpmaker-for-toastmasters' ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'Import Free Toast Host Data', 'rsvpmaker-for-toastmasters' ) );
 	?>
 	<?php
 	global $wpdb;
 	global $toast_roles;
-	$action = admin_url( 'admin.php?page=wp4t_import_fth' );
+	$action = esc_url( admin_url( 'admin.php?page=wp4t_import_fth' ) );
 	if ( isset( $_POST['speeches'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		$fth_roles = array();
 		?>
 <form action="<?php echo esc_attr($action); ?>" method="post">
 		<?php
-		echo '<h3>' . __( 'Match Users', 'rsvpmaker-for-toastmasters' ) . '</h3><p>' . __( 'Either match with a WordPress user or leave blank (Match?) if there is no match, as with a former member.', 'rsvpmaker-for-toastmasters' ) . '</p>';
+		echo '<h3>' . esc_html__( 'Match Users', 'rsvpmaker-for-toastmasters' ) . '</h3><p>' . esc_html__( 'Either match with a WordPress user or leave blank (Match?) if there is no match, as with a former member.', 'rsvpmaker-for-toastmasters' ) . '</p>';
 		$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
 		foreach ( $blogusers as $user ) {
 			$userdata = get_userdata( $user->ID );
@@ -2746,19 +2746,19 @@ function wp4t_import_fth() {
 		foreach ( $fth_roles as $role ) {
 			$options = '<option value="">Match?</option>';
 			foreach ( $toast_roles as $tracked ) {
-				$s = ( $role == $tracked ) ? ' selected="selected" ' : '';
+				$s = selected( $role == $tracked, true, false );
 				if ( ( $role == 'Toastmaster' ) && ( $tracked == 'Toastmaster of the Day' ) ) {
-					$s = ' selected="selected" ';
+					$s = selected( true, true, false );
 				}
 				if ( ( $role == 'Topic Master' ) && ( $tracked == 'Topics Master' ) ) {
-					$s = ' selected="selected" ';
+					$s = selected( true, true, false );
 				}
 				if ( ( $role == 'Table Topics Contestant' ) && ( $tracked == 'Table Topics' ) ) {
-					$s = ' selected="selected" ';
+					$s = selected( true, true, false );
 				}
-				$options .= sprintf( '<option value="%s" %s> %s</option>', $tracked, $s, $tracked );
+				$options .= sprintf( '<option value="%s" %s> %s</option>', esc_attr( $tracked ), $s, esc_html( $tracked ) );
 			}
-			printf( '<p><select name="rolelist[%s]">%s</select> = %s</p>', $role, $options, $role );
+			printf( '<p><select name="rolelist[%s]">%s</select> = %s</p>', esc_attr( $role ), $options, esc_html( $role ) );
 		}
 		echo '<h3>Speech Projects</h3>';
 		$project_options = get_toast_speech_options();
@@ -2771,7 +2771,7 @@ function wp4t_import_fth() {
 				$project     = $speech['project'][ $nameindex ][ $i ];
 				$title       = $speech['title'][ $nameindex ][ $i ];
 				printf(
-					'<p>' . __( 'Member', 'rsvpmaker-for-toastmasters' ) . ': %s ' . __( 'Date', 'rsvpmaker-for-toastmasters' ) . ': <input type="text" name="speechdate[%s][]" value="%s"> <br />' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ': <select name="project[%s][%s]"><option value="%s">%s</option>%s</select>
+					'<p>' . esc_html__( 'Member', 'rsvpmaker-for-toastmasters' ) . ': %s ' . esc_html__( 'Date', 'rsvpmaker-for-toastmasters' ) . ': <input type="text" name="speechdate[%s][]" value="%s"> <br />' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ': <select name="project[%s][%s]"><option value="%s">%s</option>%s</select>
 			<br />Title: <input type="text" name="title[%s][%s]" value="%s"></p>',
 					$name,
 					$nameindex,
@@ -2788,13 +2788,13 @@ function wp4t_import_fth() {
 			}
 		}
 		printf( '<input type="hidden" name="dates" value="%s" />', implode( ',', $dates ) );
-		submit_button( __( 'Import Records (step 2)', 'rsvpmaker-for-toastmasters' ), 'primary' );
+		submit_button( esc_html__( 'Import Records (step 2)', 'rsvpmaker-for-toastmasters' ), 'primary' );
 		rsvpmaker_nonce();
 		?>
 </form>
 		<?php
 	} elseif ( isset( $_POST['dates'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
-		printf( '<h3>' . __( 'Recording data. Verify by checking', 'rsvpmaker-for-toastmasters' ) . ' <a href="%s">' . __( 'Toastmaster Reports', 'rsvpmaker-for-toastmasters' ) . '</a>.</h3>', admin_url( 'admin.php?page=toastmasters_reports' ) );
+		printf( '<h3>' . esc_html__( 'Recording data. Verify by checking', 'rsvpmaker-for-toastmasters' ) . ' <a href="%s">' . esc_html__( 'Toastmaster Reports', 'rsvpmaker-for-toastmasters' ) . '</a>.</h3>', admin_url( 'admin.php?page=toastmasters_reports' ) );
 		foreach ( $_POST['user'] as $nameindex => $id ) {
 			if ( $id ) {
 				$nameindex = sanitize_text_field($nameindex);
@@ -2810,9 +2810,9 @@ function wp4t_import_fth() {
 			}
 			$sqldate = date( 'Y-m-d H:i:s', $t );
 			$p       = array(
-				'post_title'   => __( 'Historical Data', 'rsvpmaker-for-toastmasters' ),
+				'post_title'   => esc_html__( 'Historical Data', 'rsvpmaker-for-toastmasters' ),
 				'post_type'    => 'historical-toastmsters-data',
-				'post_content' => __( 'used to track events imported from Free Toast Host. Do not delete.', 'rsvpmaker-for-toastmasters' ),
+				'post_content' => esc_html__( 'used to track events imported from Free Toast Host. Do not delete.', 'rsvpmaker-for-toastmasters' ),
 				'post_status'  => 'publish',
 			);
 			$post_id = wp_insert_post( $p );
@@ -2856,13 +2856,13 @@ function wp4t_import_fth() {
 	} else { // step 1 form
 		?>
 <form action="<?php echo esc_attr($action); ?>" method="post">
-<h3><?php _e( 'Paste in the contents of', 'rsvpmaker-for-toastmasters' ); ?> ...</h3>
-		<?php _e( 'Member Speech Historical Report', 'rsvpmaker-for-toastmasters' ); ?>:<br />
+<h3><?php esc_html_e( 'Paste in the contents of', 'rsvpmaker-for-toastmasters' ); ?> ...</h3>
+		<?php esc_html_e( 'Member Speech Historical Report', 'rsvpmaker-for-toastmasters' ); ?>:<br />
 <textarea name="speeches" cols="100" rows="10"></textarea>
 <br />
-		<?php _e( 'Member Role Historical Report', 'rsvpmaker-for-toastmasters' ); ?>:<br />
+		<?php esc_html_e( 'Member Role Historical Report', 'rsvpmaker-for-toastmasters' ); ?>:<br />
 <textarea name="stats" cols="100" rows="10"></textarea>
-		<?php submit_button( __( 'Import Records (step 1)', 'rsvpmaker-for-toastmasters' ), 'primary' ); ?>
+		<?php submit_button( esc_html__( 'Import Records (step 1)', 'rsvpmaker-for-toastmasters' ), 'primary' ); ?>
 		<?php rsvpmaker_nonce(); ?>
 </form>
 <div style="max-width: 605px;">
@@ -2887,7 +2887,7 @@ function wp4t_import_fth() {
 	}
 }
 function toastmasters_activity_log() {
-	$hook = wp4t_tm_admin_page_top( __( 'Activity Log', 'rsvpmaker-for-toastmasters' ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'Activity Log', 'rsvpmaker-for-toastmasters' ) );
 	global $wpdb;
 	$log = '';
 	if ( isset( $_REQUEST['filter'] ) ) {
@@ -2903,8 +2903,8 @@ function toastmasters_activity_log() {
 		$output .= '<p>' . $row->meta_value . '</p>';
 	}
 	?>
-<p><em><?php _e( 'Optionally, you can filter by the name of a member or by a keyword such as "edited" or "withdrawn."', 'rsvpmaker-for-toastmasters' ); ?></em></p>
-<form method="get" action="<?php echo admin_url( 'admin.php' ); ?>">
+<p><em><?php esc_html_e( 'Optionally, you can filter by the name of a member or by a keyword such as "edited" or "withdrawn."', 'rsvpmaker-for-toastmasters' ); ?></em></p>
+<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
 <input type="hidden" name="page" value="toastmasters_activity_log" />
 <input type="text" name="filter" value="
 	<?php
@@ -2957,7 +2957,7 @@ th.role {
 		print_r( $pure_count );
 		echo '</pre>';
 	}
-	printf( '<h2>%s %s</h2>', $userdata->first_name, $userdata->last_name );
+	printf( '<h2>%s %s</h2>', esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 	echo '<h3>Competent Communication</h3>';
 	$count = isset( $myroles['COMPETENT COMMUNICATION'] ) ? $myroles['COMPETENT COMMUNICATION'] : 0;
 	while ( $count > 10 ) {
@@ -2983,20 +2983,20 @@ margin-top: 15px;
 width: 95%;
 }
 </style>
-<table><tr><th>#</th><th class="name">Name</th><th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 1</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 2</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 3</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 4</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 5</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 6</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 7</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 8</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 9</th>
-<th class="project">' . __( 'Project', 'rsvpmaker-for-toastmasters' ) . " 10</th>
+<table><tr><th>#</th><th class="name">Name</th><th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 1</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 2</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 3</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 4</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 5</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 6</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 7</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 8</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 9</th>
+<th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . " 10</th>
 </tr>
 $table2
 </table>";
-	$l = '<h3>Role Statistics</h3><table><tr><th  class="role">' . __( 'COMPETENT COMMUNICATION', 'rsvpmaker-for-toastmasters' ) . '</th>';
+	$l = '<h3>Role Statistics</h3><table><tr><th  class="role">' . esc_html__( 'COMPETENT COMMUNICATION', 'rsvpmaker-for-toastmasters' ) . '</th>';
 	foreach ( $toast_roles as $role ) {
 		if ( $role == 'Topics Master' ) {
 			$role = 'TT Master';
@@ -3015,9 +3015,9 @@ $table2
 		echo '</td>';
 		foreach ( $toast_roles as $role ) {
 				echo '<td>';
-				printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', $userdata->ID, $role, $myroles[ $role ] );
+				printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', $userdata->ID, esc_attr( $role ), $myroles[ $role ] );
 			if ( $myroles[ $role ] ) {
-				printf( '<input type="hidden" name="oldstat[%d][%s]" value="%d" size="2" />', $userdata->ID, $role, $myroles[ $role ] );
+				printf( '<input type="hidden" name="oldstat[%d][%s]" value="%d" size="2" />', $userdata->ID, esc_attr( $role ), $myroles[ $role ] );
 			}
 				echo '</td>';
 		}
@@ -3037,7 +3037,7 @@ $table2
 			echo '</p>';
 		}
 				printf(
-					'<p><b>' . __( 'Additonal Competent Leader Credits for', 'rsvpmaker-for-toastmasters' ) . ' %s %s</b></p>
+					'<p><b>' . esc_html__( 'Additonal Competent Leader Credits for', 'rsvpmaker-for-toastmasters' ) . ' %s %s</b></p>
 				<p><select name="editcl[%d][]">%s</select><select name="editcl[%d][]">%s</select></p>
 				<p><select name="editcl[%d][]">%s</select><select name="editcl[%d][]">%s</select></p>
 				',
@@ -3052,16 +3052,16 @@ $table2
 					$userdata->ID,
 					$tasks
 				);
-			echo '<p><b>' . __( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</b></p>';
+			echo '<p><b>' . esc_html__( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</b></p>';
 			$manuals = wp4t_get_manuals_array();
 		foreach ( $manuals as $role => $manual_text ) {
 			if ( ( $role == 'COMPETENT COMMUNICATION' ) || strpos( $role, 'Non Manual Speech' ) ) {
 				continue;
 			}
 			echo '<p>';
-			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" /> %s', $userdata->ID, $role, $myroles[ $role ], $role );
+			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" /> %s', $userdata->ID, esc_attr( $role ), $myroles[ $role ], esc_html( $role ) );
 			if ( $myroles[ $role ] ) {
-				printf( '<input type="hidden" name="oldstat[%d][%s]" value="%d" size="2" />', $userdata->ID, $role, $myroles[ $role ] );
+				printf( '<input type="hidden" name="oldstat[%d][%s]" value="%d" size="2" />', $userdata->ID, esc_attr( $role ), $myroles[ $role ] );
 			}
 			echo '</p>';
 		}
@@ -3092,7 +3092,7 @@ $table2
 				$adv .= sprintf( '<p>%s %s</p>', $role, $myroles[ $role ] );
 		}
 		if ( ! empty( $adv ) ) {
-				echo '<h3>' . __( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</h3>' . $adv;
+				echo '<h3>' . esc_html__( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</h3>' . $adv;
 		}
 	}
 	echo '<h3>Competent Leader Detail</h3>';
@@ -3102,9 +3102,9 @@ $table2
 function wp4t_speeches_by_manual( $user_id ) {
 	ob_start();
 	if ( ! $user_id ) {
-		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', admin_url( 'admin.php' ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, __( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
-		echo '<button>' . __( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
+		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', esc_url( admin_url( 'admin.php' ) ) );
+		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="speeches">';
 		rsvpmaker_nonce();
 		echo '</form>';
@@ -3137,13 +3137,13 @@ function wp4t_tm_sync_fields( $user ) {
 	return $user;
 }
 function wp4t_member_list() {
-	$hook = wp4t_tm_admin_page_top( __( 'Member List', 'rsvpmaker-for-toastmasters' ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'Member List', 'rsvpmaker-for-toastmasters' ) );
 	$q          = 'blog_id=' . get_current_blog_id();
 	$joinedslug = 'joined' . get_current_blog_id();
 	if ( isset( $_GET['new'] ) ) {
-		printf( '<div>Sorted to show new members first - <a href="%s">Sort alphabetically</a></div>', admin_url( 'admin.php?page=contacts_list' ) );
+		printf( '<div>Sorted to show new members first - <a href="%s">Sort alphabetically</a></div>', esc_url( admin_url( 'admin.php?page=contacts_list' ) ) );
 	} else {
-		printf( '<div><a href="%s">Sort newest to oldest</a></div>', admin_url( 'admin.php?page=contacts_list&new=1' ) );
+		printf( '<div><a href="%s">Sort newest to oldest</a></div>', esc_url( admin_url( 'admin.php?page=contacts_list&new=1' ) ) );
 	}
 	$missing = false;
 	$blogusers = get_users( $q );
@@ -3178,26 +3178,26 @@ function wp4t_member_list() {
 		{
 			continue;
 		}
-		$contactmethods['home_phone']   = __( 'Home Phone', 'rsvpmaker-for-toastmasters' );
-		$contactmethods['work_phone']   = __( 'Work Phone', 'rsvpmaker-for-toastmasters' );
-		$contactmethods['mobile_phone'] = __( 'Mobile Phone', 'rsvpmaker-for-toastmasters' );
-		$contactmethods['user_email']   = __( 'Email', 'rsvpmaker-for-toastmasters' );
+		$contactmethods['home_phone']   = esc_html__( 'Home Phone', 'rsvpmaker-for-toastmasters' );
+		$contactmethods['work_phone']   = esc_html__( 'Work Phone', 'rsvpmaker-for-toastmasters' );
+		$contactmethods['mobile_phone'] = esc_html__( 'Mobile Phone', 'rsvpmaker-for-toastmasters' );
+		$contactmethods['user_email']   = esc_html__( 'Email', 'rsvpmaker-for-toastmasters' );
 		foreach ( $contactmethods as $name => $value ) {
 			if ( strpos( $name, 'phone' ) && ! empty( $userdata->$name ) ) {
-				printf( "<div>%s: %s</div>\n", $value, $userdata->$name );
+				printf( "<div>%s: %s</div>\n", esc_html( $value ), esc_html( $userdata->$name ) );
 			}
 		}
-		printf( '<div>' . __( 'Email', 'rsvpmaker-for-toastmasters' ) . ': <a href="mailto:%s">%s</a></div>' . "\n", $userdata->user_email, $userdata->user_email );
+		printf( '<div>' . esc_html__( 'Email', 'rsvpmaker-for-toastmasters' ) . ': <a href="mailto:%s">%s</a></div>' . "\n", esc_attr( $userdata->user_email ), esc_html( $userdata->user_email ) );
 		$emails[] = $userdata->user_email;
 		$status = wp4t_get_member_status( $userdata->ID );
 		if ( ! empty( $status ) ) {
-			printf( '<div>' . __( 'Status', 'rsvpmaker-for-toastmasters' ) . ': %s</div>' . "\n", $status );
+			printf( '<div>' . esc_html__( 'Status', 'rsvpmaker-for-toastmasters' ) . ': %s</div>' . "\n", esc_html( $status ) );
 		}
 		if ( isset( $_GET['new'] ) ) {
 			if ( empty( $userdata->$joinedslug ) ) {
-				printf( '<div>Joined: %s</div>', $userdata->club_member_since );
+				printf( '<div>Joined: %s</div>', esc_html( $userdata->club_member_since ) );
 			} else {
-				printf( '<div>Joined: %s</div>', $userdata->$joinedslug );
+				printf( '<div>Joined: %s</div>', esc_html( $userdata->$joinedslug ) );
 			}
 		}
 	}
@@ -3218,7 +3218,7 @@ function wp4t_tm_welcome_screen_pages() {
 	);
 }
 function toastmasters_welcome() {
-	$hook = wp4t_tm_admin_page_top( __( 'Welcome to WordPress for Toastmasters', 'rsvpmaker-for-toastmasters' ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'Welcome to WordPress for Toastmasters', 'rsvpmaker-for-toastmasters' ) );
 	global $wpdb;
 	?>
 	<h2 class="rsvpmaker-nav-tab-wrapper nav-tab-wrapper">
@@ -3260,12 +3260,12 @@ function toastmasters_welcome() {
 		<?php
 	}
 	?>
-<p><a href="<?php echo admin_url( '?forget_welcome=1' ); ?>">Reset welcome screen</a></p>
+<p><a href="<?php echo esc_url( admin_url( '?forget_welcome=1' ) ); ?>">Reset welcome screen</a></p>
 	</section><!-- end #main -->
 	<section class="rsvpmaker"  id="TODO">
 	<p>New members should start by:</p>
 	<ul>
-	<li><a href="<?php echo admin_url( 'profile.php#user_login' ); ?>"><?php _e( 'Editing your member profile', 'rsvpmaker-for-toastmasters' ); ?></a> (you can also change your password on this screen)</li>
+	<li><a href="<?php echo esc_url( admin_url( 'profile.php#user_login' ) ); ?>"><?php esc_html_e( 'Editing your member profile', 'rsvpmaker-for-toastmasters' ); ?></a> (you can also change your password on this screen)</li>
 	<li>Signing up for roles at upcoming meetings.
 	<ul>
 	<?php
@@ -3273,9 +3273,9 @@ function toastmasters_welcome() {
 	if ( $results ) {
 		foreach ( $results as $index => $row ) {
 					$t         = (int)  $row->ts_start;
-					$title     = $row->post_title . ' ' . rsvpmaker_date( 'F jS', $t );
+					$title     = esc_html( $row->post_title . ' ' . rsvpmaker_date( 'F jS', $t ) );
 					$permalink = rsvpmaker_permalink_query( $row->ID );
-					printf( '<li><a href="%s">%s</a></li>', $permalink, $title );
+					printf( '<li><a href="%s">%s</a></li>', esc_url( $permalink ), $title );
 		}
 	} else {
 		echo '<li>No upcoming meetings posted</li>';
@@ -3317,7 +3317,7 @@ function wp4t_tm_welcome_screen_remove_menus() {
 }
 function toastmasters_support() {
 	global $current_user;
-	$hook = wp4t_tm_admin_page_top( __( 'About WordPress for Toastmasters', 'rsvpmaker-for-toastmasters' ) );
+	$hook = wp4t_tm_admin_page_top( esc_html__( 'About WordPress for Toastmasters', 'rsvpmaker-for-toastmasters' ) );
 	echo '<div style="background-color: #fff; padding: 5px;">';
 	show_wpt_promo();
 	?>
@@ -3532,7 +3532,7 @@ function toastmasters_dues() {
 		}
 	}
 	// Array of WP_User objects.
-	printf( '<form action="%s" method="post">', admin_url( 'admin.php?page=toastmasters_dues' ) );
+	printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_dues' ) ) );
 	$y = date( 'Y' );
 	$m = date( 'm' );
 	if ( $m > 10 ) {
@@ -3567,7 +3567,7 @@ function toastmasters_dues() {
 			}
 		}
 		if ( empty( $userdata->paid_until ) || ( time() > $userdata->paid_until ) ) {
-			printf( '<p><input type="checkbox" name="paid[]" value="%s" /> %s <input type="checkbox" name="isnew[%d]" value="1"> %s<br />%s %s (%s) <a href="mailto:%s">%s</a></p>', $user->ID, __( 'Dues', 'rsvpmaker-for-toastmasters' ), $user->ID, __( 'New Member Fee', 'rsvpmaker-for-toastmasters' ), $userdata->first_name, $userdata->last_name, $user->user_login, $user->user_email, $user->user_email );
+			printf( '<p><input type="checkbox" name="paid[]" value="%s" /> %s <input type="checkbox" name="isnew[%d]" value="1"> %s<br />%s %s (%s) <a href="mailto:%s">%s</a></p>', $user->ID, esc_html__( 'Dues', 'rsvpmaker-for-toastmasters' ), $user->ID, esc_html__( 'New Member Fee', 'rsvpmaker-for-toastmasters' ), $userdata->first_name, $userdata->last_name, $user->user_login, $user->user_email, $user->user_email );
 			if ( ! empty( $pay ) ) {
 				printf( '<p>Payment history: %s</p>', $pay );
 			}
@@ -3586,12 +3586,12 @@ function toastmasters_dues() {
 	rsvpmaker_nonce();
 	echo '</form>';
 	if ( ! empty( $unpaid_email ) ) {
-		printf( '<p><a href="mailto:%s">%s</a></p>', implode( ',', $unpaid_email ), __( 'Email all unpaid members', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<p><a href="mailto:%s">%s</a></p>', implode( ',', $unpaid_email ), esc_html__( 'Email all unpaid members', 'rsvpmaker-for-toastmasters' ) );
 	}
 	if ( ! empty( $paid_email ) ) {
-		printf( '<h3>%s</h3>', __( 'Paid Members', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<h3>%s</h3>', esc_html__( 'Paid Members', 'rsvpmaker-for-toastmasters' ) );
 		echo $paid;
-		printf( '<p><a href="mailto:%s">%s</a></p>', implode( ',', $paid_email ), __( 'Email all PAID members', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<p><a href="mailto:%s">%s</a></p>', implode( ',', $paid_email ), esc_html__( 'Email all PAID members', 'rsvpmaker-for-toastmasters' ) );
 	}
 	wp4t_tm_admin_page_bottom( $hook );
 }
@@ -3603,7 +3603,7 @@ function toastmasters_import_export() {
 	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export Summary</a>', admin_url( 'admin.php' ), 'import_export', $nonce,$timelord );
 	$export_role = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s&role=1">Export Role Report</a>', admin_url( 'admin.php' ), 'import_export', $nonce,$timelord );
 	printf( '<p>Click %s for a listing of member contact info and a summary of their achievements or %s for a listing of all member roles and speeches.</p>', $export_link, $export_role );
-	printf( '<p>%s <a href="%s">%s</a></p>', __( 'If you want to import or sync a member spreadsheet from toastmasters.org, see the', 'rsvpmaker-for-toastmasters' ), admin_url( 'users.php?page=wp4t_add_awesome_member#import' ), __( 'Add Members page', 'rsvpmaker-for-toastmasters' ) );
+	printf( '<p>%s <a href="%s">%s</a></p>', esc_html__( 'If you want to import or sync a member spreadsheet from toastmasters.org, see the', 'rsvpmaker-for-toastmasters' ), admin_url( 'users.php?page=wp4t_add_awesome_member#import' ), esc_html__( 'Add Members page', 'rsvpmaker-for-toastmasters' ) );
 ?>
 <h2>Importing Data from Free Toast Host or easySpeak</h2>
 <p>If you want to importing data from one of the other club website platforms, contact <a href="mailto:david@toastmost.org">david@toastmost.org</a> to volunteer for a software beta test program.</p>
@@ -3715,7 +3715,7 @@ return;//disabled for now
 	$timelord = rsvpmaker_nonce('query');
 	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export</a>', admin_url( 'admin.php' ), 'import_export', $nonce,$timelord );
 	printf( '<p>Click to %s a listing of member contact info and achievements. Use this for your own reference or make corrections to the spreadsheet and import your data into the website.</p>', $export_link );
-	printf( '<p>%s <a href="%s">%s</a></p>', __( 'If you want to import or sync a member spreadsheet from toastmasters.org, see the', 'rsvpmaker-for-toastmasters' ), admin_url( 'users.php?page=wp4t_add_awesome_member#import' ), __( 'Add Members page', 'rsvpmaker-for-toastmasters' ) );
+	printf( '<p>%s <a href="%s">%s</a></p>', esc_html__( 'If you want to import or sync a member spreadsheet from toastmasters.org, see the', 'rsvpmaker-for-toastmasters' ), admin_url( 'users.php?page=wp4t_add_awesome_member#import' ), esc_html__( 'Add Members page', 'rsvpmaker-for-toastmasters' ) );
 	if ( isset( $_POST['import_ss'] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key'))  ) {
 		$manuals = wp4t_get_manuals_array();
 		global $toast_roles;
@@ -3730,7 +3730,7 @@ return;//disabled for now
 			$statfields[] = $column;
 		}
 		$lines = explode( "\n", sanitize_textarea_field(stripslashes( $_POST['import_ss']) ) );
-		printf( '<p>%s %s %s</p>', __( 'Starting import on', 'rsvpmaker-for-toastmasters' ) . ' ', sizeof( $lines ), ' ' . __( 'lines of data', 'rsvpmaker-for-toastmasters' ) );
+		printf( '<p>%s %s %s</p>', esc_html__( 'Starting import on', 'rsvpmaker-for-toastmasters' ) . ' ', sizeof( $lines ), ' ' . esc_html__( 'lines of data', 'rsvpmaker-for-toastmasters' ) );
 		$label     = array();
 		$checkform = '';
 		$row       = 0;
@@ -4190,7 +4190,7 @@ function wp4t_get_tm_stats( $user_id = 0 ) {
 			if ( ( current_user_can( 'edit_member_stats' ) ) || ( ( $user_id == $current_user->ID ) && current_user_can( 'edit_own_stats' ) ) ) {
 				$form = '';
 				if ( $lastdate == $event_date . $role ) {
-					$form .= '<div style="color:red; border: thin solid red;">' . __( 'Possible duplicate', 'rsvpmaker-for-toastmasters' ) . '</div>';
+					$form .= '<div style="color:red; border: thin solid red;">' . esc_html__( 'Possible duplicate', 'rsvpmaker-for-toastmasters' ) . '</div>';
 				}
 				$lastdate = $event_date . $role;
 				$field    = preg_replace( '/[^a-zA-Z0-9]/', '', $row->meta_key );
@@ -4493,7 +4493,7 @@ label {
 		$pathways_levels = wp4t_get_pathways();
 		$path_options = '';
 		foreach($pathways_levels as $pl) {
-			$s = ($row->manual == $pl) ? ' selected="selected" ' : '';
+			$s = selected( $row->manual == $pl, true, false );
 			$path_options .= sprintf('<option value="%s" %s>%s</option>',$pl, $s, $pl);
 		}
 		printf('<form method="post" action="%s"><input type="hidden" name="speech_edit" value="%d">
@@ -4623,7 +4623,7 @@ function wp4t_pathways_report( $toastmaster = 0 ) {
 		foreach ( $indexeduser as $key => $name ) {
 			printf( '<h3>%s</h3>', $name );
 			if ( empty( $pathgraphsort[ $key ] ) ) {
-					echo '<p>' . __( 'No Pathways projects recorded', 'rsvpmaker-for-toastmasters' ) . '</p>';
+					echo '<p>' . esc_html__( 'No Pathways projects recorded', 'rsvpmaker-for-toastmasters' ) . '</p>';
 					continue;
 			}
 			$data = $pathgraphsort[ $key ];
@@ -4727,7 +4727,7 @@ function wp4t_wp_ajax_edit_member_stats() {
 			echo "delete $deletethis <br />";
 		}
 	}
-		echo '<div class="updated"><p>' . __( 'Updated', 'rsvpmaker-for-toastmasters' ) . '</p></div>';
+		echo '<div class="updated"><p>' . esc_html__( 'Updated', 'rsvpmaker-for-toastmasters' ) . '</p></div>';
 	wp_die();
 }
 function wpt_json_user_id( $user_id, $toastmasters_id ) {
@@ -4876,7 +4876,7 @@ function wpt_json_send( $json_data, $upload_only = false ) {
 }
 function toastmasters_role_report() {
 	global $wpdb, $rsvp_options;
-	echo '<p>' . __( 'This page shows the number of times a member has served in a given role, followed by the month and year of the most recent occurrance', 'rsvpmaker-for-toastmasters' ),'</p>';
+	echo '<p>' . esc_html__( 'This page shows the number of times a member has served in a given role, followed by the month and year of the most recent occurrance', 'rsvpmaker-for-toastmasters' ),'</p>';
 	$allroles = array();
 	$users    = get_users( 'blog_id=' . get_current_blog_id() );
 	foreach ( $users as $user ) {
@@ -4978,7 +4978,7 @@ function toastmasters_role_report() {
 	printf( '<h2>Set Report Roles</h2><form action="%s" method="post">', site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) );
 	sort( $allroles );
 	foreach ( $allroles as $role ) {
-		$checked = ( in_array( $role, $report_roles ) ) ? ' checked="checked" ' : '';
+		$checked = checked( in_array( $role, $report_roles ), true, false );
 		printf( '<input type="checkbox" name="roles[]" value="%s" %s > ', $role, $checked );
 		echo esc_html($role) . '<br />';
 	}
@@ -5031,7 +5031,7 @@ function wp4t_get_speech_points( $user_id ) {
 }
 function wp4t_speech_points_report() {
 	global $wpdb, $rsvp_options;
-	echo '<p>' . __( 'This report shows how often a member speaks, versus serving the club in other supporting roles.', 'rsvpmaker-for-toastmasters' ),'</p>';
+	echo '<p>' . esc_html__( 'This report shows how often a member speaks, versus serving the club in other supporting roles.', 'rsvpmaker-for-toastmasters' ),'</p>';
 	$rules = get_option( 'toastmasters_rules' );
 	if ( empty( $rules ) ) {
 		$rules['cost']       = 2;
@@ -5140,7 +5140,7 @@ label {
 		$allclubs = $alldates = 1;
 	}
 	global $wpdb, $rsvp_options;
-	echo '<p>' . __( 'This report shows how often a member speaks, versus serving supporting roles.', 'rsvpmaker-for-toastmasters' ),'</p>';
+	echo '<p>' . esc_html__( 'This report shows how often a member speaks, versus serving supporting roles.', 'rsvpmaker-for-toastmasters' ),'</p>';
 	$rules = get_option( 'tm_participation_rules' );
 	if ( empty( $rules ) ) {
 		$rules['start'] = '-6 months';
@@ -5160,9 +5160,9 @@ label {
 		printf( ' Filtered to activity from this club ONLY.</p>', $prettystart );
 	}
 	if ( ( $alldates || $allclubs ) && empty( $toastmaster ) ) {
-		echo '<p>Switch view: <a href="' . admin_url( 'admin.php?page=toastmasters_reports&allclubs=0&alldates=0' ) . '">' . __( 'Filter to 6 month snapshot of activity within this club.', 'rsvpmaker-for-toastmasters' ),'</a></p>';
+		echo '<p>Switch view: <a href="' . admin_url( 'admin.php?page=toastmasters_reports&allclubs=0&alldates=0' ) . '">' . esc_html__( 'Filter to 6 month snapshot of activity within this club.', 'rsvpmaker-for-toastmasters' ),'</a></p>';
 	} else {
-		echo '<p>Switch view: <a href="' . admin_url( 'admin.php?page=toastmasters_reports&alldates=1' ) . '">' . __( 'Show all dates.', 'rsvpmaker-for-toastmasters' ),'</a> | <a href="' . admin_url( 'admin.php?page=toastmasters_reports&allclubs=1&alldates=1' ) . '">' . __( 'Show all clubs, all dates.', 'rsvpmaker-for-toastmasters' ),'</a></p>';
+		echo '<p>Switch view: <a href="' . admin_url( 'admin.php?page=toastmasters_reports&alldates=1' ) . '">' . esc_html__( 'Show all dates.', 'rsvpmaker-for-toastmasters' ),'</a> | <a href="' . admin_url( 'admin.php?page=toastmasters_reports&allclubs=1&alldates=1' ) . '">' . esc_html__( 'Show all clubs, all dates.', 'rsvpmaker-for-toastmasters' ),'</a></p>';
 	}
 	$allroles = array();
 	if ( $toastmaster ) {
@@ -5334,7 +5334,7 @@ function toastmasters_reports_dashboard() {
 			}
 			$link = get_permalink( $next->ID );
 			$link = add_query_arg( 'assigned_open', 1, $link );
-			echo '<p><em>' . __( 'Members without a role for the meeting on ', 'rsvpmaker-for-toastmasters' ) . ' ' . $next->date . '</em></p>';
+			echo '<p><em>' . esc_html__( 'Members without a role for the meeting on ', 'rsvpmaker-for-toastmasters' ) . ' ' . $next->date . '</em></p>';
 			if ( ! isset( $_GET['rsvp_print'] ) ) {
 				echo '<p>Pick another date ';
 				foreach ( $future as $index => $f ) {
@@ -5363,7 +5363,7 @@ function toastmasters_reports_dashboard() {
 		} elseif ( $report_slug == 'advanced' ) {
 			toastmasters_advanced();
 		} elseif ( $report_slug == 'pathways' ) {
-			echo '<p><em>' . __( 'This report is intended to give club leaders a rough idea of how active each member has been in the Pathways program, based on speech projects recorded on the agenda.' ) . '</em></p>';
+			echo '<p><em>' . esc_html__( 'This report is intended to give club leaders a rough idea of how active each member has been in the Pathways program, based on speech projects recorded on the agenda.' ) . '</em></p>';
 			wp4t_pathways_report();
 		} elseif ( $report_slug == 'attendance' ) {
 			toastmasters_attendance_report();
@@ -6228,12 +6228,12 @@ function wpt_dues_report() {
 		$log = '';
 		$renew_options = '';
 		foreach($renewal_dates as $r) {
-			$s = ($r == $until) ? ' selected="selected" ' : '';
+			$s = selected( $r == $until, true, false );
 			$renew_options .= sprintf('<option value="%s" %s>%s</option>',$r,$s,$r);
 		}
 		$log  .= '<form method="post" action="' . $action . '" class="member_dues_update" id="member_dues_update_' . $member->ID . '"><input type="hidden" name="norenew" value="' . $norenew . '" /><input type="hidden" name="blog_id" value="' . get_current_blog_id() . '" /><input type="hidden" name="member_id" value="' . $member->ID . '"><input type="hidden" name="treasurer_note_key" value="' . $treasurer_note . '" />' . $nonce;
 		$log .= '<h3 id="status' . $member->ID . '">' . $member->display_name . ' ' . $member->user_email . ' <span id="confirm' . $member->ID . '"><button>Update</button> </span></h3>' . $last_stripe;
-		$log .= sprintf( '<p id="data-entry-' . $member->ID . '"><input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="1" checked="checked" /> Mark paid until <select name="until">'.$renew_options.'</select> <input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="0" /> Other update <span id="paidplan%d"><input type="checkbox" name="no[%d]" value="%s"> Not planning to renew</span></p>', $member->ID, $member->ID, $paid_until, $member->ID, $paid_until );
+		$log .= sprintf( '<p id="data-entry-' . $member->ID . '"><input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="1" ' . checked( true, true, false ) . ' /> Mark paid until <select name="until">'.$renew_options.'</select> <input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="0" /> Other update <span id="paidplan%d"><input type="checkbox" name="no[%d]" value="%s"> Not planning to renew</span></p>', $member->ID, $member->ID, $paid_until, $member->ID, $paid_until );
 		//$paidnote = ($paid_to_ti) ? $paid_to_ti.' '.__('recorded as paid for the period ending','rsvpmaker-for-toastmasters').' '.$until : '';
 		//$log .= '<p id="paid-ti-'.$member->ID.'">'.__('Paid to TI','rsvpmaker-for-toastmasters').' <input type="text" name="paid_to_ti" value="'.$paid_to_ti.'"> '.$paidnote.'</p>';
 		$log  .= ( empty( $no ) ) ? '' : sprintf( '<p id="editline%d">Not planning to renew <input type="checkbox" name="updatevoid" member_id="%d" class="editvoid" value="edit" until="%s" paid_to_ti="%s" /> Edit </p>', $member->ID, $member->ID, $paid_until, $paid_to_ti, $member->ID );
@@ -6301,7 +6301,7 @@ function wpt_dues_report() {
 <form method="post" action="<?php echo admin_url('admin.php?page=wpt_dues_report'); ?> ">
 <p>Amount <input type="text" name="manual_payment"> Description <input type="text" name="description" value="Dues">
 <?php 
-echo __('for','rsvpmaker-for-toastmasters').' '.wp4t_awe_user_dropdown('user_id',0,true,'').' ';
+echo esc_html__('for','rsvpmaker-for-toastmasters').' '.wp4t_awe_user_dropdown('user_id',0,true,'').' ';
 $renew_options = '';
 foreach($renewal_dates as $r) {
 	$renew_options .= sprintf('<option value="%s">%s</option>',$r,$r);
@@ -6314,7 +6314,7 @@ submit_button(); ?>
 <form method="post" action="<?php echo admin_url('admin.php?page=wpt_dues_report'); ?> ">
 <p>Amount <input type="text" name="manual_payment"> Description <input type="text" name="description" value="">
 <?php 
-echo __('from','rsvpmaker-for-toastmasters').' '.'<input type="text" name="name" >';
+echo esc_html__('from','rsvpmaker-for-toastmasters').' '.'<input type="text" name="name" >';
 rsvpmaker_nonce();
 submit_button(); ?>
 </form>
@@ -6451,25 +6451,25 @@ label {font-weight: bold; display: inline-block; width: 200px;}
 Show <input type="checkbox" name="speeches" value="1" 
 	<?php
 	if ( isset( $_GET['speeches'] ) ) {
-		echo ' checked="checked" ';}
+		echo checked( true, true, false );}
 	?>
  > Speeches
 <input type="checkbox" name="evaluations" value="1" 
 	<?php
 	if ( isset( $_GET['evaluations'] ) ) {
-		echo ' checked="checked" ';}
+		echo checked( true, true, false );}
 	?>
  > Evaluations 
 <input type="checkbox" name="other_roles" value="1" 
 	<?php
 	if ( isset( $_GET['other_roles'] ) ) {
-		echo ' checked="checked" ';}
+		echo checked( true, true, false );}
 	?>
 > Other Roles 
 <input type="checkbox" name="everything" value="1"
 	<?php
 	if ( isset( $_GET['everything'] ) ) {
-		echo ' checked="checked" ';}
+		echo checked( true, true, false );}
 	?>
  > Everything 
 <button>Show Report</button>
@@ -6639,7 +6639,7 @@ function wp4t_tm_oneclick_message($post_id,$role,$nonce,$shortdate,$suggest_all_
 	if(empty($login_signup))
 		{
 			$url = wp_login_url(get_permalink($post_id));
-			$login_signup = sprintf('<a href="%s">%s</a>',$url,__('login','rsvpmaker-for-toastmasters'));
+			$login_signup = sprintf('<a href="%s">%s</a>',$url, esc_html__('login','rsvpmaker-for-toastmasters'));
 		}
 	$oneclick = add_query_arg(array('oneclick' => $nonce,'role' => $role,'e' => '*|EMAIL|*','mode' => 'suggestall','by'=>$current_user->ID),get_permalink($post_id));
 	$oneclick = sprintf('<a style="width: 150px; text-align: center; text-decoration: none; font-weight: bold; display: block; background-color: #004165; color: #FFFFFF; padding: 10px;" href="%s#oneclick">Accept Role</a>',$oneclick);
@@ -6715,7 +6715,7 @@ function wpt_suggest_all_roles() {
 			$meeting = $m;
 			$meeting_index = $index;
 		}
-		$s = ($m->ID == $meeting_id) ? ' selected="selected" ' : '';
+		$s = selected( $m->ID == $meeting_id, true, false );
 		$o .= sprintf('<option value="%d" %s>%s %s</option>',$m->ID,$s,rsvpmaker_date($rsvp_options['short_date'],$m->ts_start),$m->post_title);
 	}
 	$shortdate = rsvpmaker_date($rsvp_options['short_date'],$meeting->ts_start);
@@ -6897,7 +6897,7 @@ function wpt_suggest_all_roles() {
 			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>',$key,$wp4t_member_list[$key],$held);
 		}
 		$dropdown = $previous_suggestion.$nominee_dropdown.$inactive_list.$hasrole_options;
-		printf('<p><input type="checkbox" checked="checked" name="send[]" value="%d"> #%d %s<br><select name="suggested[%d]">%s</select></p>',$count,$count,$role,$count,$dropdown);
+		printf('<p><input type="checkbox" ' . checked( true, true, false ) . ' name="send[]" value="%d"> #%d %s<br><select name="suggested[%d]">%s</select></p>',$count,$count,$role,$count,$dropdown);
 		$subject = str_replace('[role]',$role,str_replace('[shortdate]',$shortdate,$suggest_all_subject));
 		printf('<input type="hidden" name="role[%d]" value="%s">',$count,$role);
 		printf('<div><input type="text" name="subject[%d]" value="%s" style="width: 450px"></div>',$count,$subject);
@@ -7257,7 +7257,7 @@ function toastmasters_member_votes ($args=[]) {
 			$choices_raw = sanitize_textarea_field( wp_unslash( $_POST['choices'] ?? '' ) );
 			$choices = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $choices_raw ) ) );
 			if ( empty( $choices ) ) {
-				$choices = array( __( 'Yes', 'rsvpmaker-for-toastmasters' ), __( 'No', 'rsvpmaker-for-toastmasters' ), __( 'Abstain', 'rsvpmaker-for-toastmasters' ) );
+				$choices = array( esc_html__( 'Yes', 'rsvpmaker-for-toastmasters' ), esc_html__( 'No', 'rsvpmaker-for-toastmasters' ), esc_html__( 'Abstain', 'rsvpmaker-for-toastmasters' ) );
 			}
 
 			if ( ! empty( $question ) ) {
@@ -7347,7 +7347,7 @@ function toastmasters_member_votes ($args=[]) {
 	echo '<input type="hidden" name="wptm_signed_ballot_action" value="create" />';
 	echo '<p><label>' . esc_html__( 'Quorum Required', 'rsvpmaker-for-toastmasters' ) . '</label></p><p><input type="number" name="quorum" value="' . esc_attr( $saved_quorum ) . '" /><br /><em>' . esc_html__( 'Based on number of club member user accounts: ', 'rsvpmaker-for-toastmasters' ) .$calculated_quorum. '</em></p>';
 	wp_nonce_field( 'wptm_signed_ballot_action', 'wptm_signed_ballot_nonce' );
-	submit_button( __( 'Create Signed Ballot', 'rsvpmaker-for-toastmasters' ) );
+	submit_button( esc_html__( 'Create Signed Ballot', 'rsvpmaker-for-toastmasters' ) );
 	echo '</form>';
 
 	$open_rows = wptm_get_signed_ballot_documents( array( 'include_closed' => false ) );
@@ -7383,14 +7383,14 @@ function toastmasters_member_votes ($args=[]) {
 		echo '<input type="hidden" name="ballot_key" value="' . esc_attr( $ballot_key ) . '">';
 		echo '<input type="hidden" name="wptm_signed_ballot_action" value="update" />';
 		wp_nonce_field( 'wptm_signed_ballot_action', 'wptm_signed_ballot_nonce' );
-		submit_button( __( 'Update Choices', 'rsvpmaker-for-toastmasters' ), 'secondary', 'submit', false );
+		submit_button( esc_html__( 'Update Choices', 'rsvpmaker-for-toastmasters' ), 'secondary', 'submit', false );
 		echo '</form>';
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'edit.php?post_type=tmminutes&page=toastmasters_member_votes' ) ) . '" style="margin-top:10px;">';
 		echo '<input type="hidden" name="ballot_post_id" value="' . (int) $post->ID . '">';
 		echo '<input type="hidden" name="wptm_signed_ballot_action" value="close" />';
 		wp_nonce_field( 'wptm_signed_ballot_action', 'wptm_signed_ballot_nonce' );
-		submit_button( __( 'Close Voting', 'rsvpmaker-for-toastmasters' ), 'primary', 'submit', false );
+		submit_button( esc_html__( 'Close Voting', 'rsvpmaker-for-toastmasters' ), 'primary', 'submit', false );
 		echo '</form>';
 
 		echo wptm_signed_ballot_results_blocks( $post->ID, $ballot_key, $ballot );
@@ -7441,7 +7441,7 @@ function toastmasters_member_votes ($args=[]) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'edit.php?post_type=tmminutes&page=toastmasters_member_votes#email-ballots' ) ) . '"><input type="hidden" name="email_ballots" value="' . esc_attr( $email_ballot ) . '">';
 		echo '<p>Subject:<br /><input style="width: 95%;" type="text" name="subject" value="' . esc_attr( isset($_POST['subject']) ? $_POST['subject'] : 'Please vote: ' . implode(', ', $ballot_names) ) . '" >';
 		echo '<p>Note:<br /><textarea name="note" style="width: 95%;">' . esc_html( isset($_POST['note']) ? $_POST['note'] : '' ) . '</textarea></p>';
-		submit_button( __( 'Email Ballots', 'rsvpmaker-for-toastmasters' ), 'secondary', 'submit', false );
+		submit_button( esc_html__( 'Email Ballots', 'rsvpmaker-for-toastmasters' ), 'secondary', 'submit', false );
 		echo '</form>';
 	}
 
