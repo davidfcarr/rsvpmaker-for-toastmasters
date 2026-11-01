@@ -4054,7 +4054,7 @@ function wp4t_wp_ajax_tm_edit_detail() {
 	}
 	echo '<strong>Updating ' . esc_html( $role ) . ' for ' . esc_html( $date ) . '</strong>';
 	printf( '<br />%s<br />%s<br />%s<br />%s', $_POST['manual'], wp4t_get_project_text( $_POST['project'] ), stripslashes( $_POST['title'] ), stripslashes( $_POST['intro'] ) );
-	echo ' <a href="' . admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' . $user_id ) . '">refresh</a> to see changes.';
+	echo ' <a href="' . esc_url( admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' . intval( $user_id ) ) ) . '">refresh</a> to see changes.';
 	wp_die();
 }
 add_action( 'wp4t_wp_ajax_tm_edit_detail', 'wp4t_wp_ajax_tm_edit_detail' );
@@ -4632,7 +4632,7 @@ function wp4t_pathways_report( $toastmaster = 0 ) {
 				for ( $i = 1; $i <= 5; $i++ ) {
 					if ( empty( $levelprojects[ $i ] ) ) {
 						$otherclass = ( $levelprojects[0] > $i ) ? 'pathprogress' : 'other:' . $levelprojects[0] . ':' . $i;
-						echo '<div class="pathlevel ' . $otherclass . '">-</div>';
+						echo '<div class="' . esc_attr( 'pathlevel ' . $otherclass ) . '">-</div>';
 					} else {
 						printf( '<div class="pathlevel pathprogress"><span class="pathdata">Level %d: %d</span></div>', $i, $levelprojects[ $i ] );
 					}
@@ -5206,7 +5206,7 @@ label {
 	}
 	ksort( $userroles );
 	foreach ( $userroles as $index => $userroledata ) {
-		echo '<p class="membername">' . $userroledata['name'] . '</p>';
+		echo '<p class="membername">' . esc_html( $userroledata['name'] ) . '</p>';
 		$speaking   = 0;
 		$other_role = 0;
 		$otherroles = array();
@@ -5342,7 +5342,7 @@ function toastmasters_reports_dashboard() {
 						printf( '| <a href="%s">%s</a> ', admin_url( 'admin.php?page=toastmasters_reports_dashboard&report=no_assignment' ) . '&id=' . $f->ID, $f->date );
 					}
 				}
-				echo ' - see also <a target="_blank" href="' . $link . '">Agenda with Contacts</a></p>';
+				echo ' - see also <a target="_blank" href="' . esc_url( $link ) . '">Agenda with Contacts</a></p>';
 			}
 			$ids = wp4t_unassigned_ids( $next->ID );
 			foreach ( $ids as $id ) {
@@ -6560,7 +6560,7 @@ function wpt_data_disclosure ($user_id) {
 		$data[] = 'Active club websites you are listed as a member of '.sizeof($blogs);
 		if($blogs) {
 			foreach($blogs as $blog)
-				$bloglist[] = '<a href="'.$blog->siteurl.'">'.$blog->blogname.'</a>';// var_export($blog,true);
+				$bloglist[] = '<a href="' . esc_url( $blog->siteurl ) . '">' . esc_html( $blog->blogname ) . '</a>';// var_export($blog,true);
 			$data[] = implode(', ',$bloglist);
 		}
 		return $data;
