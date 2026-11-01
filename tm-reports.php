@@ -1222,7 +1222,7 @@ function toastmasters_reconcile() {
 		if($roles) {
 			$o = '<option value="">Choose Role</option>';
 			foreach($roles as $role) {
-				$o .= sprintf('<option value="%s">%s</option>',$role,$role);
+				$o .= sprintf('<option value="%s">%s</option>', esc_attr( $role ), esc_html( $role ));
 			}
 			$sql = "SELECT rolecount from $history_table WHERE domain='$domain' AND post_id=$r_post->ID ORDER BY rolecount DESC";
             $t = (int) $wpdb->get_var($sql);
@@ -2525,7 +2525,7 @@ function toastmasters_edit_stats() {
 	global $competent_leader;
 	$tasks = '<option value="">' . esc_html__( 'Choose a Project', 'rsvpmaker-for-toastmasters' ) . '</option>';
 	foreach ( $competent_leader as $task ) {
-		$tasks .= sprintf( '<option value="%s">%s</option>', $task, $task );
+		$tasks .= sprintf( '<option value="%s">%s</option>', esc_attr( $task ), esc_html( $task ) );
 	}
 	?>
 <style>
@@ -2672,12 +2672,12 @@ function wp4t_import_fth() {
 			}
 			$index                     = preg_replace( '/[^A-Za-z]/', '', $userdata->last_name . $userdata->first_name . $userdata->user_login );
 			$members[ $index ]         = $userdata;
-			$users_id[ $userdata->ID ] = sprintf( '<option value="%s">%s %s</option>', $userdata->ID, $userdata->first_name, $userdata->last_name );
+			$users_id[ $userdata->ID ] = sprintf( '<option value="%d">%s %s</option>', intval( $userdata->ID ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 		}
 		ksort( $members );
 		$userlist = '<option value="">Match?</option>';
 		foreach ( $members as $userdata ) {
-			$userlist .= sprintf( '<option value="%s">%s %s</option>', $userdata->ID, $userdata->first_name, $userdata->last_name );
+			$userlist .= sprintf( '<option value="%d">%s %s</option>', intval( $userdata->ID ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 		}
 		if ( isset( $_POST['speeches'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 			$lines = explode( "\n", sanitize_textarea_field($_POST['speeches'] ));
@@ -2737,7 +2737,7 @@ function wp4t_import_fth() {
 					if ( ! in_array( $role, $fth_roles ) ) {
 						$fth_roles[] = $role;
 					}
-					printf( '<input type="hidden" name="role[%s][%s]" value="%s" />', $t, $nameindex, $role );
+					printf( '<input type="hidden" name="role[%s][%s]" value="%s" />', esc_attr( $t ), esc_attr( $nameindex ), esc_attr( $role ) );
 				}
 			}
 		}
@@ -3008,9 +3008,9 @@ $table2
 	$security = wp4t_get_tm_security();
 	if ( isset( $_REQUEST['edit'] ) && current_user_can( $security['edit_member_stats'] ) ) {
 		echo '<tr><td>';
-			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', $userdata->ID, 'COMPETENT COMMUNICATION', $myroles['COMPETENT COMMUNICATION'] );
+			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', intval( $userdata->ID ), esc_attr( 'COMPETENT COMMUNICATION' ), intval( $myroles['COMPETENT COMMUNICATION'] ) );
 		if ( $myroles['COMPETENT COMMUNICATION'] ) {
-			printf( '<input type="hidden" name="oldstat[%d][%s]" value="%d" size="2" />', $userdata->ID, 'COMPETENT COMMUNICATION', $myroles['COMPETENT COMMUNICATION'] );
+			printf( '<input type="hidden" name="oldstat[%d][%s]" value="%d" size="2" />', intval( $userdata->ID ), esc_attr( 'COMPETENT COMMUNICATION' ), intval( $myroles['COMPETENT COMMUNICATION'] ) );
 		}
 		echo '</td>';
 		foreach ( $toast_roles as $role ) {
@@ -3026,7 +3026,7 @@ $table2
 		$cl = array();
 		$tasks = '<option value="">Choose a Project</option>';
 		foreach ( $competent_leader as $role ) {
-				$tasks .= sprintf( '<option value="%s">%s</option>', $role, $role );
+				$tasks .= sprintf( '<option value="%s">%s</option>', esc_attr( $role ), esc_html( $role ) );
 			if ( isset( $myroles[ $role ] ) ) {
 				$cl[] = $role;
 			}
@@ -3575,7 +3575,7 @@ function toastmasters_dues() {
 		} else {
 			$paidcount++;
 			$d     = date( 'F Y', (int) $userdata->paid_until );
-			$paid .= sprintf( '<p>%s: %s %s (%s) %s</p>', $paidcount, $userdata->first_name, $userdata->last_name, $user->user_login, $d );
+			$paid .= sprintf( '<p>%d: %s %s (%s) %s</p>', intval( $paidcount ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ), esc_html( $user->user_login ), esc_html( $d ) );
 			if ( ! empty( $pay ) ) {
 				$paid .= sprintf( '<p>Payment history: %s</p>', $pay );
 			}
@@ -4225,7 +4225,7 @@ function wp4t_get_tm_stats( $user_id = 0 ) {
 				$speech_count[ $role ] = isset( $speech_count[ $role ] ) ? $speech_count[ $role ] + $row->meta_value : $row->meta_value;
 			}
 			if ( isset( $_REQUEST['debug'] ) ) {
-				printf( '<p>%s adjustment: %s</p>', $role, $row->meta_value );
+				printf( '<p>%s adjustment: %s</p>', esc_html( $role ), esc_html( $row->meta_value ) );
 			}
 		}
 	}
@@ -4278,7 +4278,7 @@ function wp4t_evaluations_demo2021() {
 			$list .= sprintf('<p><a href="#%s">%s</a></p>',$anchor,$path);
 		}
 		$lastpath = $path;
-		$output .= sprintf($pattern, $manual, $index, $manual, $project);
+		$output .= sprintf($pattern, esc_attr( $manual ), esc_attr( $index ), esc_html( $manual ), esc_html( $project ));
 	}
 	return $list.$output;
 	//if(is_user_logged_in())
@@ -4533,9 +4533,9 @@ label {
 		}
 		$t = rsvpmaker_strtotime($row->datetime);
 		$date = rsvpmaker_date($rsvp_options['long_date'],$t);
-		$speech_data = sprintf('<p>%s: %s <span class="pathways_title">%s</span> %s @ %s (<a href="%s">Edit</a>)</p>', $row->manual, $row->project, $row->title, $date, $name, admin_url('admin.php?page=wp4t_pathways_checklist&speech_edit='.$row->speech_id));
+		$speech_data = sprintf('<p>%s: %s <span class="pathways_title">%s</span> %s @ %s (<a href="%s">Edit</a>)</p>', esc_html( $row->manual ), esc_html( $row->project ), esc_html( $row->title ), esc_html( $date ), esc_html( $name ), esc_url( admin_url('admin.php?page=wp4t_pathways_checklist&speech_edit='.$row->speech_id) ));
 		if($row->basecamp_record) {
-			$done .= $speech_data . sprintf('<p><span style="color: green;">&check; Recorded for </span>%s <input type="checkbox" name="reset[]" value="%d" > Reset</p>',$row->basecamp_record,$row->speech_id);
+			$done .= $speech_data . sprintf('<p><span style="color: green;">&check; Recorded for </span>%s <input type="checkbox" name="reset[]" value="%d" > Reset</p>', esc_html( $row->basecamp_record ), intval( $row->speech_id ));
 			if(empty($manual_speeches[$row->manual]))
 				$manual_speeches[$row->manual] = 1;
 			else
@@ -4546,7 +4546,7 @@ label {
 				echo $speech_data;
 				echo '<p>Record for ';
 				foreach($clubs as $club)
-				printf('<input type="checkbox" name="record[]" value="%d:%s" > %s ',$row->speech_id,$club, $club);
+				printf('<input type="checkbox" name="record[]" value="%d:%s" > %s ', intval( $row->speech_id ), esc_attr( $club ), esc_html( $club ));
 				echo '</p>';
 			}
 	}
@@ -6509,7 +6509,7 @@ Show <input type="checkbox" name="speeches" value="1"
 			foreach ( $results as $row ) {
 				$t     = rsvpmaker_strtotime( $row->datetime );
 				$date  = rsvpmaker_date( 'F j, Y', $t );
-				printf( '<p>%s %s %s</p>', $row->role, $date, $row->domain );
+				printf( '<p>%s %s %s</p>', esc_html( $row->role ), esc_html( $date ), esc_html( $row->domain ) );
 			}
 		}
 	}
@@ -6520,7 +6520,7 @@ Show <input type="checkbox" name="speeches" value="1"
 			foreach ( $results as $row ) {
 				$t     = rsvpmaker_strtotime( $row->datetime );
 				$date  = rsvpmaker_date( 'F j, Y', $t );
-				printf( '<p>%s %s %s</p>', $row->role, $date, $row->domain );
+				printf( '<p>%s %s %s</p>', esc_html( $row->role ), esc_html( $date ), esc_html( $row->domain ) );
 			}
 		}
 	}
