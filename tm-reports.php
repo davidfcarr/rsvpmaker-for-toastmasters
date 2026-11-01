@@ -3553,13 +3553,13 @@ function toastmasters_dues() {
 	$m = date( 'm' );
 	if ( $m > 10 ) {
 		$y++;
-		printf( '<p>Until Month: <select name="monthend"><option value="4">4</option><option value="10">10</option></select> Year:<select name="yearend"><option value="%s">%s</option><option value="%s">%s</option></select></p>', $y, $y, ( $y + 1 ), ( $y + 1 ) );
+		printf( '<p>Until Month: <select name="monthend"><option value="4">4</option><option value="10">10</option></select> Year:<select name="yearend"><option value="%s">%s</option><option value="%s">%s</option></select></p>', intval( $y ), $y, ( $y + 1 ), ( $y + 1 ) );
 	} elseif ( $m < 4 ) {
-		printf( '<p>Until Month: <select name="monthend"><option value="4">4</option><option value="10">10</option></select> Year:<select name="yearend"><option value="%s">%s</option><option value="%s">%s</option></select></p>', $y, $y, ( $y + 1 ), ( $y + 1 ) );
+		printf( '<p>Until Month: <select name="monthend"><option value="4">4</option><option value="10">10</option></select> Year:<select name="yearend"><option value="%s">%s</option><option value="%s">%s</option></select></p>', intval( $y ), $y, ( $y + 1 ), ( $y + 1 ) );
 	} else {
-		printf( '<p>Until Month: <select name="monthend"><option value="10">10</option><option value="4">4</option></select> Year:<select name="yearend"><option value="%s">%s</option><option value="%s">%s</option></select></p>', $y, $y, ( $y + 1 ), ( $y + 1 ) );
+		printf( '<p>Until Month: <select name="monthend"><option value="10">10</option><option value="4">4</option></select> Year:<select name="yearend"><option value="%s">%s</option><option value="%s">%s</option></select></p>', intval( $y ), $y, ( $y + 1 ), ( $y + 1 ) );
 	}
-	printf( '<p>Dues: $ <input name="dues" value="%s"> USD New Member fee: $ <input type="text" name="newfee" value="%s"> USD</p>', $standard_dues, $newmember_fee );
+	printf( '<p>Dues: $ <input name="dues" value="%s"> USD New Member fee: $ <input type="text" name="newfee" value="%s"> USD</p>', esc_html( $standard_dues ), $newmember_fee );
 	$paidcount = 0;
 	foreach ( $blogusers as $user ) {
 		$userdata = get_userdata( $user->ID );
@@ -3618,7 +3618,7 @@ function toastmasters_import_export() {
 	$timelord = rsvpmaker_nonce('query');
 	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export Summary</a>', admin_url( 'admin.php' ), 'import_export', $nonce,$timelord );
 	$export_role = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s&role=1">Export Role Report</a>', admin_url( 'admin.php' ), 'import_export', $nonce,$timelord );
-	printf( '<p>Click %s for a listing of member contact info and a summary of their achievements or %s for a listing of all member roles and speeches.</p>', $export_link, $export_role );
+	printf( '<p>Click %s for a listing of member contact info and a summary of their achievements or %s for a listing of all member roles and speeches.</p>', esc_html( $export_link ), $export_role );
 	printf( '<p>%s <a href="%s">%s</a></p>', esc_html__( 'If you want to import or sync a member spreadsheet from toastmasters.org, see the', 'rsvpmaker-for-toastmasters' ), admin_url( 'users.php?page=wp4t_add_awesome_member#import' ), esc_html__( 'Add Members page', 'rsvpmaker-for-toastmasters' ) );
 ?>
 <h2>Importing Data from Free Toast Host or easySpeak</h2>
@@ -3769,7 +3769,7 @@ return;//disabled for now
 				$id       = $cells[0];
 				$userdata = get_userdata( $id );
 				if ( empty( $userdata ) || ( $userdata->user_login != $cells[1] ) ) {
-					printf( '<p>id: %s login: %s does not match an existing user</p>', $cells[0], $cells[1] );
+					printf( '<p>id: %s login: %s does not match an existing user</p>', esc_html( $cells[0] ), $cells[1] );
 					if ( ! isset( $_POST['add_members'] ) ) {
 						continue;
 					}
@@ -3811,13 +3811,13 @@ return;//disabled for now
 							$new_meta = $cell - ( $stats[ $field ] - $current_meta );
 						}
 						update_user_meta( $id, 'tmstat:' . $field, $new_meta );
-						printf( '<br />%s %s = %s', $cells[1], $field, $new_meta );
+						printf( '<br />%s %s = %s', esc_html( $cells[1] ), esc_html( $field ), $new_meta );
 					} else {
 						if ( $cell == $userdata->$field ) {
 							// printf('<p>%s %s unchanged %s</p>',$field,$cell,$userdata->$field);
 							continue; // if it didn't change, we don't need to update it
 						}
-						printf( '<br />%s %s = %s', $cells[1], $field, $cell );
+						printf( '<br />%s %s = %s', esc_html( $cells[1] ), esc_html( $field ), $cell );
 						update_user_meta( $id, $field, $cell );
 					}
 				}
@@ -4380,7 +4380,7 @@ function wp4t_evaluations( $demo = false ) {
 					$manual = get_post_meta( $event->ID, '_manual' . $role, true );
 					$project_key = get_post_meta( $event->ID, '_project' . $role, true );
 					$project = wp4t_get_project_text( $project_key );
-					printf( '<p><a href="%s">%s</a> %s <em>%s</em></p>', wp4t_evaluation_form_url( $row->meta_value, $event->ID ), $name, $project, $title );												
+					printf( '<p><a href="%s">%s</a> %s <em>%s</em></p>', wp4t_evaluation_form_url( $row->meta_value, $event->ID ), esc_html( $name ), esc_html( $project ), $title );												
 					}
 				}
 			}
@@ -4403,7 +4403,7 @@ function wp4t_evaluations( $demo = false ) {
 					$project      = $parts[2];
 					$project_text = wp4t_get_project_text( $project );
 					$excerpt      = substr( strip_tags( $row->meta_value ), 0, 200 );
-					printf( '<p><a target="_blank" href="%s">%s %s</a><br />%s</p>', site_url( '?wp4t_show_evaluation=' . $key ), $project_text, rsvpmaker_date( $rsvp_options['long_date'], strtotime( $timestamp ) ), $excerpt ) . "\n";
+					printf( '<p><a target="_blank" href="%s">%s %s</a><br />%s</p>', site_url( '?wp4t_show_evaluation=' . $key ), esc_html( $project_text ), rsvpmaker_date( $rsvp_options['long_date'], strtotime( $timestamp ) ), $excerpt ) . "\n";
 				}
 			}
 			?>
@@ -4422,7 +4422,7 @@ function wp4t_evaluations( $demo = false ) {
 					$project      = $parts[2];
 					$project_text = wp4t_get_project_text( $project );
 					$excerpt      = substr( strip_tags( $row->meta_value ), 0, 200 );
-					printf( '<p><a target="_blank" href="%s">%s %s</a><br />%s</p>', site_url( '?wp4t_show_evaluation=' . $key . '&member_id=' . $row->user_id ), $project_text, rsvpmaker_date( $rsvp_options['long_date'], strtotime( $timestamp ) ), $excerpt ) . "\n";
+					printf( '<p><a target="_blank" href="%s">%s %s</a><br />%s</p>', site_url( '?wp4t_show_evaluation=' . $key . '&member_id=' . $row->user_id ), esc_html( $project_text ), rsvpmaker_date( $rsvp_options['long_date'], strtotime( $timestamp ) ), $excerpt ) . "\n";
 				}
 			}
 			?>
@@ -4522,7 +4522,7 @@ label {
 		<p><label>Club Credited in Base Camp</label> <input type="text" name="basecamp_record" value="%s"></p>
 		</div>
 		<p><button>Update</button></p>
-		</form>',admin_url('admin.php?page=wp4t_pathways_checklist'),$speech_id, $path_options, $row->project, $row->title, $row->basecamp_record);
+		</form>',admin_url('admin.php?page=wp4t_pathways_checklist'),$speech_id, esc_html( $path_options ), $row->project, $row->title, $row->basecamp_record);
 	}
 	printf('<form method="post" action="%s">',admin_url('admin.php?page=wp4t_pathways_checklist'));
 	$startclubs = $clubs;
@@ -4574,7 +4574,7 @@ echo '<h2>Previously Recorded</h2>'.$done;
 if(!empty($manual_speeches)) {
 	ksort($manual_speeches);
 	foreach($manual_speeches as $manual => $count)
-		printf('<h3>%s: %d</h3>',$manual, $count);
+		printf('<h3>%s: %d</h3>',$manual, intval( $count ));
 }
 printf('<h2 id="addclubs">Add Clubs</h2>
 <form method="post" action="%s">
@@ -4652,7 +4652,7 @@ function wp4t_pathways_report( $toastmaster = 0 ) {
 						$otherclass = ( $levelprojects[0] > $i ) ? 'pathprogress' : 'other:' . $levelprojects[0] . ':' . $i;
 						echo '<div class="' . esc_attr( 'pathlevel ' . $otherclass ) . '">-</div>';
 					} else {
-						printf( '<div class="pathlevel pathprogress"><span class="pathdata">Level %d: %d</span></div>', $i, $levelprojects[ $i ] );
+						printf( '<div class="pathlevel pathprogress"><span class="pathdata">Level %d: %d</span></div>', intval( $i ), $levelprojects[ $i ] );
 					}
 				}
 					echo '</div>';
@@ -4933,7 +4933,7 @@ function toastmasters_role_report() {
 						$d .= rsvpmaker_date( 'M d, Y', rsvpmaker_strtotime( $date ) ) . ' ';
 					}
 				}
-				printf( '<div>%s: <strong>%d</strong>, %s</div>', $role, count( $dates ), $d );
+				printf( '<div>%s: <strong>%d</strong>, %s</div>', esc_html( $role ), count( $dates ), $d );
 			}
 		}
 	}
@@ -4987,7 +4987,7 @@ function toastmasters_role_report() {
 				}
 				// $out .= var_export($userroledata['roledates'][$role],true);
 			}
-			printf( '<td class="%s">%s</td>', $class, $out );// var_export($userroledata['roledates'][$role],true));
+			printf( '<td class="%s">%s</td>', esc_html( $class ), $out );// var_export($userroledata['roledates'][$role],true));
 		}
 		echo '</tr>';
 	}
@@ -4997,7 +4997,7 @@ function toastmasters_role_report() {
 	sort( $allroles );
 	foreach ( $allroles as $role ) {
 		$checked = checked( in_array( $role, $report_roles ), true, false );
-		printf( '<input type="checkbox" name="roles[]" value="%s" %s > ', $role, $checked );
+		printf( '<input type="checkbox" name="roles[]" value="%s" %s > ', esc_html( $role ), $checked );
 		echo esc_html($role) . '<br />';
 	}
 	submit_button( 'Set Roles List' );
@@ -5112,7 +5112,7 @@ function wp4t_speech_points_report() {
 		$speakingpoints = $speaking * $rules['cost'];
 		$score          = $other_role - $speakingpoints;
 		$color          = ( $score >= 0 ) ? '#000' : 'red';
-		printf( ' Spoke %s times (%s points used), filled other roles %s times<br /><span style="color: %s">point balance %s</span>', $speaking, $speakingpoints, $other_role, $color, $score );
+		printf( ' Spoke %s times (%s points used), filled other roles %s times<br /><span style="color: %s">point balance %s</span>', esc_html( $speaking ), esc_html( $speakingpoints ), esc_html( $other_role ), esc_html( $color ), $score );
 		echo '</p>';
 	}
 }
@@ -5250,19 +5250,19 @@ label {
 				$list .= $manual . ' (' . sizeof( $titles ) . ') ';
 			}
 		}
-		printf( '<p><label>Speaking: </label><span class="%s" style="width: %s"> %s</span><br />%s</p>', $class, $bar . 'px', $speaking, $list );
+		printf( '<p><label>Speaking: </label><span class="%s" style="width: %s"> %s</span><br />%s</p>', esc_html( $class ), $bar . 'px', esc_html( $speaking ), $list );
 		$bar   = ( $other_role ) ? ( $other_role * $multiplier ) : $multiplier;
 		$class = ( $other_role ) ? 'bar' : 'nobar';
 		$other = '';
 		foreach ( $otherroles as $role => $count ) {
 			$other .= $role . ' (' . $count . ') ';
 		}
-		printf( '<p><label>Other Roles: </label><span class="%s" style="width: %s">%s</span><br />%s</p>', $class, $bar . 'px', $other_role, $other );
+		printf( '<p><label>Other Roles: </label><span class="%s" style="width: %s">%s</span><br />%s</p>', esc_html( $class ), $bar . 'px', esc_html( $other_role ), $other );
 	}
 	if ( ! empty( $ms ) ) {
 		if ( $toastmaster ) {
 			foreach ( $ms as $manual => $titles ) {
-				printf( '<h3>%s</h3><p>%s</p>', $manual, implode( '<br />', $titles ) );
+				printf( '<h3>%s</h3><p>%s</p>', esc_html( $manual ), implode( '<br />', $titles ) );
 			}
 		}
 	}
@@ -5335,7 +5335,7 @@ function toastmasters_reports_dashboard() {
 					$title = ', "' . $title . '"';
 				}
 				$date    = rsvpmaker_date( $rsvp_options['long_date'], strtotime( $row->datetime ) );
-				printf( '<p><strong>%s%s</strong><br />%s %s<br />%s</p>', $name, $title, $manual, $project_text, $date );
+				printf( '<p><strong>%s%s</strong><br />%s %s<br />%s</p>', esc_html( $name ), esc_html( $title ), esc_html( $manual ), esc_html( $project_text ), $date );
 			}
 		}//end speeches
 		elseif ( $report_slug == 'no_assignment' ) {
@@ -5392,7 +5392,7 @@ function toastmasters_reports_dashboard() {
 		}
 	} else {
 		foreach ( $titles as $slug => $title ) {
-			printf( '<p><a href="%s&report=%s">%s</a></p>', admin_url( 'admin.php?page=toastmasters_reports_dashboard' ), $slug, $title );
+			printf( '<p><a href="%s&report=%s">%s</a></p>', admin_url( 'admin.php?page=toastmasters_reports_dashboard' ), esc_html( $slug ), $title );
 		}
 	}
 	wp4t_tm_admin_page_bottom( $hook );
@@ -6513,7 +6513,7 @@ Show <input type="checkbox" name="speeches" value="1"
 	printf( '<h1>%s %s</h1>', $userdata->first_name, $userdata->last_name );
 	foreach ( $contact as $index => $label ) {
 		if ( ! empty( $userdata->$index ) ) {
-			printf( '<div><label>%s</label> %s</div>', $label, $userdata->$index );
+			printf( '<div><label>%s</label> %s</div>', esc_html( $label ), $userdata->$index );
 		}
 	}
 	if ( isset( $_GET['speeches'] ) || isset( $_GET['everything'] ) ) {
