@@ -1090,44 +1090,48 @@ function toastmasters_reconcile() {
 		}
 		echo '<select></p>';
 	} else {
-		$sql = "SELECT DISTINCT $wpdb->posts.ID as post_id, $wpdb->posts.*, date_format(a1.date,'%M %e, %Y') as date
+			$sql = $wpdb->prepare("SELECT DISTINCT $wpdb->posts.ID as post_id, $wpdb->posts.*, date_format(a1.date,'%M %e, %Y') as date
 	 FROM " . $wpdb->posts . '
 	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
-			WHERE a1.date < DATE_ADD('" . rsvpmaker_get_sql_now() . "',INTERVAL 5 HOUR) AND (post_status='publish' OR post_status='draft')  AND (post_content LIKE '%[toast%' OR post_content LIKE '%wp4toastmasters/role%') ORDER BY a1.date DESC";
-		$results = $wpdb->get_results( $sql );
-		if ( empty( $results ) ) {
-			return 'No data';
-		}
-		$options = '';
-		foreach ( $results as $row ) {
-			$rdate = get_post_meta( $row->ID, '_reconciled', true );
-			$s     = '';
-			if ( isset( $_REQUEST['post_id'] ) && ( $row->ID == $_REQUEST['post_id'] ) ) {
-				$s = selected( true, true, false );
+				WHERE a1.date < DATE_ADD(%s, INTERVAL 5 HOUR) AND (post_status='publish' OR post_status='draft')  AND (post_content LIKE %s OR post_content LIKE %s) ORDER BY a1.date DESC",
+				rsvpmaker_get_sql_now(),
+				'%[toast%',
+				'%wp4toastmasters/role%'
+			);
+			$results = $wpdb->get_results( $sql );
+			if ( empty( $results ) ) {
+				return 'No data';
 			}
-			if ( $rdate ) {
-				$r = " (reconciled $rdate)";
-			} else {
-				$r = '';
+			$options = '';
+			foreach ( $results as $row ) {
+				$rdate = get_post_meta( $row->ID, '_reconciled', true );
+				$s     = '';
+				if ( isset( $_REQUEST['post_id'] ) && ( $row->ID == $_REQUEST['post_id'] ) ) {
+					$s = selected( true, true, false );
+				}
+				if ( $rdate ) {
+					$r = " (reconciled $rdate)";
+				} else {
+					$r = '';
+				}
+				$options .= sprintf( '<option value="%d" %s>%s %s</option>', $row->ID, $s, esc_html( $row->date ), esc_html( $r ) );
 			}
-			$options .= sprintf( '<option value="%d" %s>%s %s</option>', $row->ID, $s, esc_html( $row->date ), esc_html( $r ) );
-		}
-		?>
+			?>
 <p><strong>Update Meeting Records</strong></p>
 <form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
 <input type="hidden" name="page" value="toastmasters_reconcile" />
 <select id="pick_event" name="post_id">
-		<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
+			<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 </select>
 <br /><button><?php esc_html_e( 'Get', 'rsvpmaker-for-toastmasters' ); ?></button>
 <?php rsvpmaker_nonce(); ?>
 </form>
-		<?php
-		if ( isset( $_REQUEST['post_id'] ) ) {
-			$id             = (int) $_REQUEST['post_id'];
-			$r_post         = get_post( $id );
-			$r_post->postID = $r_post->ID;
-			$time           = get_rsvp_date( $id );
+			<?php
+			if ( isset( $_REQUEST['post_id'] ) ) {
+				$id             = (int) $_REQUEST['post_id'];
+				$r_post         = get_post( $id );
+				$r_post->postID = $r_post->ID;
+				$time           = get_rsvp_date( $id );
 			$r_post->date   = rsvpmaker_date( $rsvp_options['long_date'], rsvpmaker_strtotime( $time ) );
 		} else {
 			$past   = rsvpmaker_get_past_events( " (post_content LIKE '%[toast%' OR post_content LIKE '%wp4toastmasters/role%') ", 1 );
@@ -1493,7 +1497,7 @@ $termIds[] = $term->term_id;
 echo esc_html( $term->taxonomy ) .' '. esc_html( $term->name ).'<br />';
 endforeach;
 printf('<p>Create a minutes document based on <strong>%s</strong></p>
-<form method="post" action="%s"><input type="hidden" name="tid" value="%d">', esc_html( $title ), esc_url( admin_url('edit.php?post_type=tmminutes&page=toastmasters_minutes_templates') ), $tid);
+<form method="post" action="%s"><input type="hidden" name="tid" value="%d">', esc_html( $title ), esc_url( admin_url('edit.php?post_type=tmminutes&page=toastmasters_minutes_templates') ), absint( $tid ) );
 echo '<p>New Document Title:<br /><input type="text" name="title"></p>';
 printf('<p>Example: <em>%s Executive Board Minutes for %s</em>', esc_html( get_option('blogname') ), esc_html( rsvpmaker_date($rsvp_options['long_date']) ));
 if(isset($termIds))
@@ -1533,26 +1537,30 @@ function toastmasters_meeting_minutes() {
 		$yearnow  = (int) date( 'Y' );
 		for ( $i = $yearback; $i <= $yearnow; $i++ ) {
 				$s = selected( $i == $year, true, false );
-				printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
+				printf( '<option value="%d" %s>%d</option>', $i, wp_kses_post( $s ), $i );
 		}
 		echo '<select> ';
 		echo 'Month <select name="month">';
 		for ( $i = 1; $i < 13; $i++ ) {
 				$s = selected( $i == $month, true, false );
-				printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
+				printf( '<option value="%d" %s>%d</option>', $i, wp_kses_post( $s ), $i );
 		}
 		echo '<select> ';
 		echo 'Day <select name="day">';
 		for ( $i = 1; $i < 32; $i++ ) {
 				$s = selected( $i == $day, true, false );
-				printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
+				printf( '<option value="%d" %s>%d</option>', $i, wp_kses_post( $s ), $i );
 		}
 		echo '<select></p>';
 	} else {
-		$sql = "SELECT DISTINCT $wpdb->posts.ID as post_id, $wpdb->posts.*, date_format(a1.date,'%M %e, %Y') as date
+		$sql = $wpdb->prepare("SELECT DISTINCT $wpdb->posts.ID as post_id, $wpdb->posts.*, date_format(a1.date,'%M %e, %Y') as date
 		 FROM " . $wpdb->posts . '
 		 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
-			WHERE a1.date < DATE_ADD('" . rsvpmaker_get_sql_now() . "',INTERVAL 5 HOUR) AND (post_status='publish' OR post_status='draft')  AND (post_content LIKE '%[toast%' OR post_content LIKE '%wp4toastmasters/role%') ORDER BY a1.date DESC";
+			WHERE a1.date < DATE_ADD(%s, INTERVAL 5 HOUR) AND (post_status='publish' OR post_status='draft')  AND (post_content LIKE %s OR post_content LIKE %s) ORDER BY a1.date DESC",
+			rsvpmaker_get_sql_now(),
+			'%[toast%',
+			'%wp4toastmasters/role%'
+		);
 		$results = $wpdb->get_results( $sql );
 		if ( empty( $results ) ) {
 			return 'No data';
@@ -1822,7 +1830,7 @@ function toastmasters_cc() {
 		echo ' ';
 		echo esc_html($userdata->last_name);
 		echo '</strong>' . esc_html( $d ) . '</td><td>';
-		echo $barhtml;
+		echo wp_kses_post( $barhtml );
 		if ( isset( $_REQUEST['debug'] ) && ( $count != $pure[ $member ] ) ) {
 			printf( '<br />Detailed speech records: %d, adjusted total %d', $pure[ $member ], $count );
 		}
@@ -2152,7 +2160,7 @@ width: 150px;
 ';
 	if ( ! isset( $_REQUEST['all'] ) ) {
 		$datefilter = strtotime( '3 months ago' );
-		printf( esc_html__( '<p><em>Filtered by default to show members active within the last 3 months (since %1$s) <a href="%2$s">(show all)</a></em></p>', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm/d/Y', $datefilter ), esc_url( site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) . '&all=1' ) );
+		printf( esc_html__( '<p><em>Filtered by default to show members active within the last 3 months (since %1$s) <a href="%2$s">(show all)</a></em></p>', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'm/d/Y', $datefilter ) ), esc_url( site_url( sanitize_text_field($_SERVER['REQUEST_URI']) ) . '&all=1' ) );
 	}
 	$text = '';
 	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
@@ -2585,7 +2593,7 @@ th.role {
 			'<div id="message" class="updated">
 		<p><strong>%s.</strong></p>
 	</div>',
-			__( 'Member stats updated', 'rsvpmaker-for-toastmasters' )
+			esc_html( __( 'Member stats updated', 'rsvpmaker-for-toastmasters' ) )
 		);
 	}
 	printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_edit_stats' ) ) );
@@ -2612,9 +2620,9 @@ th.role {
 	foreach ( $members as $index => $userdata ) {
 		$myroles = $achievements[ $index ];
 		printf( '<h3 id="%d">%s %s - <a href="%s">' . esc_html__( 'View', 'rsvpmaker-for-toastmasters' ) . '</a></h3>', intval($userdata->ID), esc_html($userdata->first_name), esc_html($userdata->last_name), esc_url( admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' ) . intval($userdata->ID) ) );
-		echo $l;
+		echo wp_kses_post( $l );
 		echo '<tr><td>';
-			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', intval($userdata->ID), 'COMPETENT COMMUNICATION', $myroles['COMPETENT COMMUNICATION'] );
+			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', intval($userdata->ID), esc_attr( 'COMPETENT COMMUNICATION' ), intval( $myroles['COMPETENT COMMUNICATION'] ) );
 		if ( $myroles['COMPETENT COMMUNICATION'] ) {
 			printf( '<input type="hidden" name="oldstat[%d][%s]" value="%d" size="2" />', intval($userdata->ID), 'COMPETENT COMMUNICATION', $myroles['COMPETENT COMMUNICATION'] );
 		}
@@ -2637,7 +2645,7 @@ th.role {
 		}
 		if ( sizeof( $cl ) ) {
 			echo '<p>CL Projects: ';
-			echo implode( ', ', $cl );
+			echo implode( ', ', array_map( 'esc_html', $cl ) );
 			echo '</p>';
 		}
 				printf(
@@ -2647,14 +2655,14 @@ th.role {
 				',
 					esc_html( $userdata->first_name ),
 					esc_html( $userdata->last_name ),
-					$userdata->ID,
-					$tasks,
-					$userdata->ID,
-					$tasks,
-					$userdata->ID,
-					$tasks,
-					$userdata->ID,
-					$tasks
+					absint( $userdata->ID ),
+					wp_kses_post( $tasks ),
+					absint( $userdata->ID ),
+					wp_kses_post( $tasks ),
+					absint( $userdata->ID ),
+					wp_kses_post( $tasks ),
+					absint( $userdata->ID ),
+					wp_kses_post( $tasks )
 				);
 	}
 	submit_button();
@@ -3967,14 +3975,16 @@ function wp4t_update_user_role_archive( $post_id, $timestamp = '' ) {
 		set_transient( 'wp4t_history_speech_resync', 1, 30 * DAY_IN_SECONDS );
 		$_et = $wpdb->prefix . 'rsvpmaker_event';
 		// Find past meetings within the last year that have at least one Speaker role assignment.
-		$resync_query = "SELECT DISTINCT {$_et}.event AS ID, {$_et}.date
+		$resync_query = $wpdb->prepare("SELECT DISTINCT {$_et}.event AS ID, {$_et}.date
 			 FROM {$_et}
 			 JOIN {$wpdb->postmeta} ON {$wpdb->postmeta}.post_id = {$_et}.event
-			   AND {$wpdb->postmeta}.meta_key LIKE '_role_Speaker_%'
+			   AND {$wpdb->postmeta}.meta_key LIKE %s
 			   AND {$wpdb->postmeta}.meta_value > 0
 			 WHERE {$_et}.date > DATE_SUB(NOW(), INTERVAL 1 YEAR)
 			   AND {$_et}.date < NOW()
-			 ORDER BY {$_et}.date DESC";
+			 ORDER BY {$_et}.date DESC",
+			 '_role_Speaker_%'
+		);
 		$resync_events = $wpdb->get_results( $resync_query );
 		foreach ( $resync_events as $evt ) {
 			wp4t_update_user_role_archive( $evt->ID, $evt->date );
@@ -4041,7 +4051,7 @@ function wp4t_wp_ajax_tm_edit_detail() {
 		if ( ! strpos( $_POST['tm_details_update_key'], $_POST['date'] ) ) {
 			$new_key = str_replace( $event_date, $_POST['date'] . ' 00:00:00', sanitize_text_field($_POST['tm_details_update_key'] ));
 			$oldkey = sanitize_text_field($_POST['tm_details_update_key']);
-			$sql     = "UPDATE $wpdb->usermeta set meta_key='$new_key' WHERE user_id=$user_id AND meta_key='$oldkey'";
+			$sql     = $wpdb->prepare( "UPDATE $wpdb->usermeta set meta_key=%s WHERE user_id=%d AND meta_key=%s", $new_key, $user_id, $oldkey );
 			$wpdb->query( $sql );
 			rsvpmaker_fix_timezone();
 			$date = rsvpmaker_date( $rsvp_options['long_date'], strtotime( $_POST['date'] ) ) . ' (changed date)';
@@ -4150,7 +4160,7 @@ function wp4t_get_tm_stats( $user_id = 0 ) {
 	}
     $history_table = $wpdb->base_prefix.'tm_history';
 	$speech_history_table = $wpdb->base_prefix.'tm_speech_history';
-	$sql     = "SELECT * FROM `$history_table`  LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id WHERE user_id = $user_id AND datetime < NOW()";
+	$sql     = $wpdb->prepare( "SELECT * FROM `$history_table`  LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id WHERE user_id = %d AND datetime < NOW()", $user_id );
 	$results = $wpdb->get_results( $sql );
 	// print_r($results);
 	if ( $results ) {
@@ -4222,7 +4232,7 @@ function wp4t_get_tm_stats( $user_id = 0 ) {
 	}
 	$pure_count = $count;
 	$manuals = wp4t_get_manuals_array();
-	$sql     = "SELECT * FROM $wpdb->usermeta where user_id = $user_id AND meta_key LIKE 'tmstat:%'";
+	$sql     = $wpdb->prepare( "SELECT * FROM $wpdb->usermeta where user_id = %d AND meta_key LIKE %s", $user_id, 'tmstat:%' );
 	$results = $wpdb->get_results( $sql );
 	if ( $results ) {
 		foreach ( $results as $row ) {
