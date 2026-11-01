@@ -733,13 +733,13 @@ function wp4t_add_member_speech(  ) {
 		$projects  = wp4t_get_advanced_projects();
 		$role_list = '';
 		foreach ( $toast_roles as $index => $role ) {
-			$role_list .= '<option value="' . $index . '">' . $role . '</option>';
+			$role_list .= '<option value="' . esc_attr( $index ) . '">' . esc_html( $role ) . '</option>';
 		}
 		foreach ( $competent_leader as $role ) {
-			$role_list .= '<option value="' . $role . '">' . $role . '</option>';
+			$role_list .= '<option value="' . esc_attr( $role ) . '">' . esc_html( $role ) . '</option>';
 		}
 		foreach ( $projects as $code => $role ) {
-			$role_list .= '<option value="' . $code . '">' . $role . '</option>';
+			$role_list .= '<option value="' . esc_attr( $code ) . '">' . esc_html( $role ) . '</option>';
 		}
 		printf( '<div id="add_role_div"><h2>%s</h2><form id="add_role_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', esc_html__( 'Add Role' ), esc_url( admin_url( 'admin.php?page=wp4t_add_member_speech' ) ), $user_id );
 		printf( '<p><select name="_role_meta" id="_role_meta">%s</select></p>', $role_list );
@@ -882,7 +882,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		echo '</table>';
 		foreach ( $projects as $key => $project ) {
 			$s = checked( ! empty( $stats[ $key ] ), true, false );
-			printf( '<p><input type="checkbox" name="stat[%s]" value="1" %s> %s</p>', $key, $s, $project );
+			printf( '<p><input type="checkbox" name="stat[%s]" value="1" %s> %s</p>', esc_attr( $key ), $s, esc_html( $project ) );
 		}
 		submit_button( 'Save Changes', 'primary', 'edit_stats' );
 		rsvpmaker_nonce();
@@ -983,7 +983,7 @@ function wp4t_latest_manual_test() {
 	$members = wp4t_get_club_members();
 	foreach ( $members as $m ) {
 		$l       = wp4t_get_speaking_track( $m->ID );
-		$output .= sprintf( '<p>%s %s</p>', $m->user_login, var_export( $l, true ) );
+		$output .= sprintf( '<p>%s %s</p>', esc_html( $m->user_login ), var_export( $l, true ) );
 	}
 	return $output;
 }
@@ -1163,7 +1163,7 @@ function toastmasters_reconcile() {
 						$manual = sanitize_text_field($_POST['history_add_manual'][$index]);
 						$project_key = sanitize_text_field($_POST['history_add_project'][$index]);
 						$title = stripslashes(sanitize_text_field($_POST['history_add_title'][$index]));
-						$speech_confirm = sprintf('<p>%s %s %s</p>',$manual,$project_key,$title);
+						$speech_confirm = sprintf('<p>%s %s %s</p>', esc_html( $manual ), esc_html( $project_key ), esc_html( $title ));
 					}
 					wp4t_record_history_to_table($user_id, $role, $r_post->datetime, $r_post->ID, 'toastmasters_reconcile', $manual,$project_key,$title,'', $_SERVER['SERVER_NAME'],$count);
 					if(!empty($speech_confirm))
@@ -1743,7 +1743,7 @@ function wp4t_awesome_get_attendance_detail( $user_id ) {
 		$peryear[ $y ]++;
 	}
 	foreach ( $peryear as $year => $count ) {
-		$output .= '<h3>' . $year . '</h3><div>' . $count . '</div>';
+		$output .= '<h3>' . esc_html( $year ) . '</h3><div>' . esc_html( $count ) . '</div>';
 	}
 	return $output;
 }
@@ -1817,7 +1817,7 @@ function toastmasters_cc() {
 		echo esc_html($userdata->first_name);
 		echo ' ';
 		echo esc_html($userdata->last_name);
-		echo '</strong>' . $d . '</td><td>';
+		echo '</strong>' . esc_html( $d ) . '</td><td>';
 		echo $barhtml;
 		if ( isset( $_REQUEST['debug'] ) && ( $count != $pure[ $member ] ) ) {
 			printf( '<br />Detailed speech records: %d, adjusted total %d', $pure[ $member ], $count );
@@ -2205,7 +2205,7 @@ width: 150px;
 $table2
 </table>";
 	echo '<h3>None</h3>';
-	echo '<div>' . implode( '<br />', $nocl ) . '</div>';
+echo '<div>' . wp_kses_post( implode( '<br />', array_map( 'esc_html', $nocl ) ) ) . '</div>';
 	echo $output . implode( $text2 );
 	// wp4t_tm_admin_page_bottom($hook);
 }
@@ -2595,7 +2595,7 @@ th.role {
 		if ( $role == 'Topics Master' ) {
 			$role = 'TT Master';
 		}
-		$l .= '<th class="role">' . $role . '</th>';
+		$l .= '<th class="role">' . esc_html( $role ) . '</th>';
 	}
 	$l .= '</tr>';
 	ksort( $members );
@@ -3001,7 +3001,7 @@ $table2
 		if ( $role == 'Topics Master' ) {
 			$role = 'TT Master';
 		}
-		$l .= '<th class="role">' . $role . '</th>';
+		$l .= '<th class="role">' . esc_html( $role ) . '</th>';
 	}
 	$l .= '</tr>';
 	echo $l;
@@ -3089,7 +3089,7 @@ $table2
 			if ( ( $role == 'COMPETENT COMMUNICATION' ) || empty( $myroles[ $role ] ) ) {
 				continue;
 			}
-				$adv .= sprintf( '<p>%s %s</p>', $role, $myroles[ $role ] );
+				$adv .= sprintf( '<p>%s %s</p>', esc_html( $role ), esc_html( $myroles[ $role ] ) );
 		}
 		if ( ! empty( $adv ) ) {
 				echo '<h3>' . esc_html__( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</h3>' . $adv;
@@ -3562,7 +3562,7 @@ function toastmasters_dues() {
 			if ( ! empty( $order_payments ) ) {
 				krsort( $order_payments );
 				foreach ( $order_payments as $timestamp => $usd ) {
-					$pay .= '$' . $usd . ' paid ' . rsvpmaker_date( 'F Y', (int) $timestamp ) . '<br />';
+					$pay .= '$' . esc_html( $usd ) . ' paid ' . esc_html( rsvpmaker_date( 'F Y', (int) $timestamp ) ) . '<br />';
 				}
 			}
 		}
@@ -4052,7 +4052,7 @@ function wp4t_wp_ajax_tm_edit_detail() {
 	if ( empty( $date ) ) {
 		$date = rsvpmaker_date( $rsvp_options['long_date'], strtotime( $event_date ) );
 	}
-	echo '<strong>Updating ' . $role . ' for ' . $date . '</strong>';
+	echo '<strong>Updating ' . esc_html( $role ) . ' for ' . esc_html( $date ) . '</strong>';
 	printf( '<br />%s<br />%s<br />%s<br />%s', $_POST['manual'], wp4t_get_project_text( $_POST['project'] ), stripslashes( $_POST['title'] ), stripslashes( $_POST['intro'] ) );
 	echo ' <a href="' . admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' . $user_id ) . '">refresh</a> to see changes.';
 	wp_die();
@@ -4903,7 +4903,7 @@ function toastmasters_role_report() {
 	ksort( $userroles );
 	if ( isset( $_GET['details'] ) ) {
 		foreach ( $userroles as $userroledata ) {
-			echo '<h2>' . $userroledata['name'] . '</h2>';
+			echo '<h2>' . esc_html( $userroledata['name'] ) . '</h2>';
 			if ( empty( $userroledata['roledates'] ) ) {
 				continue;
 			}
@@ -6534,7 +6534,7 @@ Show <input type="checkbox" name="speeches" value="1"
 		echo '<p><strong>Administrators</strong>: Consider installing the <a href="https://wordpress.org/plugins/delete-me/">Delete Me</a> plugin to allow users to delete their own accounts and data.</p>';
 	}
 	$data = wpt_data_disclosure( $current_user->ID );
-	echo '<div>Data inventory: ' . implode( ', ', $data ) . '</div>';
+	echo '<div>Data inventory: ' . esc_html( implode( ', ', $data ) ) . '</div>';
 }
 function wpt_data_disclosure ($user_id) {
 	global $wpdb;
@@ -6826,9 +6826,9 @@ function wpt_suggest_all_roles() {
 	printf('<form action="%s" method="get"><input type="hidden" name="page" value="wpt_suggest_all_roles"><p>Meeting <select name="meeting">%s</select> <button>Change</button></p></form>',admin_url('admin.php'),$o);
 	printf('<p>The VP Education, Toastmaster of the Day, or other leader can use this form to quickly suggest roles to members who do not currently have one, with suggestions favoring members who have not held a given role recently.</p><p>Current settings: try to recommend members who have not held a given role in <strong>%d weeks</strong> but who have been active participants within <strong>%d weeks</strong> (<a href="#configure">configure</a>). If messages were sent previously for this meeting, a log will be shown to the right.</p>',$suggest_all_weeks,$suggest_all_active);
 	if(!empty($filled_roles))
-	echo '<p>Filled roles: '.implode(' ',$filled_roles).'</p>';
+	echo '<p>Filled roles: ' . esc_html( implode( ' ', $filled_roles ) ) . '</p>';
 	if(!empty($absent_members))
-	echo '<p>Planned absences: '.implode(' ',$absent_members).'</p>';
+	echo '<p>Planned absences: ' . esc_html( implode( ' ', $absent_members ) ) . '</p>';
 	printf('<form method="post" action="%s"><input type="hidden" name="post_id" value="%d">',admin_url('admin.php?page=wpt_suggest_all_roles&meeting='.$meeting_id),$meeting->ID);
 	$count = 0;
 	$priority_roles = ['Toastmaster of the Day','Speaker','Evaluator'];
