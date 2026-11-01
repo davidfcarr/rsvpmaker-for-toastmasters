@@ -101,19 +101,22 @@ function wp4t_history_report_sql( $report_type, $history_table, $speech_history_
         $report_type = 'latest';
     }
 
+    $history_table_escaped = $wpdb->prepare('%i', $history_table);
+    $speech_table_escaped = $wpdb->prepare('%i', $speech_history_table);
+
     switch ( $report_type ) {
         case 'path':
-            return $wpdb->prepare("SELECT user_id, manual, count(manual) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id, manual ORDER BY user_id, manual " . absint( $limitsql ));
+            return "SELECT user_id, manual, count(manual) as tally FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id, manual ORDER BY user_id, manual " . absint( $limitsql );
         case 'countbyrole':
-            return $wpdb->prepare("SELECT user_id, role, count(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id, role ORDER BY user_id, role " . absint( $limitsql ));
+            return "SELECT user_id, role, count(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id, role ORDER BY user_id, role " . absint( $limitsql );
         case 'countspeeches':
-            return $wpdb->prepare("SELECT user_id, role, count(*) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id, role ORDER BY tally DESC " . absint( $limitsql ));
+            return "SELECT user_id, role, count(*) as tally FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id, role ORDER BY tally DESC " . absint( $limitsql );
         case 'mostactive':
-            return $wpdb->prepare("SELECT user_id, count(role) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id ORDER BY count(role) DESC " . absint( $limitsql ));
+            return "SELECT user_id, count(role) as tally FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id ORDER BY count(role) DESC " . absint( $limitsql );
         case 'speaker':
         case 'latest':
         default:
-            return $wpdb->prepare("SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " ORDER BY datetime DESC " . absint( $limitsql ));
+            return "SELECT * FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " ORDER BY datetime DESC " . absint( $limitsql );
     }
 }
 
@@ -170,11 +173,11 @@ if(is_multisite()) {
     $last_update = $wpdb->get_var( $wpdb->prepare( "SELECT MAX(timestamp) from $history_table" ) );
     if(empty($last_update))
         $last_update = '2000-01-01 00:00:00';
-    $sql = $wpdb->prepare("SELECT * from $history_table_core WHERE 1 AND (user_id IN (" . implode(',', array_fill(0, count($member_ids), '%d')) . ")) AND timestamp > %s ORDER BY datetime DESC", ...array_merge($member_ids, [$last_update]));
+    $sql = $wpdb->prepare("SELECT * from %i WHERE 1 AND (user_id IN (" . implode(',', array_fill(0, count($member_ids), '%d')) . ")) AND timestamp > %s ORDER BY datetime DESC", $history_table_core, ...array_merge($member_ids, [$last_update]));
     $results = $wpdb->get_results($sql);
     printf('<p>%s %d %s</p>', esc_html__('Processing','rsvpmaker-for-toastmasters'), esc_html( absint( sizeof($results) ) ), esc_html__('new records','rsvpmaker-for-toastmasters'));
     foreach($results as $row) {
-        $sql = $wpdb->prepare("INSERT INTO $history_table SET id=%d, domain=%s, role=%s, rolecount=%s, datetime=%s, user_id=%d, post_id=%d, metadata=%s",$row->id,$row->domain,$row->role,$row->rolecount,$row->datetime,$row->user_id,$row->post_id,$row->metadata);
+        $sql = $wpdb->prepare("INSERT INTO %i SET id=%d, domain=%s, role=%s, rolecount=%s, datetime=%s, user_id=%d, post_id=%d, metadata=%s", $history_table, $row->id, $row->domain, $row->role, $row->rolecount, $row->datetime, $row->user_id, $row->post_id, $row->metadata);
         $wpdb->query($sql);
     }
     set_transient('tm_history_cache_updated',time(),12 * HOUR_IN_SECONDS);
@@ -346,7 +349,7 @@ function wp4toastmasters_history_edit() {
             $id = absint( preg_replace('/[^0-9]/','',$key) );
             $value = absint( $value );
             printf('<p>%s %s %s</p>', esc_html__('Updating', 'rsvpmaker-for-toastmasters'), esc_html( $role ), esc_html( (string) $id ) );
-            $sql = $wpdb->prepare( "UPDATE $history_table SET user_id=%d WHERE id=%d", $value, $id );
+            $sql = $wpdb->prepare( "UPDATE %i SET user_id=%d WHERE id=%d", $history_table, $value, $id );
             $wpdb->query($sql);
             if('Speaker' == $role)
             {
@@ -355,7 +358,7 @@ function wp4toastmasters_history_edit() {
                 $project = wp4t_get_project_text($project_key);
                 $title = sanitize_text_field(stripslashes($_POST['_title'][$key]));
                 $intro = wp_kses_post(stripslashes($_POST['_intro'][$key]));
-                $sql = $wpdb->prepare("UPDATE $speech_history_table SET manual=%s, project_key=%s, project=%s, title=%s, intro=%s WHERE history_id=%d",$manual,$project_key,$project,$title,$intro,$id);
+                $sql = $wpdb->prepare("UPDATE %i SET manual=%s, project_key=%s, project=%s, title=%s, intro=%s WHERE history_id=%d", $speech_history_table, $manual,$project_key,$project,$title,$intro,$id);
                 $wpdb->query($sql);
             }
         }
@@ -445,7 +448,7 @@ function wp4toastmasters_history_edit() {
         }
         else 
             $latestchecked = checked( true, true, false );
-        $sql = $wpdb->prepare( "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " ORDER BY datetime DESC LIMIT %d", absint( preg_replace('/[^0-9]/', '', $limitsql) ) );
+        $sql = $wpdb->prepare( "SELECT * FROM %i LEFT JOIN %i ON %i.id = %i.history_id " . $where . " ORDER BY datetime DESC LIMIT %d", $history_table, $speech_history_table, $history_table, $speech_history_table, absint( preg_replace('/[^0-9]/', '', $limitsql) ) );
         $results = $wpdb->get_results($sql);
         foreach($results as $row) {
             $controls = sprintf('<input type="radio" name="select[%d]" value="edit:%s"> %s <input type="radio" name="select[%d]" value="delete:%s"> %s ', esc_attr( $row->id ), esc_attr( $row->id ), esc_html__('Edit','rsvpmaker-for-toastmasters'), esc_attr( $row->id ), esc_attr( $row->id ), esc_html__('Delete','rsvpmaker-for-toastmasters') );
@@ -500,7 +503,7 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
             $role_count = $increment;
         }
         else {
-            $sql = $wpdb->prepare( "SELECT rolecount from $history_table WHERE domain=%s AND post_id=%d ORDER BY rolecount DESC", $domain, absint( $post_id ) );
+            $sql = $wpdb->prepare( "SELECT rolecount from %i WHERE domain=%s AND post_id=%d ORDER BY rolecount DESC", $history_table, $domain, absint( $post_id ) );
             $role_count = (int) $wpdb->get_var($sql);
             $role_count++;
             $increment = $role_count;
@@ -508,7 +511,7 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
     }
     if(empty($timestamp) && $post_id)
         $timestamp = get_rsvp_date($post_id);
-    $sql = $wpdb->prepare("SELECT id, metadata FROM $history_table WHERE domain=%s AND role=%s AND (rolecount=%s OR user_id=%s) AND datetime=%s",$domain,$role,$role_count,$user_id,$timestamp);
+    $sql = $wpdb->prepare("SELECT id, metadata FROM %i WHERE domain=%s AND role=%s AND (rolecount=%s OR user_id=%s) AND datetime=%s", $history_table, $domain,$role,$role_count,$user_id,$timestamp);
     $existing = $wpdb->get_row($sql);
     $id = ( $existing && ! empty( $existing->id ) ) ? (int) $existing->id : 0;
     if($id) {
@@ -525,12 +528,12 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
         if ( ( 'wp4t_update_user_role_archive' === $function ) && in_array( $existing_function, $manual_sources, true ) ) {
             return;
         }
-		$sql = $wpdb->prepare("UPDATE $history_table SET domain=%s, role=%s, rolecount=%s, datetime=%s, user_id=%d, post_id=%d, metadata=%s WHERE id=%d",$domain,$role,$role_count,$timestamp,$user_id,$post_id, serialize(wp4t_make_tm_roledata_array( $function )),$id);
+		$sql = $wpdb->prepare("UPDATE %i SET domain=%s, role=%s, rolecount=%s, datetime=%s, user_id=%d, post_id=%d, metadata=%s WHERE id=%d", $history_table, $domain,$role,$role_count,$timestamp,$user_id,$post_id, serialize(wp4t_make_tm_roledata_array( $function )),$id);
         $wpdb->query($sql);
     }
 	else
     {
-	$sql = $wpdb->prepare("INSERT INTO $history_table SET domain=%s, role=%s, rolecount=%s, datetime=%s, user_id=%d, post_id=%d, metadata=%s",$domain,$role,$role_count,$timestamp,$user_id,$post_id, serialize(wp4t_make_tm_roledata_array( $function )));
+	$sql = $wpdb->prepare("INSERT INTO %i SET domain=%s, role=%s, rolecount=%s, datetime=%s, user_id=%d, post_id=%d, metadata=%s", $history_table, $domain,$role,$role_count,$timestamp,$user_id,$post_id, serialize(wp4t_make_tm_roledata_array( $function )));
     do_action('wp4t_add_history_to_table',$user_id, $role, $timestamp, $post_id, $function, $manual,$project_key,$title,$intro, $domain, $role_count, $was);
 	$success = $wpdb->query($sql);
     $id = ($success) ? $wpdb->insert_id : 0;
@@ -545,10 +548,10 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
         // Check if there is already a speech record for this history_id
 		$speech_id = $wpdb->get_var( $wpdb->prepare( "SELECT speech_id from $speech_history_table WHERE history_id=%d", absint( $id ) ) );
 		if($speech_id) {
-            $sql = $wpdb->prepare("UPDATE $speech_history_table SET `manual`=%s, project_key=%s, project=%s, title=%s, intro=%s, history_id=%d WHERE speech_id=%d",$manual,$project_key,wp4t_get_project_text($project_key),$title,$intro,$id,$speech_id);
+            $sql = $wpdb->prepare("UPDATE %i SET `manual`=%s, project_key=%s, project=%s, title=%s, intro=%s, history_id=%d WHERE speech_id=%d", $speech_history_table, $manual,$project_key,wp4t_get_project_text($project_key),$title,$intro,$id,$speech_id);
 		}
 		else {
-            $sql = $wpdb->prepare("INSERT INTO $speech_history_table (`manual`, project_key, project, title, intro, history_id) VALUES (%s, %s, %s, %s, %s, %d)",$manual,$project_key,wp4t_get_project_text($project_key),$title,$intro,$id);
+            $sql = $wpdb->prepare("INSERT INTO %i (`manual`, project_key, project, title, intro, history_id) VALUES (%s, %s, %s, %s, %s, %d)", $speech_history_table, $manual,$project_key,wp4t_get_project_text($project_key),$title,$intro,$id);
 		}
         //printf("<p>Adding speech record: %s</p>",$sql);
         $wpdb->query($sql);
@@ -656,7 +659,7 @@ function wp4t_history_query($where_or_array = '') {
         $where = 'WHERE '.$where_or_array;
     $history_table = $wpdb->base_prefix.'tm_history';
     $speech_history_table = $wpdb->base_prefix.'tm_speech_history';
-    $sql = $wpdb->prepare("SELECT $select FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " " . $groupby . " " . $orderby . " " . $limit);
+    $sql = $wpdb->prepare("SELECT $select FROM %i LEFT JOIN %i ON %i.id = %i.history_id " . $where . " " . $groupby . " " . $orderby . " " . $limit, $history_table, $speech_history_table, $history_table, $speech_history_table);
     return $wpdb->get_results($sql);   
 } 
 function wp4t_new_speaker_details_history($history_id, $manual, $project_key, $project_text, $title ) {
@@ -692,7 +695,7 @@ function wpt_history_get_roles() {
     $toast_roles[] = 'Best Evaluator';
     $history_table = $wpdb->base_prefix.'tm_history';
     $domain = sanitize_text_field($_SERVER['SERVER_NAME']);
-    $sql = $wpdb->prepare( "SELECT distinct role FROM $history_table WHERE domain=%s AND role != %s AND role != %s ORDER BY role ", $domain, 'Speaker', 'Attended' );
+    $sql = $wpdb->prepare( "SELECT distinct role FROM %i WHERE domain=%s AND role != %s AND role != %s ORDER BY role ", $history_table, $domain, 'Speaker', 'Attended' );
     $results = $wpdb->get_results($sql);
     if($results) {
         foreach($results as $row) 
@@ -709,7 +712,11 @@ function wpt_get_history_by_meeting($date) {
     $domain = sanitize_text_field($_SERVER['SERVER_NAME']);
     $results = $wpdb->get_results(
         $wpdb->prepare(
-            "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id WHERE datetime=%s AND domain=%s",
+            "SELECT * FROM %i LEFT JOIN %i ON %i.id = %i.history_id WHERE datetime=%s AND domain=%s",
+            $history_table,
+            $speech_history_table,
+            $history_table,
+            $speech_history_table,
             $date,
             $domain
         )
@@ -720,14 +727,14 @@ function wpt_update_history_by_id($history_id, $user_id, $post_id, $was=0) {
     global $wpdb;
     $history_table = $wpdb->base_prefix.'tm_history';
     $history_id = absint( $history_id );
-    $role = $wpdb->get_var( $wpdb->prepare( "SELECT role FROM $history_table WHERE id=%d", $history_id ) );
+    $role = $wpdb->get_var( $wpdb->prepare( "SELECT role FROM %i WHERE id=%d", $history_table, $history_id ) );
     if($user_id) {
         $metadata = serialize( wp4t_make_tm_roledata_array( 'toastmasters_reconcile_manual_edit' ) );
-        $sql = $wpdb->prepare( "UPDATE $history_table SET user_id=%d, metadata=%s WHERE id=%d", $user_id, $metadata, $history_id );
+        $sql = $wpdb->prepare( "UPDATE %i SET user_id=%d, metadata=%s WHERE id=%d", $history_table, $user_id, $metadata, $history_id );
         do_action('wpt_update_history_by_id',$user_id, $role, $post_id, $was);
     }
     else {
-        $sql = $wpdb->prepare( "DELETE FROM $history_table WHERE id=%d", $history_id );
+        $sql = $wpdb->prepare( "DELETE FROM %i WHERE id=%d", $history_table, $history_id );
         do_action('wpt_remove_history_by_id',$was, $role, $post_id);
     }
     $wpdb->query($sql);
@@ -737,16 +744,16 @@ function wpt_update_speech_history_by_id($history_id,$manual,$project_key,$title
     $history_table = $wpdb->base_prefix.'tm_history';
     $speech_history_table = $wpdb->base_prefix.'tm_speech_history';
     $history_id = absint( $history_id );
-    $current_record = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $speech_history_table WHERE history_id=%d", $history_id ) );
+    $current_record = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE history_id=%d", $speech_history_table, $history_id ) );
     if(!$current_record)
         return;
     if(($current_record->manual != $manual) || ($current_record->project_key != $project_key) || ($current_record->title != $title)) {
         $project = wp4t_get_project_text($project_key);
-        $sql = $wpdb->prepare("UPDATE $speech_history_table SET manual=%s, project_key=%s, title=%s, project=%s WHERE history_id=%d",$manual,$project_key,$title,$project,$history_id);
+        $sql = $wpdb->prepare("UPDATE %i SET manual=%s, project_key=%s, title=%s, project=%s WHERE history_id=%d", $speech_history_table, $manual,$project_key,$title,$project,$history_id);
         do_action('wpt_update_speech_history_by_id',$manual,$project_key,$project,$title,$post_id,$user_id);
         $wpdb->query($sql);
         $metadata = serialize( wp4t_make_tm_roledata_array( 'toastmasters_reconcile_manual_edit' ) );
-        $wpdb->query( $wpdb->prepare( "UPDATE $history_table SET metadata=%s WHERE id=%d", $metadata, $history_id ) );
+        $wpdb->query( $wpdb->prepare( "UPDATE %i SET metadata=%s WHERE id=%d", $history_table, $metadata, $history_id ) );
     }
 }
 function wpt_minutes_from_history($history_post_id = '') {
@@ -782,7 +789,7 @@ function wpt_minutes_from_history($history_post_id = '') {
         }
     }
     $domain = sanitize_text_field( $_SERVER['SERVER_NAME'] );
-    $sql = $wpdb->prepare( "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id=$speech_history_table.history_id WHERE post_id=%d AND domain=%s", $history_post_id, $domain );
+    $sql = $wpdb->prepare( "SELECT * FROM %i LEFT JOIN %i ON %i.id=%i.history_id WHERE post_id=%d AND domain=%s", $history_table, $speech_history_table, $history_table, $speech_history_table, $history_post_id, $domain );
     //$content .= '<p>'.$sql.'</p>';
     $history_records = $wpdb->get_results($sql);
     $debug .= '<p>History records: '.var_export($history_records,true).'</p>';
@@ -942,7 +949,7 @@ function wp4t_tm_history_lastdid() {
         return [];
     }
     $placeholders = implode( ',', array_fill( 0, count( $m ), '%d' ) );
-    $sql = $wpdb->prepare( "SELECT * FROM $history_table WHERE user_id IN ($placeholders) AND datetime > DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 YEAR) ORDER BY datetime", ...$m );
+    $sql = $wpdb->prepare( "SELECT * FROM %i WHERE user_id IN ($placeholders) AND datetime > DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 YEAR) ORDER BY datetime", $history_table, ...$m );
     try {
         $wpdb->show_errors(false);
         $results = $wpdb->get_results($sql);

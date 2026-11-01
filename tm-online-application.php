@@ -802,7 +802,7 @@ function wp4t_check_application_payment( $app_id ) {
 			return sprintf('<span style="color: green; font-weight: bold;">Paid: %s (%s)</span>',$row->amount,$row->status);
 	}
 	$key      = 'tmapplication' . $app_id;
-	$sql      = $wpdb->prepare("SELECT meta_value FROM $wpdb->postmeta WHERE meta_key=%s", $key);
+	$sql      = $wpdb->prepare("SELECT meta_value FROM %i WHERE meta_key=%s", $wpdb->postmeta, $key);
 	$paid     = $wpdb->get_row( $sql );
 	$sql      = $wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_content LIKE %s AND post_status=%s", '%tm_member_application%', 'publish');
 	$app_page = $wpdb->get_var( $sql );

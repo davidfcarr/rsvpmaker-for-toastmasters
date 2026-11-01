@@ -736,7 +736,7 @@ function future_toastmaster_meetings( $limit = 10 ) {
 
 	$t = time() - (HOUR_IN_SECONDS * 2);
 
-	$sql = $wpdb->prepare("SELECT *, date as datetime, ID as postID from {$wpdb->posts} JOIN {$event_table} ON {$wpdb->posts}.ID = {$event_table}.event WHERE post_status=%s AND (ts_start > %d OR ts_end > %d) AND post_content LIKE %s ORDER BY date LIMIT 0,%d", 'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
+	$sql = $wpdb->prepare("SELECT *, date as datetime, ID as postID from %i JOIN %i ON %i.ID = %i.event WHERE post_status=%s AND (ts_start > %d OR ts_end > %d) AND post_content LIKE %s ORDER BY date LIMIT 0,%d", $wpdb->posts, $event_table, $wpdb->posts, $event_table, 'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
 
 	return $wpdb->get_results($sql);
 
@@ -756,7 +756,7 @@ function past_toastmaster_meetings( $limit = 10000, $buffer = 0 ) {
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-	$sql = $wpdb->prepare("SELECT * from {$wpdb->posts} JOIN {$event_table} ON {$wpdb->posts}.ID = {$event_table}.event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC LIMIT 0,%d", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
+	$sql = $wpdb->prepare("SELECT * from %i JOIN %i ON %i.ID = %i.event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC LIMIT 0,%d", $wpdb->posts, $event_table, $wpdb->posts, $event_table, 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
 
 	return $wpdb->get_results($sql);
 
@@ -792,7 +792,7 @@ function next_toastmaster_meeting() {
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-	$sql = $wpdb->prepare("SELECT * from {$wpdb->posts} JOIN {$event_table} ON {$wpdb->posts}.ID = {$event_table}.event WHERE post_status=%s AND date > NOW() AND post_content LIKE %s ORDER BY date", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
+	$sql = $wpdb->prepare("SELECT * from %i JOIN %i ON %i.ID = %i.event WHERE post_status=%s AND date > NOW() AND post_content LIKE %s ORDER BY date", $wpdb->posts, $event_table, $wpdb->posts, $event_table, 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
 
 	return $wpdb->get_row($sql);
 

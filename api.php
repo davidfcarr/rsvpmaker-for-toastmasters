@@ -3469,8 +3469,8 @@ class WP4T_Evaluation extends WP_REST_Controller {
 		$response['previous_speeches'] = [];
 		$history_table = $wpdb->base_prefix.'tm_history';
 		$speech_history_table = $wpdb->base_prefix.'tm_speech_history';	
-		$sql = "SELECT user_id as ID, datetime, project_key as project, project as project_text, title, post_id FROM `".$history_table."` join ".$speech_history_table." ON id=history_id WHERE `role` LIKE %s AND `datetime` < NOW() AND `domain` LIKE %s ";
-		$params = array('Speaker', sanitize_text_field($_SERVER['SERVER_NAME']));
+		$sql = "SELECT user_id as ID, datetime, project_key as project, project as project_text, title, post_id FROM %i join %i ON id=history_id WHERE `role` LIKE %s AND `datetime` < NOW() AND `domain` LIKE %s ";
+		$params = array($history_table, $speech_history_table, 'Speaker', sanitize_text_field($_SERVER['SERVER_NAME']));
 		if(isset($_GET['speaker'])) {
 			$sql .= "AND user_id=%d ";
 			$params[] = intval($_GET['speaker']);

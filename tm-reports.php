@@ -4539,7 +4539,7 @@ label {
 		else 
 		{
 			if(is_multisite()) {
-				$sql = "SELECT blog_id FROM $wpdb->blogs WHERE domain='$row->domain' "; // error_log('tm-reports.php line 10171 '.$sql);
+				$sql = $wpdb->prepare( "SELECT blog_id FROM $wpdb->blogs WHERE domain=%s", $row->domain );
 				//echo $sql;
 				$blog_id = $wpdb->get_var($sql);
 				if($blog_id) {
@@ -4870,7 +4870,7 @@ function wpt_json_send( $json_data, $upload_only = false ) {
 			if ( ! $row["toastmasters_id"] ) {
 				continue;
 			}
-			$sql = "SELECT user_id FROM $wpdb->usermeta WHERE meta_key='toastmasters_id' AND meta_value='" . $row["toastmasters_id"]."' ";
+			$sql = $wpdb->prepare( "SELECT user_id FROM $wpdb->usermeta WHERE meta_key=%s AND meta_value=%s", 'toastmasters_id', $row["toastmasters_id"] );
 			$user_id = $wpdb->get_var( $sql );
 			if ( ! $user_id ) {
 				continue;
@@ -5985,7 +5985,7 @@ class DuesExtractor {
 }
 function wp4t_get_treasurer_notes( $member_id, $treasurer_note ) {
 	global $wpdb;
-	$sql     = "SELECT * FROM $wpdb->usermeta WHERE user_id= $member_id AND meta_key='$treasurer_note' ORDER BY umeta_id DESC";
+	$sql     = $wpdb->prepare( "SELECT * FROM $wpdb->usermeta WHERE user_id=%d AND meta_key=%s ORDER BY umeta_id DESC", $member_id, $treasurer_note );
 	$results = $wpdb->get_results( $sql );
 	if ( empty( $results ) ) {
 		return;
@@ -6059,7 +6059,7 @@ function wpt_dues_report() {
 	$treasurer_note = 'treasurer_note_' . get_current_blog_id();
 	$renewal_dates = wpt_renewal_dates();
 	$members        = wp4t_get_club_members();
-	$sql = "SELECT * FROM $stripetable WHERE (description LIKE '%Renewal %' OR description LIKE '%Application %' )  ORDER BY id DESC LIMIT 0,100";
+	$sql = $wpdb->prepare( "SELECT * FROM $stripetable WHERE (description LIKE %s OR description LIKE %s)  ORDER BY id DESC LIMIT 0,100", '%Renewal %', '%Application %' );
 	$results = $wpdb->get_results($sql);
 	foreach($results as $row) {
 		preg_match('/Renewal \(([0-9]+)\)/',$row->description,$match);
@@ -6073,7 +6073,7 @@ function wpt_dues_report() {
 		if(isset($match[1])) {
 			$app_id = $match[1];
 			$email = get_post_meta($app_id,'user_email',true);
-			$sql = "SELECT user_id FROM $wpdb->usermeta WHERE meta_key='application_id_".get_current_blog_id()."' AND meta_value=$app_id ";
+			$sql = $wpdb->prepare( "SELECT user_id FROM $wpdb->usermeta WHERE meta_key=%s AND meta_value=%d", 'application_id_'.get_current_blog_id(), $app_id );
 			//printf('<p>%s</p>',$sql);
 			$user_id = $wpdb->get_var($sql);
 			if($user_id) {
@@ -6083,18 +6083,18 @@ function wpt_dues_report() {
 			}
 		}
 		if($user_id) {
-			$sql = "update $stripetable SET user_id=$user_id WHERE id=$row->id";
+			$sql = $wpdb->prepare( "update $stripetable SET user_id=%d WHERE id=%d", $user_id, $row->id );
 			$wpdb->query($sql);
 		}
 	}
-	$sql = "SELECT * FROM $stripetable WHERE user_id=0 ORDER BY id DESC LIMIT 0,100";
+	$sql = $wpdb->prepare( "SELECT * FROM $stripetable WHERE user_id=%d ORDER BY id DESC LIMIT 0,100", 0 );
 	$results = $wpdb->get_results($sql);
 	foreach($results as $row) {
 		$user = get_user_by('email',$row->email);
 		if(isset($user->ID)) 
-			$wpdb->query("update $stripetable SET user_id=$user->ID WHERE id=$row->id");
+			$wpdb->query( $wpdb->prepare( "update $stripetable SET user_id=%d WHERE id=%d", $user->ID, $row->id ) );
 	}
-	$sql = "SELECT $wpdb->usermeta.user_id, amount, meta_value FROM $stripetable JOIN $wpdb->usermeta ON $stripetable.user_id=$wpdb->usermeta.user_id WHERE meta_key='".'tm_renew_until_'.get_current_blog_id()."' AND (description LIKE '%Renewal%' OR description LIKE '%Application %' ) ";
+	$sql = $wpdb->prepare( "SELECT $wpdb->usermeta.user_id, amount, meta_value FROM $stripetable JOIN $wpdb->usermeta ON $stripetable.user_id=$wpdb->usermeta.user_id WHERE meta_key=%s AND (description LIKE %s OR description LIKE %s)", 'tm_renew_until_'.get_current_blog_id(), '%Renewal%', '%Application %' );
 	$results = $wpdb->get_results($sql); //recorded as intent
 	foreach($results as $row) {
 		if(empty($row->meta_value))
@@ -6102,11 +6102,11 @@ function wpt_dues_report() {
 		update_user_meta($row->user_id,'member_paid_' . get_current_blog_id().'_'.$row->meta_value,$row->amount);
 		update_user_meta($row->user_id,'paid_until_' . get_current_blog_id(),$row->meta_value);
 	}
-	$wpdb->query("delete from $wpdb->usermeta WHERE meta_key='".'tm_renew_until_'.get_current_blog_id()."' ");
+	$wpdb->query( $wpdb->prepare( "delete from $wpdb->usermeta WHERE meta_key=%s", 'tm_renew_until_'.get_current_blog_id() ) );
 	if ( isset( $_POST['match'] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 		foreach ( $_POST['match'] as $row_id => $match ) {
 			$row_id = (int) $row_id;
-			$sql = "UPDATE $stripetable SET user_id=$match WHERE id=$row_id";
+			$sql = $wpdb->prepare( "UPDATE $stripetable SET user_id=%d WHERE id=%d", $match, $row_id );
 			$wpdb->query( $sql );
 		}
 	}
@@ -6149,7 +6149,7 @@ function wpt_dues_report() {
 		}
 		// echo 'renewal: '.$expected_renewal; print_r($plus6);
 	}
-	$sql = "SELECT * FROM $stripetable WHERE user_id != 0 AND date > DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY date DESC LIMIT 0,10";
+	$sql = $wpdb->prepare( "SELECT * FROM $stripetable WHERE user_id != %d AND date > DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY date DESC LIMIT 0,10", 0 );
 	$latest = $wpdb->get_results($sql);
 	if($latest) {
 	echo '<h2>Latest Payments</h2>';
@@ -6347,7 +6347,7 @@ function wpt_member_paid_until($member_id) {
 	}
 	if(empty($until)) {
 		$lookup = "TIpayment_".get_current_blog_id().'_';
-		$sql = "SELECT meta_key FROM $wpdb->usermeta WHERE user_id=$member_id AND meta_key LIKE '$lookup%' ORDER BY umeta_id ";
+		$sql = $wpdb->prepare( "SELECT meta_key FROM $wpdb->usermeta WHERE user_id=%d AND meta_key LIKE %s ORDER BY umeta_id", $member_id, $lookup.'%' );
 		$key = $wpdb->get_var($sql);
 		$until = str_replace($lookup,'',$key);
 	}
@@ -6568,10 +6568,10 @@ function wpt_data_disclosure ($user_id) {
 			if(!empty($userdata->$index))
 				$data[] = $label;
 		}
-		$sql = "SELECT * FROM $history_table WHERE role='Speaker' AND user_id=".$user_id;
+		$sql = $wpdb->prepare( "SELECT * FROM $history_table WHERE role=%s AND user_id=%d", 'Speaker', $user_id );
 		$results = $wpdb->get_results($sql);
 		$data[] = "Speech records: ".sizeof($results);
-		$sql = "SELECT * FROM $history_table WHERE role!='Speaker' AND user_id=".$user_id;
+		$sql = $wpdb->prepare( "SELECT * FROM $history_table WHERE role!=%s AND user_id=%d", 'Speaker', $user_id );
 		$results = $wpdb->get_results($sql);
 		$data[] = "Other meeting role records: ".sizeof($results);
 		$blogs = get_blogs_of_user($user_id);
@@ -6591,7 +6591,7 @@ function wpt_evaluation_reminder() {
 		$date = preg_replace('/ [0-9]{2}:[0-9]{2}:[0-9]{2}/','',$past[0]->datetime);
 		$mail['html'] = "<p>You are receiving this message as part of the evaluation team for $date</p>";
 		$post_id = $past[0]->ID;
-		$sql = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post_id AND meta_key LIKE '_role_Speaker%' ORDER BY meta_key";
+		$sql = $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE %s ORDER BY meta_key", $post_id, '_role_Speaker%' );
 		$results = $wpdb->get_results($sql);
 		foreach($results as $row) {
 			if(is_numeric($row->meta_value) && $row->meta_value > 0)
@@ -6603,7 +6603,7 @@ function wpt_evaluation_reminder() {
 				else
 				{
 					if(!$evaluators) {
-						$sql = "SELECT * FROM $wpdb->postmeta WHERE post_id=$post_id AND meta_key LIKE '%Evaluator%' AND meta_value > 0 ORDER BY meta_key";
+						$sql = $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE %s AND meta_value > 0 ORDER BY meta_key", $post_id, '%Evaluator%' );
 						$evalres = $wpdb->get_results($sql);
 						foreach($evalres as $evrow) {
 							if(is_numeric($evrow->meta_value))
@@ -6637,7 +6637,7 @@ function wpt_evaluation_reminder() {
 }
 function wpt_evaluation_check($speaker_id,$date) {
 	global $wpdb;
-	$sql = "SELECT umeta_id FROM $wpdb->usermeta WHERE user_id=$speaker_id AND meta_key LIKE 'evaluation|".$date."%'";
+	$sql = $wpdb->prepare( "SELECT umeta_id FROM $wpdb->usermeta WHERE user_id=%d AND meta_key LIKE %s", $speaker_id, 'evaluation|'.$date.'%' );
 	return $wpdb->get_var($sql);
 }
 function wp4t_agenda_template_editor () {
@@ -6710,12 +6710,12 @@ function wpt_suggest_all_roles() {
 	
 	$recent = [];
 	$active = [];
-	$sql = "SELECT * FROM `$history_table` WHERE datetime > DATE_SUB(CURDATE(), INTERVAL $suggest_all_weeks WEEK) AND domain='".$_SERVER['SERVER_NAME']."'";
+	$sql = $wpdb->prepare( "SELECT * FROM `$history_table` WHERE datetime > DATE_SUB(CURDATE(), INTERVAL %d WEEK) AND domain=%s", $suggest_all_weeks, $_SERVER['SERVER_NAME'] );
 	$results = $wpdb->get_results($sql);
 	foreach($results as $row) {
 		$recent[$row->role][] = $row->user_id;
 	}
-	$sql = "SELECT * FROM `$history_table` WHERE datetime > DATE_SUB(CURDATE(), INTERVAL $suggest_all_active WEEK) AND domain='".$_SERVER['SERVER_NAME']."'";
+	$sql = $wpdb->prepare( "SELECT * FROM `$history_table` WHERE datetime > DATE_SUB(CURDATE(), INTERVAL %d WEEK) AND domain=%s", $suggest_all_active, $_SERVER['SERVER_NAME'] );
 	$results = $wpdb->get_results($sql);
 	foreach($results as $row) {
 		if(!in_array($row->user_id,$active))
@@ -7492,7 +7492,7 @@ function wpt_vote_by_email($content) {
 				$content .= sprintf('<p>Recorded your vote for %s: %s</p>', esc_html($bkey), esc_html($choice) );
 			}
 		$email_vote = '';
-		$sql ="SELECT post_id, meta_key, meta_value FROM $wpdb->posts p JOIN $wpdb->postmeta m ON p.ID = m.post_id WHERE p.post_type='tmminutes' AND m.`meta_key` = 'tm_ballot' $where ORDER BY `meta_id` DESC";
+		$sql = $wpdb->prepare( "SELECT post_id, meta_key, meta_value FROM $wpdb->posts p JOIN $wpdb->postmeta m ON p.ID = m.post_id WHERE p.post_type=%s AND m.`meta_key` = %s ORDER BY `meta_id` DESC", 'tmminutes', 'tm_ballot' );
 		$results = $wpdb->get_results($sql);
 		foreach($results as $row) {
 			$ballot = unserialize($row->meta_value);

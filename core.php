@@ -2404,7 +2404,7 @@ function wp4t_reconcile_roleblock( $atts ) {
 
 	for ( $i = $start; $i < ( $count + $start ); $i++ ) {
 
-		$sql = $wpdb->prepare("SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id WHERE post_id=%d AND role=%s AND rolecount=%d ", $post->ID, $role, $i);
+		$sql = $wpdb->prepare("SELECT * FROM %i LEFT JOIN %i ON %i.id = %i.history_id WHERE post_id=%d AND role=%s AND rolecount=%d ", $history_table, $speech_history_table, $history_table, $speech_history_table, $post->ID, $role, $i);
 
 		$row = $wpdb->get_row($sql);
 
@@ -3822,17 +3822,17 @@ function wp4t_speech_progress() {
 
 	$sql = "SELECT DISTINCT $wpdb->posts.ID as postID, $wpdb->posts.*, a1.date as datetime, a2.meta_value as template
 
-	 FROM " . $wpdb->posts . '
+	 FROM %i
 
-	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
+	 JOIN %i a1 ON %i.ID =a1.event
 
-	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key LIKE '_role_Speaker%' AND a2.meta_value=%d
+	 JOIN %i a2 ON %i.ID =a2.post_id AND a2.meta_key LIKE %s AND a2.meta_value=%d
 
 	 WHERE date < CURDATE()
 
 	 ORDER BY date DESC";
 
-	$results = $wpdb->get_results( $wpdb->prepare( $sql, $user_id ) );
+	$results = $wpdb->get_results( $wpdb->prepare( $sql, $wpdb->posts, get_rsvpmaker_event_table(), $wpdb->posts, $wpdb->postmeta, $wpdb->posts, '_role_Speaker%', $user_id ) );
 
 	foreach ( $results as $row ) {
 
@@ -3862,17 +3862,17 @@ function wp4t_speech_progress() {
 
 	$sql = "SELECT DISTINCT $wpdb->posts.ID as postID, $wpdb->posts.*, a1.date as datetime, a2.meta_value as template
 
-	 FROM " . $wpdb->posts . '
+	 FROM %i
 
-	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
+	 JOIN %i a1 ON %i.ID =a1.event
 
-	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key NOT LIKE '%Speaker%' AND meta_key NOT LIKE '_edit_last' AND a2.meta_value=%d
+	 JOIN %i a2 ON %i.ID =a2.post_id AND a2.meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND a2.meta_value=%d
 
 	 WHERE a1.date < CURDATE()
 
 	 ORDER BY a1.date DESC";
 
-	$results = $wpdb->get_results( $wpdb->prepare( $sql, $user_id ) );
+	$results = $wpdb->get_results( $wpdb->prepare( $sql, $wpdb->posts, get_rsvpmaker_event_table(), $wpdb->posts, $wpdb->postmeta, $wpdb->posts, '%Speaker%', '_edit_last', $user_id ) );
 
 	foreach ( $results as $row ) {
 
@@ -3892,17 +3892,17 @@ function wp4t_speech_progress() {
 
 	$sql = "SELECT DISTINCT $wpdb->posts.ID as postID, $wpdb->posts.*, a1.date as datetime, a2.meta_value as template
 
-	 FROM " . $wpdb->posts . '
+	 FROM %i
 
-	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event 
+	 JOIN %i a1 ON %i.ID =a1.event 
 
-	 JOIN " . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id AND a2.meta_key LIKE '_role_Speaker%' AND a2.meta_value=%d  AND concat('',a2.meta_value * 1) = a2.meta_value
+	 JOIN %i a2 ON %i.ID =a2.post_id AND a2.meta_key LIKE %s AND a2.meta_value=%d  AND concat('',a2.meta_value * 1) = a2.meta_value
 
 	 WHERE a1.date < %s
 
 	 ORDER BY a1.date DESC";
 
-	$results = $wpdb->get_results( $wpdb->prepare( $sql, $user_id, $now ) );
+	$results = $wpdb->get_results( $wpdb->prepare( $sql, $wpdb->posts, get_rsvpmaker_event_table(), $wpdb->posts, $wpdb->postmeta, $wpdb->posts, '_role_Speaker%', $user_id, $now ) );
 
 	foreach ( $results as $row ) {
 
@@ -12923,15 +12923,15 @@ function wp4t_signup_sheet( $atts = array() ) {
 
 		}
 
-		$sql  = 'SELECT date as datetime
+		$sql  = "SELECT date as datetime
 
-	 FROM ' . $wpdb->posts . '
+	 FROM %i
 
-	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
+	 JOIN %i a1 ON %i.ID =a1.event
 
-	 WHERE a1.date > CURDATE() AND (post_status='publish' OR post_status='draft') AND (post_content LIKE '%[toastmaster%' OR post_content LIKE '%wp:wp4toastmasters%') ORDER BY a1.date";
+	 WHERE a1.date > CURDATE() AND (post_status='publish' OR post_status='draft') AND (post_content LIKE %s OR post_content LIKE %s) ORDER BY a1.date";
 
-		$next = "'" . $wpdb->get_var( $sql ) . "'";
+		$next = "'" . $wpdb->get_var( $wpdb->prepare( $sql, $wpdb->posts, get_rsvpmaker_event_table(), $wpdb->posts, '%[toastmaster%', '%wp:wp4toastmasters%' ) ) . "'";
 
 		if ( isset( $atts['limit'] ) ) {// shortcode version
 
@@ -22309,19 +22309,19 @@ class role_history {
 
 		}
 
-		$sql = "SELECT DISTINCT $wpdb->posts.ID as postID, $wpdb->posts.post_title, a1.date as datetime, date_format(a1.date,'%Y-%m-%d') as ymddate, a2.meta_key as role
+		$sql = "SELECT DISTINCT %i.ID as postID, %i.post_title, a1.date as datetime, date_format(a1.date,'%Y-%m-%d') as ymddate, a2.meta_key as role
 
-	 FROM " . $wpdb->posts . '
+	 FROM %i
 
-	 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . '.ID =a1.event
+	 JOIN %i a1 ON %i.ID =a1.event
 
-	 JOIN ' . $wpdb->postmeta . ' a2 ON ' . $wpdb->posts . ".ID =a2.post_id 
+	 JOIN %i a2 ON %i.ID =a2.post_id 
 
-	 WHERE  a1.date < %s AND post_status='publish' AND a2.meta_key LIKE '_role_%' AND a2.meta_value=%d
+	 WHERE  a1.date < %s AND post_status='publish' AND a2.meta_key LIKE %s AND a2.meta_value=%d
 
 	 ORDER BY a1.date DESC";
 
-		$this->full_history = $wpdb->get_results( $wpdb->prepare( $sql, $start_date, $user_id ) );
+		$this->full_history = $wpdb->get_results( $wpdb->prepare( $sql, $wpdb->posts, $wpdb->posts, $wpdb->posts, get_rsvpmaker_event_table(), $wpdb->posts, $wpdb->postmeta, $wpdb->posts, $start_date, '_role_%', $user_id ) );
 
 		if ( $this->full_history ) {
 
@@ -22393,7 +22393,7 @@ class role_history {
 
 			$history_table = $wpdb->base_prefix.'tm_history';
 
-				$sql = $wpdb->prepare("SELECT count(*) FROM `$history_table` WHERE role = 'Speaker' AND user_id=%d", intval( $this->user_id ));
+				$sql = $wpdb->prepare("SELECT count(*) FROM %i WHERE role = 'Speaker' AND user_id=%d", $history_table, intval( $this->user_id ));
 
 			return $wpdb->get_var( $sql );
 
@@ -22832,17 +22832,15 @@ function toastmasters_role_signup() {
 
 			$date = get_rsvp_date( $post_id );
 
-			$startfrom = " '$date' ";
+			$sql  = "SELECT DISTINCT %i.ID as postID, %i.*, a1.date as datetime, a1.date as datetime, date_format(a1.date,'%M %e, %Y') as date
 
-			$sql  = "SELECT DISTINCT $wpdb->posts.ID as postID, $wpdb->posts.*, a1.date as datetime, a1.date as datetime, date_format(a1.date,'%M %e, %Y') as date
+		 FROM %i
 
-		 FROM " . $wpdb->posts . '
+		 JOIN %i a1 ON %i.ID =a1.event
 
-		 JOIN ' . get_rsvpmaker_event_table() . ' a1 ON ' . $wpdb->posts . ".ID =a1.event
+		 WHERE a1.date > %s AND post_status='publish' AND (post_content LIKE %s OR post_content LIKE %s) ORDER BY a1.date";
 
-		 WHERE a1.date > %s AND post_status='publish' AND (post_content LIKE '%role=%' OR post_content LIKE '%wp:wp%') ORDER BY a1.date";
-
-			$next = $wpdb->get_row( $wpdb->prepare( $sql, $startfrom ) );
+			$next = $wpdb->get_row( $wpdb->prepare( $sql, $wpdb->posts, $wpdb->posts, $wpdb->posts, get_rsvpmaker_event_table(), $wpdb->posts, $date, '%role=%', '%wp:wp%' ) );
 
 			if ( $next && ! isset( $_REQUEST['editor_assign'] ) ) {
 
