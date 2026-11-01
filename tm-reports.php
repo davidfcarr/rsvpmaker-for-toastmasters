@@ -2738,7 +2738,7 @@ function wp4t_import_fth() {
 				foreach ( $results as $r ) {
 					$matching .= $users_id[ $r->user_id ];
 				}
-				printf( '<p><select name="user[%s]">%s</select> = %s</p>', esc_attr($nameindex), $matching . $userlist, esc_html($name) );
+				printf( '<p><select name="user[%s]">%s</select> = %s</p>', esc_attr($nameindex), wp_kses_post( $matching . $userlist ), esc_html($name) );
 			}
 			foreach ( $stats['date'] as $nameindex => $daterow ) {
 				// print_r($namerow);
@@ -2773,9 +2773,9 @@ function wp4t_import_fth() {
 				if ( ( $role == 'Table Topics Contestant' ) && ( $tracked == 'Table Topics' ) ) {
 					$s = selected( true, true, false );
 				}
-				$options .= sprintf( '<option value="%s" %s> %s</option>', esc_attr( $tracked ), $s, esc_html( $tracked ) );
+				$options .= sprintf( '<option value="%s" %s> %s</option>', esc_attr( $tracked ), wp_kses_post( $s ), esc_html( $tracked ) );
 			}
-			printf( '<p><select name="rolelist[%s]">%s</select> = %s</p>', esc_attr( $role ), $options, esc_html( $role ) );
+			printf( '<p><select name="rolelist[%s]">%s</select> = %s</p>', esc_attr( $role ), wp_kses_post( $options ), esc_html( $role ) );
 		}
 		echo '<h3>Speech Projects</h3>';
 		$project_options = get_toast_speech_options();
@@ -2933,7 +2933,7 @@ function toastmasters_activity_log() {
 </form>
 	<?php
 	if ( ! empty( $output ) ) {
-		echo $output;
+		echo wp_kses_post( $output );
 	}
 	wp4t_tm_admin_page_bottom( $hook );
 }
@@ -3020,7 +3020,7 @@ width: 95%;
 		$l .= '<th class="role">' . esc_html( $role ) . '</th>';
 	}
 	$l .= '</tr>';
-	echo $l;
+	echo wp_kses_post( $l );
 	$security = wp4t_get_tm_security();
 	if ( isset( $_REQUEST['edit'] ) && current_user_can( $security['edit_member_stats'] ) ) {
 		echo '<tr><td>';
@@ -4365,7 +4365,7 @@ function wp4t_evaluations( $demo = false ) {
 	$events = rsvpmaker_get_past_events( 50 );
 	if ( $events ) {
 		foreach ( $events as $event ) {
-			$sql = "SELECT meta_key, meta_value FROM $wpdb->postmeta WHERE post_id=" . $event->ID . " AND meta_key LIKE '_role_Speaker_%'";
+			$sql = $wpdb->prepare( "SELECT meta_key, meta_value FROM $wpdb->postmeta WHERE post_id=%d AND meta_key LIKE %s", $event->ID, '_role_Speaker_%' );
 			$rows = $wpdb->get_results( $sql );
 			if ( $rows ) {
 				printf('<h3>%s</h3>', rsvpmaker_date( 'F jS, Y', $event->ts_start ) );
@@ -4391,7 +4391,7 @@ function wp4t_evaluations( $demo = false ) {
 	<section class="rsvpmaker" id="myevaluations">
 			<?php
 			global $current_user;
-			$sql     = "SELECT * FROM $wpdb->usermeta WHERE user_id=" . $current_user->ID . " AND meta_key LIKE 'evaluation|%' ORDER BY meta_key DESC";
+			$sql     = $wpdb->prepare( "SELECT * FROM $wpdb->usermeta WHERE user_id=%d AND meta_key LIKE %s ORDER BY meta_key DESC", $current_user->ID, 'evaluation|%' );
 			$results = $wpdb->get_results( $sql );
 			if ( $results ) {
 				echo '<h3>Evaluations of My Speeches</h3>';
@@ -4410,7 +4410,7 @@ function wp4t_evaluations( $demo = false ) {
 		</section>
 		<section class="rsvpmaker" id="others">
 			<?php
-			$sql     = "SELECT * FROM $wpdb->usermeta WHERE meta_key LIKE 'evaluation|%|" . $current_user->user_login . "' ORDER BY meta_key DESC";
+			$sql     = $wpdb->prepare( "SELECT * FROM $wpdb->usermeta WHERE meta_key LIKE %s ORDER BY meta_key DESC", 'evaluation|%|' . $current_user->user_login );
 			$results = $wpdb->get_results( $sql );
 			if ( $results ) {
 				echo '<h3>My Evaluations of Others</h3>';
@@ -4506,7 +4506,7 @@ label {
 	}
 	if(isset($_GET['speech_edit'])) {
 		$speech_id = intval($_GET['speech_edit']);
-		$sql = "SELECT * FROM `".$wpdb->base_prefix."tm_speech_history` JOIN ".$wpdb->base_prefix."tm_history ON history_id = ".$wpdb->base_prefix."tm_history.id WHERE speech_id=$speech_id";
+		$sql = $wpdb->prepare( "SELECT * FROM `".$wpdb->base_prefix."tm_speech_history` JOIN ".$wpdb->base_prefix."tm_history ON history_id = ".$wpdb->base_prefix."tm_history.id WHERE speech_id=%d", $speech_id );
 		$row = $wpdb->get_row($sql);
 		$pathways_levels = wp4t_get_pathways();
 		$path_options = '';
@@ -4528,7 +4528,7 @@ label {
 	$startclubs = $clubs;
 	$toastmasters_id = (isset($_REQUEST['toastmasters_id'])) ? intval($_REQUEST['toastmasters_id']) : $current_user->ID;
 	$done = '';
-	$sql = "SELECT * FROM `".$wpdb->base_prefix."tm_speech_history` JOIN ".$wpdb->base_prefix."tm_history ON history_id = ".$wpdb->base_prefix."tm_history.id WHERE `project_key` LIKE '%level%' AND `user_id`=$toastmasters_id ORDER BY datetime DESC";
+	$sql = $wpdb->prepare( "SELECT * FROM `".$wpdb->base_prefix."tm_speech_history` JOIN ".$wpdb->base_prefix."tm_history ON history_id = ".$wpdb->base_prefix."tm_history.id WHERE `project_key` LIKE %s AND `user_id`=%d ORDER BY datetime DESC", '%level%', $toastmasters_id );
 	$results = $wpdb->get_results($sql);
 	foreach($results as $row) {
 		if($row->domain == 'demo.toastmost.org')
