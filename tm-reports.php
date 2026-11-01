@@ -848,7 +848,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 				foreach ( $_POST['delete_meta'] as $deletethis ) {
 					$deletethis = str_replace( ' ', '_', sanitize_text_field($deletethis) );
 					delete_user_meta( $id, $deletethis );
-					echo "delete $deletethis <br />";
+					echo "delete " . esc_html( $deletethis ) . " <br />";
 				}
 			}
 			echo '<div class="updated"><p>' . esc_html__( 'Updated', 'rsvpmaker-for-toastmasters' ) . '</p></div>';
@@ -1486,7 +1486,7 @@ foreach($templates as $tid) {
 	$terms = wp_get_post_terms( $tid, array( 'minutes-type' ) );
 foreach ( $terms as $term ) :
 $termIds[] = $term->term_id;
-echo $term->taxonomy .' '. $term->name.'<br />';
+echo esc_html( $term->taxonomy ) .' '. esc_html( $term->name ).'<br />';
 endforeach;
 printf('<p>Create a minutes document based on <strong>%s</strong></p>
 <form method="post" action="%s"><input type="hidden" name="tid" value="%d">', $title, esc_url( admin_url('edit.php?post_type=tmminutes&page=toastmasters_minutes_templates') ), $tid);
@@ -2106,14 +2106,14 @@ function wp4t_is_requirement_met( $user_id, $choices, $goal, $echo = true, $role
 			$myroles[ $choice ]--;
 			$score++;
 			if ( $echo ) {
-				echo '<div><span style="color: green; font-weight: bold">(x)</span> ' . $choice;
+				echo '<div><span style="color: green; font-weight: bold">(x)</span> ' . esc_html( $choice );
 			}
 			if ( ! empty( $roledates[ $choice ] ) ) {
 				echo wp4t_roledates_text( $roledates[ $choice ] );
 			}
 			echo "</div>\n";
 		} elseif ( $echo ) {
-			echo '<div>' . $choice;
+			echo '<div>' . esc_html( $choice );
 			// if(current_user_can('edit_member_stats'))
 				// echo wp4t_increment_stat_button($user_id, $choice );
 			if ( ! empty( $roledates[ $choice ] ) ) {
@@ -3120,8 +3120,8 @@ function wp4t_speeches_by_manual( $user_id ) {
 			continue;
 		}
 		if ( isset( $speech_array[ $mkey ] ) ) {
-			echo '<h3>' . $mkey . '</h3>';
-			echo $speech_array[ $mkey ];
+			echo '<h3>' . esc_html( $mkey ) . '</h3>';
+			echo wp_kses_post( $speech_array[ $mkey ] );
 		}
 	}
 	return ob_get_clean();
@@ -4085,7 +4085,7 @@ function wp4t_wp_ajax_delete_tm_detail() {
 			}
 		}
 	}
-	echo '<strong>Deleting ' . $role . ' for ' . rsvpmaker_date( $rsvp_options['long_date'], strtotime( $event_date ) ) . '</strong> <a href="' . admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' . $user_id ) . '">refresh</a> to see changes.';
+	echo '<strong>Deleting ' . esc_html( $role ) . ' for ' . esc_html( rsvpmaker_date( $rsvp_options['long_date'], strtotime( $event_date ) ) ) . '</strong> <a href="' . esc_url( admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' . $user_id ) ) . '">refresh</a> to see changes.';
 	wp_die();
 }
 add_action( 'wp4t_wp_ajax_delete_tm_detail', 'wp4t_wp_ajax_delete_tm_detail' );
@@ -4194,8 +4194,8 @@ function wp4t_get_tm_stats( $user_id = 0 ) {
 				}
 				$lastdate = $event_date . $role;
 				$field    = preg_replace( '/[^a-zA-Z0-9]/', '', $row->meta_key );
-				$form    .= '<p id="delete' . $field . '"><strong>' . $role . ' ' . rsvpmaker_date( $rsvp_options['long_date'], strtotime( $event_date ) ) . ' </strong><button class="delete_tm_detail" key="' . $row->meta_key . '" status="' . $field . '">Delete</button></p>';
-				$form    .= sprintf( '<form class="tm_edit_detail" status="%s" method="post" action="%s" id="form' . $field . '"><input type="hidden" name="action" value="tm_edit_detail"><input type="hidden" name="tm_details_update_key" class="tm_details_update_key" id="key_%s" value="%s" /><input type="hidden" name="user_id" id="user_id_%s" value="%d">', $field, admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' ) . $user_id, $row->meta_key, $row->meta_key, $field, $user_id );
+				$form    .= '<p id="delete' . esc_attr( $field ) . '"><strong>' . esc_html( $role ) . ' ' . esc_html( rsvpmaker_date( $rsvp_options['long_date'], strtotime( $event_date ) ) ) . ' </strong><button class="delete_tm_detail" key="' . esc_attr( $row->meta_key ) . '" status="' . esc_attr( $field ) . '">Delete</button></p>';
+				$form    .= sprintf( '<form class="tm_edit_detail" status="%s" method="post" action="%s" id="form%s"><input type="hidden" name="action" value="tm_edit_detail"><input type="hidden" name="tm_details_update_key" class="tm_details_update_key" id="key_%s" value="%s" /><input type="hidden" name="user_id" id="user_id_%s" value="%d">', esc_attr( $field ), esc_url( admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' ) . $user_id ), esc_attr( $field ), esc_attr( $row->meta_key ), esc_attr( $row->meta_key ), esc_attr( $field ), intval( $user_id ) );
 				if ( ( $role == 'Speaker' ) && ! empty( $roledata['manual'] ) ) {
 					$manual  = ( empty( $roledata['manual'] ) ) ? '' : $roledata['manual'];
 					$project = ( empty( $roledata['project'] ) ) ? '' : $roledata['project'];
