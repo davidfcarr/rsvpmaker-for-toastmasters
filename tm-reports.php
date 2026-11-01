@@ -2188,7 +2188,7 @@ width: 150px;
 	foreach ( $cl_leaders as $count => $users ) {
 		foreach ( $users as $user ) {
 			$output .= $text[ $user->ID ];
-			$table2 .= '<tr><td>' . $count . '</td>' . $project_gaps[ $user->ID ] . '</tr>';
+			$table2 .= '<tr><td>' . esc_html( $count ) . '</td>' . wp_kses_post( $project_gaps[ $user->ID ] ) . '</tr>';
 		}
 	}
 	echo '<table><tr><th>#</th><th class="name">Name</th><th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 1</th>
@@ -2972,7 +2972,7 @@ th.role {
 	$count = wp4t_cl_progress( $userdata );
 	global $project_gaps;
 	$cl_detail = ob_get_clean();
-	$table2   .= '<tr><td>' . $count . '</td>' . $project_gaps[ $userdata->ID ] . '</tr>';
+	$table2   .= '<tr><td>' . esc_html( $count ) . '</td>' . wp_kses_post( $project_gaps[ $userdata->ID ] ) . '</tr>';
 	echo '<style>
 td {vertical-align: text-top;}
 td.project, th.project, td.name, th.name {
@@ -4744,7 +4744,7 @@ function wpt_json_user_id( $user_id, $toastmasters_id ) {
 	}
 	$last_sync = (int) get_user_meta( $user_id, 'tm_last_stats_sync', true );
 	if ( $last_sync && ( $last_sync > strtotime( '-1 day' ) ) && ! isset( $_REQUEST['debug'] ) && ! isset( $_REQUEST['syncnow'] ) ) {
-		return 'Last data sync within 24 hours (<a href="' . $_SERVER['REQUEST_URI'] . '&syncnow=1">sync now</a>)';
+			return 'Last data sync within 24 hours (<a href="' . esc_attr( $_SERVER['REQUEST_URI'] ) . '&syncnow=1">sync now</a>)';
 	}
 	update_user_meta( $user_id, 'tm_last_stats_sync', time() );
 	$results = wp4t_history_query("user_id=" . $user_id . " AND domain='" . $_SERVER['SERVER_NAME'] . "' '");
@@ -4752,7 +4752,7 @@ function wpt_json_user_id( $user_id, $toastmasters_id ) {
 	$row->toastmasters_id = $toastmasters_id;
 	$json_data[] = $row;
 	}
-	return wpt_json_send( $json_data ) . ' user id: ' . $user_id . ' toastmasters id: ' . $toastmasters_id;
+	return wpt_json_send( $json_data ) . ' user id: ' . esc_html( $user_id ) . ' toastmasters id: ' . esc_html( $toastmasters_id );
 }
 function get_toastmasters_ids() {
 	$users = get_users();
@@ -6164,7 +6164,7 @@ function wpt_dues_report() {
 				foreach ( $names as $user_id => $name ) {
 					similar_text( $orphan->name, $name, $perc );
 					if ( $perc > 75 ) {
-						$possible_matches .= sprintf( '<option value="%d">%s %s</option>', $user_id, $name, $emails[ $user_id ] );
+						$possible_matches .= sprintf( '<option value="%d">%s %s</option>', intval( $user_id ), esc_html( $name ), esc_html( $emails[ $user_id ] ) );
 					}
 				}
 				$appstatus = (preg_match('/Application [0-9]/',$orphan->description)) ? '<br><em>New member, account not yet created?</em>' : '';
@@ -6419,7 +6419,7 @@ function wpt_stripe_transactions() {
 				if ( ( $column == 'id' ) || ( $column == 'metadata' ) || ( $column == 'status' ) || ( $column == 'transaction_id' ) || ( $column == 'user_id' ) ) {
 					continue;
 				}
-				$td .= '<td>' . $value . '</td>';
+				$td .= '<td>' . esc_html( $value ) . '</td>';
 				if ( strpos( $value, '"' ) ) {
 					$value = str_replace( '"', '\"', $value );
 				}
@@ -6734,7 +6734,7 @@ function wpt_suggest_all_roles() {
 			$member_email[$member->ID] = $member->user_email;
 		}
 		else
-			$inactive_list .= sprintf('<option value="%d">%s</option>',$member->ID,$member->display_name);
+			$inactive_list .= sprintf('<option value="%d">%s</option>', intval( $member->ID ), esc_html( $member->display_name ) );
 	}
 	if($inactive_list)
 		$inactive_list = '<optgroup label="Has not taken a role in '.$suggest_all_active.' weeks">'.$inactive_list.'</optgroup>';
@@ -6819,7 +6819,7 @@ function wpt_suggest_all_roles() {
 			$name = wp4t_get_member_name($assigned);
 		else
 			$name = empty($wp4t_member_list[$assigned]) ? '??' : $wp4t_member_list[$assigned];
-		$hasrole_options .= sprintf('<option value="%d">%s (%s)</option>',$assigned,$name,implode(', ',$roles));
+		$hasrole_options .= sprintf('<option value="%d">%s (%s)</option>', intval( $assigned ), esc_html( $name ), esc_html( implode( ', ', $roles ) ) );
 	}
 	$hasrole_options .= '</optgroup>';
 	echo '<div style="width: 460px;"><h1>Suggest All Roles</h1>';
