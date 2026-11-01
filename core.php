@@ -2470,7 +2470,7 @@ function toastmaster_short( $atts = array(), $content = '' ) {
 
 	} elseif ( empty( $atts['role'] ) ) {
 
-		return;
+		return ''; // Return empty string instead of null
 
 	}
 
@@ -2506,7 +2506,7 @@ function toastmaster_short( $atts = array(), $content = '' ) {
 
 		if ( empty($atts['count']) || 1 == $atts['count'] ) {
 
-			return;
+			return ''; // Return empty string instead of null
 
 		}
 
@@ -2542,7 +2542,7 @@ function toastmaster_short( $atts = array(), $content = '' ) {
 
 	if ( ( isset( $_GET['print_agenda'] ) || isset( $_GET['show_agenda'] ) ) && strpos( $field_base, 'ackup' ) && ( $assigned < 1 ) ) {
 
-		return; // don't need to output empty backup speaker slot on agenda
+		return ''; // Return empty string instead of null (don't need to output empty backup speaker slot on agenda)
 
 	}
 
@@ -3326,7 +3326,7 @@ function toastmaster_officers( $atts = array() ) {
 
 	if ( !isset($_GET['context']) && ! isset( $_REQUEST['print_agenda'] ) && ! rsvpmaker_is_email_context() ) {
 
-		return;
+		return ''; // Return empty string instead of null
 
 	}
 
