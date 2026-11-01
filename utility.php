@@ -736,7 +736,7 @@ function future_toastmaster_meetings( $limit = 10 ) {
 
 	$t = time() - (HOUR_IN_SECONDS * 2);
 
-	$sql = $wpdb->prepare("SELECT *, date as datetime, ID as postID from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status=%s AND (ts_start > %d OR ts_end > %d) AND post_content LIKE %s ORDER BY date LIMIT 0,%d", 'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
+	$sql = $wpdb->prepare("SELECT *, date as datetime, ID as postID from {$wpdb->posts} JOIN {$event_table} ON {$wpdb->posts}.ID = {$event_table}.event WHERE post_status=%s AND (ts_start > %d OR ts_end > %d) AND post_content LIKE %s ORDER BY date LIMIT 0,%d", 'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
 
 	return $wpdb->get_results($sql);
 
@@ -756,7 +756,7 @@ function past_toastmaster_meetings( $limit = 10000, $buffer = 0 ) {
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-	$sql = $wpdb->prepare("SELECT * from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC LIMIT 0,%d", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
+	$sql = $wpdb->prepare("SELECT * from {$wpdb->posts} JOIN {$event_table} ON {$wpdb->posts}.ID = {$event_table}.event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC LIMIT 0,%d", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
 
 	return $wpdb->get_results($sql);
 
@@ -792,7 +792,7 @@ function next_toastmaster_meeting() {
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-	$sql = $wpdb->prepare("SELECT * from $wpdb->posts JOIN $event_table ON $wpdb->posts.ID = $event_table.event WHERE post_status=%s AND date > NOW() AND post_content LIKE %s ORDER BY date", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
+	$sql = $wpdb->prepare("SELECT * from {$wpdb->posts} JOIN {$event_table} ON {$wpdb->posts}.ID = {$event_table}.event WHERE post_status=%s AND date > NOW() AND post_content LIKE %s ORDER BY date", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
 
 	return $wpdb->get_row($sql);
 
@@ -5452,7 +5452,7 @@ function wpt_get_former_member_emails() {
 
 
 
-	$sql = 'SELECT * FROM ' . $wpdb->prefix . 'users_archive ';
+	$sql = $wpdb->prepare('SELECT * FROM ' . $wpdb->prefix . 'users_archive');
 
 
 
@@ -6974,7 +6974,7 @@ function wp4t_tm_member_profile_display($attributes) {
 
 		{
 
-		printf('<div class="contactdetails">For the Administrator: <a href="%s">%s</a></div>',admin_url('options-general.php?page=wp4toastmasters_settings'), esc_html(__('Edit Officers List','rsvpmaker-for-toastmasters')));
+		printf('<div class="contactdetails">For the Administrator: <a href="%s">%s</a></div>',esc_url(admin_url('options-general.php?page=wp4toastmasters_settings')), esc_html(__('Edit Officers List','rsvpmaker-for-toastmasters')));
 
 		}
 

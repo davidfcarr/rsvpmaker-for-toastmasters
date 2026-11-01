@@ -1,4 +1,9 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<?php
 
 /**
 
@@ -100,4 +105,5 @@ if($future_meetings) {
 <?php } //end is logged in ?>
 
 </div>
+
 

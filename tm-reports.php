@@ -655,7 +655,7 @@ add_action( 'wp4t_wp_ajax_remove_meta_speech', 'wp4t_wp_ajax_remove_meta_speech'
 function wp4t_tm_select_member( $page, $field ) {
 	$user_id = ( isset( $_REQUEST[ $field ] ) ) ? (int) $_REQUEST[ $field ] : 0;
 	printf( '<form method="get" action="%s" id="wp4t_tm_select_member"><input type="hidden" id="tm_page" name="page" value="%s" />', esc_url( admin_url( 'admin.php' ) ), esc_attr( $page ) );
-	echo wp4t_awe_user_dropdown( $field, $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+	echo wp_kses(wp4t_awe_user_dropdown( $field, $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 	echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 	rsvpmaker_nonce();
 	echo '</form>';
@@ -664,7 +664,7 @@ function wp4t_tm_select_member( $page, $field ) {
 function wp4t_add_member_speech(  ) {
 		$user_id = (isset($_REQUEST['toastmaster'])) ? intval($_REQUEST['toastmaster']) : 0;
 		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="wp4t_add_member_speech" />', esc_url( admin_url( 'admin.php' ) ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="wp4t_add_member_speech">';
 		rsvpmaker_nonce();
@@ -756,7 +756,7 @@ function wp4t_add_member_speech(  ) {
 function wp4t_tm_member_edit( $id = 0 ) {
 	if ( ! $id ) {
 		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', esc_url( admin_url( 'admin.php' ) ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="edit">';
 		rsvpmaker_nonce();
@@ -766,7 +766,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 <section class="rsvpmaker"  id="edit_stats_count">
 		<?php
 		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', esc_url( admin_url( 'admin.php' ) ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="edit_stats">';
 		rsvpmaker_nonce();
@@ -3111,7 +3111,7 @@ function wp4t_speeches_by_manual( $user_id ) {
 	ob_start();
 	if ( ! $user_id ) {
 		printf( '<form method="get" action="%s" id="tm_select_member_tab"><input type="hidden" id="tm_page" name="page" value="toastmasters_reports" />', esc_url( admin_url( 'admin.php' ) ) );
-		echo wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) );
+		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="speeches">';
 		rsvpmaker_nonce();
@@ -6309,7 +6309,7 @@ function wpt_dues_report() {
 <form method="post" action="<?php echo admin_url('admin.php?page=wpt_dues_report'); ?> ">
 <p>Amount <input type="text" name="manual_payment"> Description <input type="text" name="description" value="Dues">
 <?php 
-echo esc_html__('for','rsvpmaker-for-toastmasters').' '.wp4t_awe_user_dropdown('user_id',0,true,'').' ';
+echo esc_html__('for','rsvpmaker-for-toastmasters').' '.wp_kses(wp4t_awe_user_dropdown('user_id',0,true,''),dcarr_kses_form()).' ';
 $renew_options = '';
 foreach($renewal_dates as $r) {
 	$renew_options .= sprintf('<option value="%s">%s</option>',$r,$r);

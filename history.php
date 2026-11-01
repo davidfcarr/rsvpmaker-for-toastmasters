@@ -96,23 +96,24 @@ function wp4t_history_filter_state( $where, $user_id = 0, $date_filter_on_by_def
 
 
 function wp4t_history_report_sql( $report_type, $history_table, $speech_history_table, $where, $limitsql ) {
+    global $wpdb;
     if ( empty( $report_type ) ) {
         $report_type = 'latest';
     }
 
     switch ( $report_type ) {
         case 'path':
-            return "SELECT user_id, manual, count(manual) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, manual ORDER BY user_id, manual " . absint( $limitsql );
+            return $wpdb->prepare("SELECT user_id, manual, count(manual) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id, manual ORDER BY user_id, manual " . absint( $limitsql ));
         case 'countbyrole':
-            return "SELECT user_id, role, count(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, role ORDER BY user_id, role " . absint( $limitsql );
+            return $wpdb->prepare("SELECT user_id, role, count(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id, role ORDER BY user_id, role " . absint( $limitsql ));
         case 'countspeeches':
-            return "SELECT user_id, role, count(*) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id, role ORDER BY tally DESC " . absint( $limitsql );
+            return $wpdb->prepare("SELECT user_id, role, count(*) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id, role ORDER BY tally DESC " . absint( $limitsql ));
         case 'mostactive':
-            return "SELECT user_id, count(role) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where GROUP BY user_id ORDER BY count(role) DESC " . absint( $limitsql );
+            return $wpdb->prepare("SELECT user_id, count(role) as tally FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " GROUP BY user_id ORDER BY count(role) DESC " . absint( $limitsql ));
         case 'speaker':
         case 'latest':
         default:
-            return "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where ORDER BY datetime DESC " . absint( $limitsql );
+            return $wpdb->prepare("SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " ORDER BY datetime DESC " . absint( $limitsql ));
     }
 }
 
@@ -166,12 +167,12 @@ if(is_multisite()) {
     } else {
         $syncwhere = 'WHERE 1 AND (1=0)';
     }
-    $last_update = $wpdb->get_var( "SELECT MAX(timestamp) from $history_table" );
+    $last_update = $wpdb->get_var( $wpdb->prepare( "SELECT MAX(timestamp) from $history_table" ) );
     if(empty($last_update))
         $last_update = '2000-01-01 00:00:00';
     $sql = $wpdb->prepare("SELECT * from $history_table_core WHERE 1 AND (user_id IN (" . implode(',', array_fill(0, count($member_ids), '%d')) . ")) AND timestamp > %s ORDER BY datetime DESC", ...array_merge($member_ids, [$last_update]));
     $results = $wpdb->get_results($sql);
-    printf('<p>%s %d %s</p>', esc_html__('Processing','rsvpmaker-for-toastmasters'),sizeof($results), esc_html__('new records','rsvpmaker-for-toastmasters'));
+    printf('<p>%s %d %s</p>', esc_html__('Processing','rsvpmaker-for-toastmasters'), esc_html( absint( sizeof($results) ) ), esc_html__('new records','rsvpmaker-for-toastmasters'));
     foreach($results as $row) {
         $sql = $wpdb->prepare("INSERT INTO $history_table SET id=%d, domain=%s, role=%s, rolecount=%s, datetime=%s, user_id=%d, post_id=%d, metadata=%s",$row->id,$row->domain,$row->role,$row->rolecount,$row->datetime,$row->user_id,$row->post_id,$row->metadata);
         $wpdb->query($sql);
@@ -211,7 +212,7 @@ if(is_multisite()) {
         if(isset($_GET['type']) && ($_GET['type'] == 'speaker'))
         {
             $speakerchecked = checked( true, true, false );
-            $where .= $wpdb->prepare( " AND role LIKE %s ", $wpdb->esc_like('%Speaker%') );
+            $where .= $wpdb->prepare( " AND role LIKE %s ", '%' . $wpdb->esc_like('Speaker') . '%' );
             $filters[] = 'speaker roles only';
             $sql = wp4t_history_report_sql( 'speaker', $history_table, $speech_history_table, $where, $limitsql );
             $results = $wpdb->get_results($sql);
@@ -315,7 +316,7 @@ if(is_multisite()) {
         <option value="all">%s</option>
         </select><br>
         <button>' . esc_html__( 'Filter', 'rsvpmaker-for-toastmasters' ) . '</button>
-        </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'All Members') ), $latestchecked, $speakerchecked, $pathchecked, $mostactivechecked, $countbyrolechecked, $countspeecheschecked, $notallchecked, $allchecked, $nodatechecked, $datechecked, esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
+        </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'All Members') ), wp_kses_post( $latestchecked ), wp_kses_post( $speakerchecked ), wp_kses_post( $pathchecked ), wp_kses_post( $mostactivechecked ), wp_kses_post( $countbyrolechecked ), wp_kses_post( $countspeecheschecked ), wp_kses_post( $notallchecked ), wp_kses_post( $allchecked ), wp_kses_post( $nodatechecked ), wp_kses_post( $datechecked ), esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
         if(!isset($_GET['refresh_cache']))
         printf('<p>Missing records? <a href="%s">%s</a></p>', esc_url( admin_url('admin.php?page=toastmasters_reports&refresh_cache=1') ), esc_html__('Refresh','rsvpmaker-for-toastmasters') );
     }
@@ -444,7 +445,7 @@ function wp4toastmasters_history_edit() {
         }
         else 
             $latestchecked = checked( true, true, false );
-        $sql = $wpdb->prepare( "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where ORDER BY datetime DESC LIMIT %d", absint( preg_replace('/[^0-9]/', '', $limitsql) ) );
+        $sql = $wpdb->prepare( "SELECT * FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " ORDER BY datetime DESC LIMIT %d", absint( preg_replace('/[^0-9]/', '', $limitsql) ) );
         $results = $wpdb->get_results($sql);
         foreach($results as $row) {
             $controls = sprintf('<input type="radio" name="select[%d]" value="edit:%s"> %s <input type="radio" name="select[%d]" value="delete:%s"> %s ', esc_attr( $row->id ), esc_attr( $row->id ), esc_html__('Edit','rsvpmaker-for-toastmasters'), esc_attr( $row->id ), esc_attr( $row->id ), esc_html__('Delete','rsvpmaker-for-toastmasters') );
@@ -475,7 +476,7 @@ function wp4toastmasters_history_edit() {
     <option value="all">%s</option>
     </select><br>
     <button>Filter</button>
-    </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'Overview') ), $latestchecked, $speakerchecked, $notallchecked, $allchecked, $nodatechecked, $datechecked, esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
+    </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'Overview') ), wp_kses_post( $latestchecked ), wp_kses_post( $speakerchecked ), wp_kses_post( $notallchecked ), wp_kses_post( $allchecked ), wp_kses_post( $nodatechecked ), wp_kses_post( $datechecked ), esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
     echo wp_kses_post( $output );
 }
 function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $function, $manual = '',$project_key='',$title='',$intro='', $domain='', $role_count = 0, $was = 0) {
@@ -655,7 +656,7 @@ function wp4t_history_query($where_or_array = '') {
         $where = 'WHERE '.$where_or_array;
     $history_table = $wpdb->base_prefix.'tm_history';
     $speech_history_table = $wpdb->base_prefix.'tm_speech_history';
-    $sql = "SELECT $select FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id $where $groupby $orderby $limit";
+    $sql = $wpdb->prepare("SELECT $select FROM $history_table LEFT JOIN $speech_history_table ON $history_table.id = $speech_history_table.history_id " . $where . " " . $groupby . " " . $orderby . " " . $limit);
     return $wpdb->get_results($sql);   
 } 
 function wp4t_new_speaker_details_history($history_id, $manual, $project_key, $project_text, $title ) {

@@ -24439,7 +24439,7 @@ else
 
 		printf('<form id="signup" method="post" action="%s">',esc_url($action));
 
-		printf('<p>Please select your name from the list ... %s</p><p>... and choose an open role.</p>',wp4t_awe_user_dropdown( 'member', $member, true ));
+		printf('<p>Please select your name from the list ... %s</p><p>... and choose an open role.</p>',wp_kses(wp4t_awe_user_dropdown( 'member', $member, true ),dcarr_kses_form()));
 
 		echo '<p id="status"></p>';
 

@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
 <?php
 if(is_user_logged_in())

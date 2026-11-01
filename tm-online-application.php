@@ -696,7 +696,7 @@ Multiple email addresses may be entered, separated by a comma.</p>
 $wp4toastmasters_officer_titles = get_option( 'wp4toastmasters_officer_titles' );
 if($wp4toastmasters_officer_titles)
 {
-	echo '<p>'.__('Notification by Title','rsvpmaker-for-toastmasters').'</p>';
+	echo '<p>' . esc_html__('Notification by Title','rsvpmaker-for-toastmasters') . '</p>';
 	foreach($wp4toastmasters_officer_titles as $title) {
 		if(empty($title))
 			continue;
@@ -708,7 +708,7 @@ if($wp4toastmasters_officer_titles)
 		}
 		elseif(('Treasurer' == $title) || strpos($title,'Membership') || (__('Treasurer','rsvpmaker-for-toastmasters') == $title)  || strpos($title, esc_html__('Membership','rsvpmaker-for-toastmasters')) )
 			$checked = checked( true, true, false );//defaults if this has not been set
-		printf('<div><input type="checkbox" name="tm_application_titles[]" value="%s" %s>%s (%s)</div>', esc_attr($title), $checked, esc_html($title), esc_html($email));
+		printf('<div><input type="checkbox" name="tm_application_titles[]" value="%s" %s>%s (%s)</div>', esc_attr($title), wp_kses_post($checked), esc_html($title), esc_html($email));
 	}	
 }
 if(isset($_POST['tm_application_dues_message']))
@@ -788,7 +788,7 @@ function wp4t_verification_by_officer() {
 function wp4t_check_application_payment( $app_id ) {
 	global $wpdb;
 	$money = $wpdb->prefix.'rsvpmaker_money';
-	$row = $wpdb->get_row("select * from $money WHERE description LIKE 'Toastmasters Application $app_id%' ");
+	$row = $wpdb->get_row($wpdb->prepare("select * from {$wpdb->prefix}rsvpmaker_money WHERE description LIKE %s", 'Toastmasters Application ' . $app_id . '%' ));
 	if($row)
 	{
 		if(empty($row->name)) {
@@ -804,7 +804,7 @@ function wp4t_check_application_payment( $app_id ) {
 	$key      = 'tmapplication' . $app_id;
 	$sql      = $wpdb->prepare("SELECT meta_value FROM $wpdb->postmeta WHERE meta_key=%s", $key);
 	$paid     = $wpdb->get_row( $sql );
-	$sql      = "SELECT ID FROM $wpdb->posts WHERE post_content LIKE '%tm_member_application%' AND post_status='publish'";
+	$sql      = $wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_content LIKE %s AND post_status=%s", '%tm_member_application%', 'publish');
 	$app_page = $wpdb->get_var( $sql );
 	$paylink  = '';
 	if ( $app_page ) {
@@ -924,12 +924,12 @@ printf( '<p>%s <a href="%s">%s</a> %s</p>', esc_html__('See also', 'rsvpmaker-fo
 		if ( $approval ) {
 			printf( '<p>%s %s %s %s</p>', esc_html__('Approved by', 'rsvpmaker-for-toastmasters'), esc_html($approval), esc_html__('on', 'rsvpmaker-for-toastmasters'), esc_html(get_post_meta( $app_id, 'officer_signature_date', true )) );
 			echo '<p>' . esc_html__('Notes', 'rsvpmaker-for-toastmasters') . '<br><textarea style="width: 100%;" name="notes"></textarea></p>';
-			echo submit_button();
+			echo wp_kses_post(submit_button());
 		} else {
 			printf( '<p>%s</p>', wp_kses_post( wp4t_check_application_payment( $app_id ) ) );
 			echo wp_kses_post( wp4t_verification_by_officer() );
 			echo '<p>' . esc_html__('Notes', 'rsvpmaker-for-toastmasters') . '<br><textarea style="width: 100%;" name="notes"></textarea></p>';
-			echo submit_button( esc_html__('Approve', 'rsvpmaker-for-toastmasters') );
+			echo wp_kses_post(submit_button( esc_html__('Approve', 'rsvpmaker-for-toastmasters') ));
 		}
 		rsvpmaker_nonce();
 		echo '</form>';
