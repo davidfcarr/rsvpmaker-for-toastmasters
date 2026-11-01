@@ -31,6 +31,7 @@ if ( isset( $_GET['word_agenda'] ) ) {
 
 <?php
 	$main = get_option( 'wp4toastmasters_agenda_font_main' );
+	$css = ''; // Initialize $css to empty string
 	if($main) {
 		$css = sprintf('#agenda, #agenda p, #agenda div, #agenda li {font-size: %dpx;} ',$main);
 		$css .= sprintf('#agenda h3 {font-size: %dpx;} #agenda h2 {font-size: %dpx;} #agenda h1 {font-size: %dpx;} ',$main+2,$main+4,$main+6 );

@@ -9,6 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 ?>
 <div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
-	<?php echo wp_kses_post( wp_toastmaster_officers(array()) ); ?>
+	<?php echo wp_kses_post( toastmaster_officers( array() ) ); ?>
 </div>
 
