@@ -3618,7 +3618,7 @@ return;//disabled for now
 		if ( empty( $message ) ) {
 			echo '<div style="color:red">error</div>';
 		} elseif ( ! strpos( $message, '}' ) ) {
-			echo '<div style="color:red">No data returned</div>' . $message;
+			echo '<div style="color:red">No data returned</div>' . esc_html( $message );
 		} else {
 			$data = json_decode( trim( $message ) );
 			foreach ( $data as $index => $user ) {
@@ -3827,7 +3827,7 @@ return;//disabled for now
 		if ( empty( $message ) ) {
 			echo '<div style="color:red">error</div>';
 		} elseif ( ! strpos( $message, '}' ) ) {
-			echo '<div style="color:red">No data returned</div>' . $message;
+					echo '<div style="color:red">No data returned</div>' . esc_html( $message );
 		} else {
 			$data = json_decode( trim( $message ) );
 			foreach ( $data as $index => $user ) {
