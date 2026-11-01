@@ -27,6 +27,10 @@ if ( isset( $_GET['word_agenda'] ) ) {
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Agenda: <?php wp_title( '|', true, 'right' ); ?></title>
+<?php
+// Initialize table_style - may be overridden by blocks
+$table_style = '';
+?>
 <table class="speaker-evaluator-table" style="<?php echo esc_attr($table_style); ?>">
 
 <?php
@@ -39,7 +43,7 @@ if ( isset( $_GET['word_agenda'] ) ) {
 	$side = get_option( 'wp4toastmasters_agenda_font_sidebar' );
 	if($side)
 		$css .= sprintf('#agenda-sidebar, #agenda-sidebar p, #agenda-sidebar div, #agenda-sidebar li {font-size: %dpx;} ',$side);
-	echo esc_html( '<style>'.wpt_default_agenda_css().get_option( 'wp4toastmasters_agenda_css' ).$css.'</style>' );
+	echo '<style>'.esc_html(wpt_default_agenda_css().get_option( 'wp4toastmasters_agenda_css' ).$css).'</style>';
 ?>
 <style>
 @media print {
