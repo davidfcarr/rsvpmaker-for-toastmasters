@@ -893,7 +893,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		foreach ( $users as $user ) {
 			$ud      = get_userdata( $user->ID );
 			$tmstats = wp4t_get_tm_stats( $user->ID );
-			$listing[ $ud->last_name . $ud->first_name ] = '<h2>' . $ud->first_name . ' ' . $ud->last_name . "</h2>\n" . $tmstats['editdetail'];
+			$listing[ $ud->last_name . $ud->first_name ] = '<h2>' . esc_html( $ud->first_name ) . ' ' . esc_html( $ud->last_name ) . "</h2>\n" . $tmstats['editdetail'];
 		}
 		ksort( $listing );
 		echo implode( "\n", $listing );
