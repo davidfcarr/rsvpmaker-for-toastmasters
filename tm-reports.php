@@ -865,19 +865,19 @@ function wp4t_tm_member_edit( $id = 0 ) {
 			$stat     = ( isset( $stats[ $role ] ) ) ? $stats[ $role ] : 0;
 			$pure     = ( isset( $tmstats['pure_count'][ $role ] ) ) ? $tmstats['pure_count'][ $role ] : 0;
 			$difftext = ( $stat != $pure ) ? sprintf( 'detailed records: %s, adjustment: %s', $pure, ( $stat - $pure ) ) : '';
-			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', $display, $role, $stat, $difftext );
+			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', esc_html( $display ), esc_attr( $role ), intval( $stat ), esc_html( $difftext ) );
 		}
 		foreach ( $toast_roles as $role ) {
 			$stat     = ( isset( $stats[ $role ] ) ) ? $stats[ $role ] : 0;
 			$pure     = ( isset( $tmstats['pure_count'][ $role ] ) ) ? $tmstats['pure_count'][ $role ] : 0;
 			$difftext = ( $stat != $pure ) ? sprintf( 'detailed records: %s, adjustment: %s', $pure, ( $stat - $pure ) ) : '';
-			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', esc_html( $role ), esc_attr( $role ), $stat, $difftext );
+			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', esc_html( $role ), esc_attr( $role ), intval( $stat ), esc_html( $difftext ) );
 		}
 		foreach ( $competent_leader as $role ) {
 			$stat     = ( isset( $stats[ $role ] ) ) ? $stats[ $role ] : 0;
 			$pure     = ( isset( $tmstats['pure_count'][ $role ] ) ) ? $tmstats['pure_count'][ $role ] : 0;
 			$difftext = ( $stat != $pure ) ? sprintf( 'detailed records: %s, adjustment: %s', $pure, ( $stat - $pure ) ) : '';
-			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', esc_html( $role ), esc_attr( $role ), $stat, $difftext );
+			printf( '<tr><td>%s</td><td><input type="text" size="4" name="stat[%s]" value="%s"></td><td>%s</td></tr>', esc_html( $role ), esc_attr( $role ), intval( $stat ), esc_html( $difftext ) );
 		}
 		echo '</table>';
 		foreach ( $projects as $key => $project ) {
@@ -3077,9 +3077,9 @@ $table2
 		if ( empty( $myroles['COMPETENT COMMUNICATION'] ) ) {
 			$myroles['COMPETENT COMMUNICATION'] = 0;
 		}
-		echo '<tr><td>' . $myroles['COMPETENT COMMUNICATION'] . '</td>';
+		echo '<tr><td>' . esc_html( $myroles['COMPETENT COMMUNICATION'] ) . '</td>';
 		foreach ( $toast_roles as $role ) {
-				echo ( isset( $myroles[ $role ] ) ) ? '<td>' . $myroles[ $role ] . '</td>' : '<td>&nbsp;</td>';
+				echo ( isset( $myroles[ $role ] ) ) ? '<td>' . esc_html( $myroles[ $role ] ) . '</td>' : '<td>&nbsp;</td>';
 		}
 		echo '</tr>';
 		echo '</table>';
@@ -6004,8 +6004,8 @@ function wpt_dues_report() {
 	if(isset($_GET['tx']))
 	{
 		$tx = wpt_stripe_transactions();
-		echo $tx['content'];
-		echo '<div><textarea style="width: 100%" rows="20">'.$tx['export'].'</textarea></div>';
+		echo wp_kses_post( $tx['content'] );
+		echo '<div><textarea style="width: 100%" rows="20">' . esc_textarea( $tx['export'] ) . '</textarea></div>';
 		return;	
 	}
 	if(isset($_GET['followup']))
@@ -6760,7 +6760,7 @@ function wpt_suggest_all_roles() {
 		$mail['html'] = $message_log;
 		$mail['to'] = $current_user->user_email;
 		rsvpmailer($mail);
-		$message_log = sprintf('<p>Sent %s by %s</p>',date('r'),$current_user->display_name).$message_log;
+		$message_log = sprintf('<p>Sent %s by %s</p>', date('r'), esc_html( $current_user->display_name ) ) . $message_log;
 		update_post_meta($meeting->ID,'suggestions',$suggestions);
 		update_post_meta($meeting->ID,'suggest_all_roles_log',$message_log);
 	}
@@ -6883,12 +6883,12 @@ function wpt_suggest_all_roles() {
 			}
 		$exclude[] = $nominee;
 		//printf('<p>Nominee: %s %d</p>',$wp4t_member_list[$nominee],$nominee);
-		$nominee_dropdown = sprintf('<option value="%d">%s %s</option>',$nominee,$wp4t_member_list[$nominee],$held);
+		$nominee_dropdown = sprintf('<option value="%d">%s %s</option>', intval( $nominee ), esc_html( $wp4t_member_list[$nominee] ), esc_html( $held ) );
 		foreach($keys as $key) {
 			$held = wp4t_last_held_role($key, $role);
 			if($held)
-				$held = '<em>Last held role: '.$held.'</em>';
-			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>',$key,$wp4t_member_list[$key],$held);
+				$held = '<em>Last held role: ' . esc_html( $held ) . '</em>';
+			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>', intval( $key ), esc_html( $wp4t_member_list[$key] ), wp_kses_post( $held ) );
 		}
 		foreach($other_keys as $key) {
 			$held = wp4t_last_held_role($key, $role);
