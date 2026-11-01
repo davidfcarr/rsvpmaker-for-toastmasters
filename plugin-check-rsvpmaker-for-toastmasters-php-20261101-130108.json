@@ -1,197 +1,87 @@
 {
-    "generated_at": "2026-11-01 13:01:08",
+    "generated_at": "2026-11-01 15:33:44",
     "plugin": "RSVPMaker for Toastmasters",
     "results": {
         "C:\\Users\\d\\Local Sites\\delta\\app\\public\\wp-content\\plugins\\rsvpmaker-for-toastmasters\\history.php": [
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 172.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 173.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 173,
+                "line": 174,
                 "column": 23
             },
             {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'sizeof'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 174,
-                "column": 85
-            },
-            {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 176.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 177.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 177,
+                "line": 178,
                 "column": 16
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 216.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 217.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 217,
+                "line": 218,
                 "column": 31
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 239.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 240.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 240,
+                "line": 241,
                 "column": 31
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 255.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 256.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 256,
+                "line": 257,
                 "column": 31
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 271.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 272.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 272,
+                "line": 273,
                 "column": 31
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 281.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 282.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 282,
+                "line": 283,
                 "column": 31
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 290.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 291.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 291,
+                "line": 292,
                 "column": 31
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$latestchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 135
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$speakerchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 151
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$pathchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 168
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$mostactivechecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 182
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$countbyrolechecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 202
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$countspeecheschecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 223
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$notallchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 246
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$allchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 262
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$nodatechecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 275
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$datechecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 318,
-                "column": 291
             },
             {
                 "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$id'.",
@@ -200,290 +90,178 @@
                 "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 338,
+                "line": 339,
                 "column": 90
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 348.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 349.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 349,
+                "line": 350,
                 "column": 20
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 357.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 358.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 358,
+                "line": 359,
                 "column": 24
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 447.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 448.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 448,
+                "line": 449,
                 "column": 27
             },
             {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$latestchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 478,
-                "column": 128
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$speakerchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 478,
-                "column": 144
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$notallchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 478,
-                "column": 161
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$allchecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 478,
-                "column": 177
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$nodatechecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 478,
-                "column": 190
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$datechecked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 478,
-                "column": 206
-            },
-            {
-                "message": "Unescaped parameter $sql used in $wpdb->get_var()\\n$sql assigned unsafely at line 502.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_var()\\n$sql assigned unsafely at line 503.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 503,
+                "line": 504,
                 "column": 40
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_row()\\n$sql assigned unsafely at line 510.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_row()\\n$sql assigned unsafely at line 511.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 511,
+                "line": 512,
                 "column": 24
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 527.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 528.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 528,
+                "line": 529,
                 "column": 16
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 532.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 533.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 534,
+                "line": 535,
                 "column": 20
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 550.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 551.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 553,
+                "line": 554,
                 "column": 16
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 569.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 570.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 570,
+                "line": 571,
                 "column": 23
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_var()\\n$sql assigned unsafely at line 572.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_var()\\n$sql assigned unsafely at line 573.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 573,
+                "line": 574,
                 "column": 25
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_col()\\n$sql assigned unsafely at line 596.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_col()\\n$sql assigned unsafely at line 597.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 620,
+                "line": 621,
                 "column": 28
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 658.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 659.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 659,
+                "line": 660,
                 "column": 19
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 694.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 695.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 10,
                 "type": "ERROR",
-                "line": 695,
+                "line": 696,
                 "column": 23
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 729.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 730.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 732,
+                "line": 733,
                 "column": 12
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 744.",
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 745.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 746,
+                "line": 747,
                 "column": 16
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 784.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 785.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 786,
+                "line": 787,
                 "column": 31
             },
             {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 944.",
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 945.",
                 "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
                 "link": null,
                 "docs": "",
                 "severity": 5,
                 "type": "ERROR",
-                "line": 947,
+                "line": 948,
                 "column": 27
-            }
-        ],
-        "C:\\Users\\d\\Local Sites\\delta\\app\\public\\wp-content\\plugins\\rsvpmaker-for-toastmasters\\tm-online-application.php": [
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '__'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 699,
-                "column": 16
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$checked'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 711,
-                "column": 124
-            },
-            {
-                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 796.",
-                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
-                "link": null,
-                "docs": "",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 797,
-                "column": 11
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'submit_button'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 927,
-                "column": 18
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'submit_button'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 932,
-                "column": 18
             }
         ],
         "C:\\Users\\d\\Local Sites\\delta\\app\\public\\wp-content\\plugins\\rsvpmaker-for-toastmasters\\tm-reports.php": [
@@ -3938,58 +3716,6 @@
                 "column": 21
             }
         ],
-        "C:\\Users\\d\\Local Sites\\delta\\app\\public\\wp-content\\plugins\\rsvpmaker-for-toastmasters\\utility.php": [
-            {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 739.",
-                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
-                "link": null,
-                "docs": "",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 741,
-                "column": 16
-            },
-            {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 759.",
-                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
-                "link": null,
-                "docs": "",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 761,
-                "column": 16
-            },
-            {
-                "message": "Unescaped parameter $sql used in $wpdb->get_row()\\n$sql assigned unsafely at line 795.",
-                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
-                "link": null,
-                "docs": "",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 797,
-                "column": 16
-            },
-            {
-                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 5455.",
-                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
-                "link": null,
-                "docs": "",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 5459,
-                "column": 19
-            },
-            {
-                "message": "All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'admin_url'.",
-                "code": "WordPress.Security.EscapeOutput.OutputNotEscaped",
-                "link": null,
-                "docs": "https://developer.wordpress.org/apis/security/escaping/#escaping-functions",
-                "severity": 5,
-                "type": "ERROR",
-                "line": 6977,
-                "column": 95
-            }
-        ],
         "C:\\Users\\d\\Local Sites\\delta\\app\\public\\wp-content\\plugins\\rsvpmaker-for-toastmasters\\api.php": [
             {
                 "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 3479.",
@@ -4084,28 +3810,48 @@
                 "column": 19
             }
         ],
-        "agenda/build/absences/render.php": [
+        "C:\\Users\\d\\Local Sites\\delta\\app\\public\\wp-content\\plugins\\rsvpmaker-for-toastmasters\\tm-online-application.php": [
             {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fabsences%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
+                "message": "Unescaped parameter $sql used in $wpdb->query()\\n$sql assigned unsafely at line 796.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": null,
+                "docs": "",
+                "severity": 5,
                 "type": "ERROR",
-                "line": 0,
-                "column": 0
+                "line": 797,
+                "column": 11
             }
         ],
-        "agenda/build/agendaedit/render.php": [
+        "C:\\Users\\d\\Local Sites\\delta\\app\\public\\wp-content\\plugins\\rsvpmaker-for-toastmasters\\utility.php": [
             {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fagendaedit%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 739.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": null,
+                "docs": "",
+                "severity": 5,
                 "type": "ERROR",
-                "line": 0,
-                "column": 0
+                "line": 741,
+                "column": 16
+            },
+            {
+                "message": "Unescaped parameter $sql used in $wpdb->get_results()\\n$sql assigned unsafely at line 759.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": null,
+                "docs": "",
+                "severity": 5,
+                "type": "ERROR",
+                "line": 761,
+                "column": 16
+            },
+            {
+                "message": "Unescaped parameter $sql used in $wpdb->get_row()\\n$sql assigned unsafely at line 795.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": null,
+                "docs": "",
+                "severity": 5,
+                "type": "ERROR",
+                "line": 797,
+                "column": 16
             }
         ],
         "agenda/build/agendamain/render.php": [
@@ -4125,66 +3871,6 @@
                 "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
                 "code": "missing_direct_file_access_protection",
                 "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fagendanoterich2%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/blog/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fblog%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/context/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fcontext%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/duesrenewal/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fduesrenewal%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/hybrid/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fhybrid%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/meetingdate/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fmeetingdate%2Frender.php",
                 "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
                 "severity": 6,
                 "type": "ERROR",
@@ -4245,282 +3931,6 @@
                 "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
                 "code": "missing_direct_file_access_protection",
                 "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fofficers%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/role/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Frole%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/rsvplist/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Frsvplist%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/build/speaker-evaluator/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fbuild%2Fspeaker-evaluator%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/absences/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fabsences%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/agendaedit/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fagendaedit%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/agendamain/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fagendamain%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/agendanoterich2/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fagendanoterich2%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/blog/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fblog%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/context/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fcontext%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/duesrenewal/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fduesrenewal%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/hybrid/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fhybrid%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/meetingdate/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fmeetingdate%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/memberaccess/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fmemberaccess%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/memberoptions/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fmemberoptions%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/memberprofile/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fmemberprofile%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/milestone/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fmilestone%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/newestmembers/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fnewestmembers%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/officers/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fofficers%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/role/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Frole%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/rsvplist/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Frsvplist%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/signupnote/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fsignupnote%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/src/speaker-evaluator/render.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Fsrc%2Fspeaker-evaluator%2Frender.php",
-                "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
-                "severity": 6,
-                "type": "ERROR",
-                "line": 0,
-                "column": 0
-            }
-        ],
-        "agenda/toastmasters-dynamic-agenda.php": [
-            {
-                "message": "PHP file should prevent direct access. Add a check like: if ( ! defined( 'ABSPATH' ) ) exit;",
-                "code": "missing_direct_file_access_protection",
-                "link": "http://delta.local/wp-admin/plugin-editor.php?plugin=rsvpmaker-for-toastmasters%2Frsvpmaker-for-toastmasters.php&file=rsvpmaker-for-toastmasters%2Fagenda%2Ftoastmasters-dynamic-agenda.php",
                 "docs": "https://developer.wordpress.org/plugins/wordpress-org/common-issues/#direct-file-access",
                 "severity": 6,
                 "type": "ERROR",

@@ -336,7 +336,7 @@ function wp4toastmasters_history_edit() {
             }
             $wpdb->query( $wpdb->prepare( "DELETE FROM $history_table WHERE id=%d", $id ) );
             $wpdb->query( $wpdb->prepare( "DELETE FROM $speech_history_table WHERE history_id=%d", $id ) );
-            printf('<p>%s %d</p>', esc_html__('Deleted:', 'rsvpmaker-for-toastmasters'), $id );
+            printf('<p>%s %d</p>', esc_html__('Deleted:', 'rsvpmaker-for-toastmasters'), absint($id) );
         }
     }
     if(isset($_POST['editor_assign'])) {

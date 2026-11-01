@@ -719,7 +719,7 @@ function wp4t_add_member_speech(  ) {
 		$function = 'add_member_role';
 		wp4t_record_history_to_table($user_id, $role, $timestamp, 0, $function);
 		$speech_url = admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' . $user_id );
-		echo '<em>' . esc_html__( 'Saved:', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $role ) . ' for ' . rsvpmaker_date( 'F j, Y', $date ) . '</em> ';
+		echo '<em>' . esc_html__( 'Saved:', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $role ) . ' for ' . esc_html( rsvpmaker_date( 'F j, Y', $date ) ) . '</em> ';
 		printf( '<a href="%s">%s</a>', esc_url( $speech_url ), esc_html__( 'Refresh to see changes', 'rsvpmaker-for-toastmasters' ) );
 	} 
 	
@@ -728,7 +728,7 @@ function wp4t_add_member_speech(  ) {
 		$post = (object) array( 'ID' => 0 ); // fake post object, expected by wp4t_speaker_details function
 		printf( '<div id="add_speech_div"><h2>%s</h2><form id="add_speech_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', esc_html__( 'Add Speech' ), esc_url( admin_url( 'admin.php?page=wp4t_add_member_speech' ) ), intval($user_id) );
 		echo wp_kses_post( str_replace( '[]', '_meta', wp4t_speaker_details( '', 0, array() ) ) );
-		printf( '<div>%s: <input name="project_month" id="project_month_add" size="4" value="%s" /> %s: <input name="project_day" id="project_day_add" size="4" value="%s" /> %s: <input name="project_year" id="project_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm' ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'd' ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'Y' ) );
+		printf( '<div>%s: <input name="project_month" id="project_month_add" size="4" value="%s" /> %s: <input name="project_day" id="project_day_add" size="4" value="%s" /> %s: <input name="project_year" id="project_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'm' ) ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'd' ) ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'Y' ) ) );
 		submit_button( esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) );
 		rsvpmaker_nonce();
 		echo '</form></div><div id="add_speech_status"></div>';
@@ -747,7 +747,7 @@ function wp4t_add_member_speech(  ) {
 		}
 		printf( '<div id="add_role_div"><h2>%s</h2><form id="add_role_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', esc_html__( 'Add Role' ), esc_url( admin_url( 'admin.php?page=wp4t_add_member_speech' ) ), intval($user_id) );
 		printf( '<p><select name="_role_meta" id="_role_meta">%s</select></p>', wp_kses_post($role_list) );
-		printf( '<div>%s: <input name="project_month" id="role_month_add" size="4" value="%s" /> %s: <input name="project_day" id="role_day_add" size="4" value="%s" /> %s: <input name="role_year" id="role_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'm' ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'd' ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), rsvpmaker_date( 'Y' ) );
+		printf( '<div>%s: <input name="project_month" id="role_month_add" size="4" value="%s" /> %s: <input name="project_day" id="role_day_add" size="4" value="%s" /> %s: <input name="role_year" id="role_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'm' ) ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'd' ) ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'Y' ) ) );
 		submit_button( esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) );
 		rsvpmaker_nonce();
 		echo '</form></div><div id="add_role_status"></div>';
@@ -886,7 +886,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		echo '</table>';
 		foreach ( $projects as $key => $project ) {
 			$s = checked( ! empty( $stats[ $key ] ), true, false );
-			printf( '<p><input type="checkbox" name="stat[%s]" value="1" %s> %s</p>', esc_attr( $key ), $s, esc_html( $project ) );
+			printf( '<p><input type="checkbox" name="stat[%s]" value="1" %s> %s</p>', esc_attr( $key ), wp_kses_post( $s ), esc_html( $project ) );
 		}
 		submit_button( 'Save Changes', 'primary', 'edit_stats' );
 		rsvpmaker_nonce();
@@ -971,7 +971,7 @@ add_action( 'wp4t_update_user_role_archive_all', 'wp4t_update_user_role_archive_
 function wp4t_update_user_role_archive_all() {
 	$events = rsvpmaker_get_past_events('',100);
 	if(!isset($_GET['tm_ajax']))
-		printf('Updating role archive for %d events...<br />', sizeof($events));
+		printf('Updating role archive for %d events...<br />', absint(sizeof($events)));
 	foreach ( $events as $event ) {
 		wp4t_update_user_role_archive( $event->ID, $event->date );
 		update_post_meta($event->ID,'role_data_archived',true);
