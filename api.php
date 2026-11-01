@@ -3024,19 +3024,27 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 					);
 				}
 			}
+			error_log('DEBUG: After speech_fields check - wasopen='.$wasopen.' type='.$type);
 			//$updated[$type] = $value;
 			if(($type == "ID") && $wasopen && !empty($value)) {
+				error_log('DEBUG: Checking if already assigned - wasopen=true and type=ID');
 				$was = get_post_meta($post_id,$key,true);
+				error_log('DEBUG: Existing assignee in database: '.$was);
 				if(!empty($was)) {
 					$agendadata = wpt_get_agendadata($post_id);
 					$agendadata['taken'] = wp4t_get_member_name($was);
 					$agendadata['status'] = 'already assigned: '.wp4t_get_member_name($was);
+					error_log('DEBUG: Role already assigned, returning early');
 					return new WP_REST_Response($agendadata,200);						
 				}
-				else
+				else {
+					error_log('DEBUG: Role not yet assigned, confirmed');
 					$status .= ' Confirmed not assigned ';
+				}
 			}
+			error_log('DEBUG: About to call update_post_meta - post_id='.$post_id.' key='.$key.' value='.$value);
 			update_post_meta($post_id,$key,$value);
+			error_log('DEBUG: After update_post_meta');
 			$status .= ' '.$key.' = '.$value;
 			$updated['status'] .= ' '.$key.' = '.$value;
 	}
