@@ -6,25 +6,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function wp4t_fieldbase($role, $count = false) {
 
-
-
-	$fieldbase = '_role_'.preg_replace('/[^A-Za-z0-9]/','_',$role);
-
-
+	// Normalize role name to ensure consistent database keys
+	// First convert international characters to ASCII equivalents
+	$normalized = remove_accents( $role );
+	
+	// Then replace non-alphanumeric characters with underscores
+	// This handles apostrophes, spaces, hyphens, etc.
+	$normalized = preg_replace('/[^A-Za-z0-9]/','_', $normalized);
+	
+	// Remove consecutive underscores to clean up the key
+	$normalized = preg_replace('/_+/', '_', $normalized);
+	
+	// Trim leading/trailing underscores
+	$normalized = trim($normalized, '_');
+	
+	$fieldbase = '_role_' . $normalized;
 
 	if($count)
-
-
-
-		$fieldbase .= '_'.$count;
-
-
+		$fieldbase .= '_' . $count;
 
 	return $fieldbase;
 
-
-
-} 
+}
 
 
 
@@ -6550,41 +6553,19 @@ function wpt_mobile_translations() {
 
 function wpt_all_assignments($post_id) {
 
-
-
 	global $wpdb;
-
-
 
 	$assignments = array();
 
-
-
-	$sql = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND (meta_key LIKE %s OR meta_key LIKE %s)", intval($post_id), $wpdb->esc_like('%_role_%'), $wpdb->esc_like('agenda_note_%'));
+	$sql = $wpdb->prepare("SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND (meta_key LIKE %s OR meta_key LIKE %s)", intval($post_id), '%_role_%', 'agenda_note_%');
 
 	$results = $wpdb->get_results($sql);
 
-
-
 	foreach($results as $row) {
-
-
-
 		if(!empty($row->meta_value)) {
-
-
-
 			$assignments[$row->meta_key] = $row->meta_value;
-
-
-
 		}
-
-
-
 	}
-
-
 
 	return $assignments;
 

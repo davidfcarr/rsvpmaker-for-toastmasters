@@ -541,7 +541,12 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			$signup     = get_post_meta( $post->ID, '_contest_tracking_post', true );
 			$track_from = ( $signup ) ? $signup : $post->ID;
 			$miss       = 0;
-			$field_base = '_role_' . preg_replace( '/[^a-zA-Z0-9]/', '_', $track_role );
+			// Use the same normalization as wp4t_fieldbase() for consistency
+			$normalized = remove_accents( $track_role );
+			$normalized = preg_replace( '/[^a-zA-Z0-9]/', '_', $normalized );
+			$normalized = preg_replace( '/_+/', '_', $normalized );
+			$normalized = trim( $normalized, '_' );
+			$field_base = '_role_' . $normalized;
 			for ( $i = 1; $i < 20; $i++ ) {
 				$lookup     = $field_base . '_' . $i;
 				$contestant = get_post_meta( $track_from, $lookup, true );

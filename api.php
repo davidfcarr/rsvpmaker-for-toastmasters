@@ -2992,8 +2992,9 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 			if($type == "ID") {
 				$status .= ' item '.var_export($item,true).' ';
 			}
-			if(empty($type) || in_array($type,$control))
+			if(empty($type) || in_array($type,$control)) {
 				continue;
+			}
 			
 			if('ID' == $type) {
 				$key = $keybase.($roleindex+$start);
@@ -3039,8 +3040,8 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 	'meta_value' => $updated['status'],
 	'user_id' => $current_user->ID,
     ));
-		$agendadata = wpt_get_agendadata($post_id);
-		$agendadata['status'] = $status;
+	$agendadata = wpt_get_agendadata($post_id);
+	$agendadata['status'] = $status;
 		$agendadata['prompt'] = ($user_id == $current_user->ID);
 		$agendadata['role'] = $role;
 		if ( $agenda_debug ) {
