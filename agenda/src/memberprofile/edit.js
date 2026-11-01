@@ -232,9 +232,9 @@ return (
 	: (shouldRenderSingleProfile ? renderMemberProfile(profile, 'single-profile') : null)}
 
 <InspectorControls>
-	<PanelBody title={ esc_html__( 'Member Profile Settings', 'rsvpmaker-for-toastmasters' ) }>
+	<PanelBody title={ __( 'Member Profile Settings', 'rsvpmaker-for-toastmasters' ) }>
 	<SelectControl	
-					label={ esc_html__( 'Officer Title, Member, or List', 'rsvpmaker-for-toastmasters' ) }
+					label={ __( 'Officer Title, Member, or List', 'rsvpmaker-for-toastmasters' ) }
 	
 					value={ identifier }
 	
@@ -245,12 +245,12 @@ return (
 	/>
 	<p><strong>Notes:</strong> Duplicate entries will be filtered out. For example, you can add a profile block for the President or District Director with special formatting, followed by a block that lists all officers, and the featured officer profiles will not be repeated.</p>
 	<ToggleControl
-		label={ esc_html__( 'Show picture', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show picture', 'rsvpmaker-for-toastmasters' ) }
 		checked={ showPicture }
 		onChange={ ( showPicture ) => setAttributes( { showPicture } ) }
 	/>
 	<SelectControl	
-					label={ esc_html__( 'Picture Size', 'rsvpmaker-for-toastmasters' ) }
+					label={ __( 'Picture Size', 'rsvpmaker-for-toastmasters' ) }
 	
 					value={ pictureSize }
 	
@@ -260,7 +260,7 @@ return (
 					options={ [{label: 'Small', value: '100'}, {label: 'Medium', value: '200'}, {label: 'Large', value: '300'}, {label: 'Extra Large', value: '400'}] }	
 	/>
 	<SelectControl	
-					label={ esc_html__( 'Picture Shape', 'rsvpmaker-for-toastmasters' ) }
+					label={ __( 'Picture Shape', 'rsvpmaker-for-toastmasters' ) }
 	
 					value={ pictureShape }
 	
@@ -270,7 +270,7 @@ return (
 					options={ [{label: 'Square', value: 'square'}, {label: 'Rounded Corners', value: 'rounded'}, {label: 'Circle', value: 'circle'}] }	
 	/>
 	<SelectControl	
-					label={ esc_html__( 'Font Size for Name', 'rsvpmaker-for-toastmasters' ) }
+					label={ __( 'Font Size for Name', 'rsvpmaker-for-toastmasters' ) }
 	
 					value={ nameFontSize }
 	
@@ -280,7 +280,7 @@ return (
 					options={ [{label: 'H2 default', value: ''}, {label: 'Small', value: '1.2rem'}, {label: 'Medium', value: '1.5rem'}, {label: 'Large', value: '2rem'}, {label: 'Extra Large', value: '2.5rem'}] }	
 	/>
 	<SelectControl	
-					label={ esc_html__( 'Font Size for Title', 'rsvpmaker-for-toastmasters' ) }
+					label={ __( 'Font Size for Title', 'rsvpmaker-for-toastmasters' ) }
 	
 					value={ titleFontSize }
 	
@@ -290,42 +290,42 @@ return (
 					options={ [{label: 'H3 default', value: ''}, {label: 'Small', value: '1.1rem'}, {label: 'Medium', value: '1.3rem'}, {label: 'Large', value: '1.5rem'}, {label: 'Extra Large', value: '2rem'}] }	
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Show bio', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show bio', 'rsvpmaker-for-toastmasters' ) }
 		checked={ showBio }
 		onChange={ ( showBio ) => setAttributes( { showBio } ) }
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Center Heading (name, title, image)', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Center Heading (name, title, image)', 'rsvpmaker-for-toastmasters' ) }
 		checked={ centerHeading }
 		onChange={ ( centerHeading ) => setAttributes( { centerHeading } ) }
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Show links', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show links', 'rsvpmaker-for-toastmasters' ) }
 		checked={ showLinks }
 		onChange={ ( showLinks ) => setAttributes( { showLinks } ) }
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Show email (only shown publicly with user\'s permisson)', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show email (only shown publicly with user\'s permisson)', 'rsvpmaker-for-toastmasters' ) }
 		checked={ showEmail }
 		onChange={ ( showEmail ) => setAttributes( { showEmail } ) }
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Show email alias', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show email alias', 'rsvpmaker-for-toastmasters' ) }
 		checked={ showEmailAlias }
 		onChange={ ( showEmailAlias ) => setAttributes( { showEmailAlias } ) }
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Show joined TM date', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show joined TM date', 'rsvpmaker-for-toastmasters' ) }
 		checked={ joinedTm }
 		onChange={ ( joinedTm ) => setAttributes( { joinedTm } ) }
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Show joined club date', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show joined club date', 'rsvpmaker-for-toastmasters' ) }
 		checked={ joinedClub }
 		onChange={ ( joinedClub ) => setAttributes( { joinedClub } ) }
 	/>
 	<ToggleControl
-		label={ esc_html__( 'Show education awards', 'rsvpmaker-for-toastmasters' ) }
+		label={ __( 'Show education awards', 'rsvpmaker-for-toastmasters' ) }
 		checked={ showEdAwards }
 		onChange={ ( showEdAwards ) => setAttributes( { showEdAwards } ) }
 	/>

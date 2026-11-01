@@ -31,12 +31,12 @@ registerBlockType( metadata.name, {
 	__experimentalLabel: ( attributes ) => {
 		const role = attributes?.custom_role?.trim() || attributes?.role?.trim();
 		if ( ! role ) {
-			return esc_html__( 'TM Agenda Role', 'rsvpmaker-for-toastmasters' );
+			return __( 'TM Agenda Role', 'rsvpmaker-for-toastmasters' );
 		}
 
 		const count = Number( attributes?.count || 0 );
 		const suffix = count > 1 ? ` (${ count })` : '';
-		return `${ esc_html__( 'TM Agenda Role', 'rsvpmaker-for-toastmasters' ) }: ${ role }${ suffix }`;
+		return `${ __( 'TM Agenda Role', 'rsvpmaker-for-toastmasters' ) }: ${ role }${ suffix }`;
 	},
 
 	/**

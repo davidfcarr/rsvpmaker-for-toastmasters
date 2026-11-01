@@ -56,17 +56,17 @@ class TmLogoInspector extends Component {
 		const { src, setAttributes } = this.props;
 		return (
 			<InspectorControls key="upcominginspector">
-			<PanelBody title={ esc_html__( 'Logo Version', 'rsvpmaker' ) } >
+			<PanelBody title={ __( 'Logo Version', 'rsvpmaker' ) } >
 					<SelectControl
         label={__("Choice",'rsvpmaker')}
         value={ src }
         options={ [
-		{value: 'https://toastmost.org/tmbranding/toastmasters-75.png', label: esc_html__('Default 75px')},
-		{value: 'https://toastmost.org/tmbranding/Toastmasters150-125.png', label: esc_html__('150px')},
-		{value: 'https://toastmost.org/tmbranding/Toastmasters180-150.png', label: esc_html__('180px')},
-		{value: 'https://toastmost.org/tmbranding/Toastmasters200-167.png', label: esc_html__('200px')},
-		{value: 'https://toastmost.org/tmbranding/Toastmasters240-200.png', label: esc_html__('240px')},
-		{value: 'https://toastmost.org/tmbranding/Toastmasters300-250.png', label: esc_html__('300px')},
+		{value: 'https://toastmost.org/tmbranding/toastmasters-75.png', label: __('Default 75px')},
+		{value: 'https://toastmost.org/tmbranding/Toastmasters150-125.png', label: __('150px')},
+		{value: 'https://toastmost.org/tmbranding/Toastmasters180-150.png', label: __('180px')},
+		{value: 'https://toastmost.org/tmbranding/Toastmasters200-167.png', label: __('200px')},
+		{value: 'https://toastmost.org/tmbranding/Toastmasters240-200.png', label: __('240px')},
+		{value: 'https://toastmost.org/tmbranding/Toastmasters300-250.png', label: __('300px')},
 	] }
         onChange={ ( src ) => { setAttributes( { src: src } ) } }
     />				</PanelBody>

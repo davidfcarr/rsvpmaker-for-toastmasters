@@ -79,7 +79,7 @@ export default function Edit({ attributes, attributes: { uid, time_allowed, visi
 	<div>
 	<NumberControl
 
-			label={ esc_html__( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
+			label={ __( 'Time Allowed', 'rsvpmaker-for-toastmasters' ) }
 
 			value={ time_allowed }
 
@@ -96,4 +96,4 @@ export default function Edit({ attributes, attributes: { uid, time_allowed, visi
 </div>
 	);
 }
-//<RadioControl selected={visibility} label={ esc_html__( "Visibility", "rsvpmaker-for-toastmasters" ) } onChange={(value)=> setAttributes({visibility: value})} options={[{'label': 'Agenda', 'value':''},{'label': 'Both Agenda and Signup Form', 'value':'both'},{'label': 'Signup Form', 'value':'signup'}]}/>
+//<RadioControl selected={visibility} label={ __( "Visibility", "rsvpmaker-for-toastmasters" ) } onChange={(value)=> setAttributes({visibility: value})} options={[{'label': 'Agenda', 'value':''},{'label': 'Both Agenda and Signup Form', 'value':'both'},{'label': 'Signup Form', 'value':'signup'}]}/>

@@ -48,7 +48,7 @@ for(let i=1; i <= number; i++) {
         onChange={ ( title ) => setAttributes( { title } ) }
     />
        <NumberControl
-                label={ esc_html__( 'Number of Members', 'rsvpmaker-for-toastmasters' ) }
+                label={ __( 'Number of Members', 'rsvpmaker-for-toastmasters' ) }
                 min={0}
                 value={ number }
                 onChange={ ( number ) => setAttributes({ number }) }

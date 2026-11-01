@@ -48,7 +48,7 @@ registerBlockType( metadata.name, {
 	__experimentalLabel: ( attributes ) => {
 		const excerpt = excerptFirstThreeWords(attributes?.editable || '');
 		if (!excerpt) {
-			return esc_html__('TM Editable Agenda Note', 'rsvpmaker-for-toastmasters');
+			return __('TM Editable Agenda Note', 'rsvpmaker-for-toastmasters');
 		}
 		return `${__('TM Editable Agenda Note', 'rsvpmaker-for-toastmasters')}: ${excerpt}`;
 	},

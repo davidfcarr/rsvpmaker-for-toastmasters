@@ -60,13 +60,13 @@ for(let i=1; i <= limit; i++) {
         onChange={ ( title ) => setAttributes( { title } ) }
     />
         <NumberControl
-                label={ esc_html__( 'Number of Meetings Shown', 'rsvpmaker-for-toastmasters' ) }
+                label={ __( 'Number of Meetings Shown', 'rsvpmaker-for-toastmasters' ) }
                 min={0}
                 value={ limit }
                 onChange={ ( limit ) => setAttributes({ limit }) }
             />
             <NumberControl
-                label={ esc_html__( 'Show More Number', 'rsvpmaker-for-toastmasters' ) }
+                label={ __( 'Show More Number', 'rsvpmaker-for-toastmasters' ) }
                 min={0}
                 value={ showmore }
                 onChange={ ( showmore ) => setAttributes({ showmore }) }

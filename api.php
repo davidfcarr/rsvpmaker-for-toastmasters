@@ -2939,9 +2939,7 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
 		global $current_user;
 		$json = file_get_contents('php://input');
-		error_log('DEBUG: Raw JSON received: '.$json);
 		$data = json_decode($json);
-		error_log('DEBUG: Decoded data: '.var_export($data, true));
 		$agenda_debug = ! empty( $_GET['agenda_debug'] );
 		$debug = array();
 		$post_id = isset($data->post_id) ? $data->post_id : null;
@@ -2951,9 +2949,7 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 		$role = isset($data->role) ? $data->role : null;
 		$start = isset($data->start) ? $data->start : null;
 		$count = isset($data->count) ? $data->count : null;
-		error_log('DEBUG: Extracted values - post_id='.$post_id.' user_id='.$user_id.' role='.$role);
 		if (!$post_id || !$user_id || !$role) {
-			error_log('DEBUG: Missing required fields!');
 			return new WP_REST_Response(['error' => 'Missing required fields'], 400);
 		}
 		$wasopen = !empty($data->wasopen);
@@ -2992,25 +2988,19 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 		$updated['name'] = $name;
 		$updated['status'] = 'updated ';
 		$control = ['role','blockindex','roleindex','name','post_id','start','count','wasopen'];
-		error_log('DEBUG: Starting role assignment - post_id='.$post_id.' role='.$role.' user_id='.$user_id.' roleindex='.$roleindex.' start='.$start);
-		error_log('DEBUG: item keys: '.implode(',',array_keys($item)));
 		foreach($item as $type => $value) {
-			error_log('DEBUG: Processing type='.$type.' value='.$value.' in_control='.( in_array($type,$control) ? 'yes' : 'no'));
 			if($type == "ID") {
 				$status .= ' item '.var_export($item,true).' ';
 			}
-			if(empty($type) || in_array($type,$control)) {
-				error_log('DEBUG: Skipping '.$type);
+			if(empty($type) || in_array($type,$control))
 				continue;
-			}
 			
 			if('ID' == $type) {
 				$key = $keybase.($roleindex+$start);
 			} else {
 				$key = '_'.$type.$keybase.($roleindex+$start);
 			}
-			error_log('DEBUG: About to update - key='.$key.' value='.$value);
-
+			
 			if ( strpos( $role, 'Speaker' ) !== false && in_array( $type, $speech_fields, true ) ) {
 				$field_action = 'keep';
 				if ( '' === $incoming_assignee || ( $assignee_changed && ! $has_explicit_speech_payload ) ) {
@@ -3024,27 +3014,22 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 					);
 				}
 			}
-			error_log('DEBUG: After speech_fields check - wasopen='.$wasopen.' type='.$type);
 			//$updated[$type] = $value;
 			if(($type == "ID") && $wasopen && !empty($value)) {
-				error_log('DEBUG: Checking if already assigned - wasopen=true and type=ID');
 				$was = get_post_meta($post_id,$key,true);
-				error_log('DEBUG: Existing assignee in database: '.$was);
-				if(!empty($was)) {
+				// Only return "already assigned" if someone ELSE has the role
+				// If it's the same person, allow the reassignment/confirmation
+				if(!empty($was) && (string)$was !== (string)$value) {
 					$agendadata = wpt_get_agendadata($post_id);
 					$agendadata['taken'] = wp4t_get_member_name($was);
 					$agendadata['status'] = 'already assigned: '.wp4t_get_member_name($was);
-					error_log('DEBUG: Role already assigned, returning early');
 					return new WP_REST_Response($agendadata,200);						
 				}
-				else {
-					error_log('DEBUG: Role not yet assigned, confirmed');
+				else if(empty($was)) {
 					$status .= ' Confirmed not assigned ';
 				}
 			}
-			error_log('DEBUG: About to call update_post_meta - post_id='.$post_id.' key='.$key.' value='.$value);
 			update_post_meta($post_id,$key,$value);
-			error_log('DEBUG: After update_post_meta');
 			$status .= ' '.$key.' = '.$value;
 			$updated['status'] .= ' '.$key.' = '.$value;
 	}

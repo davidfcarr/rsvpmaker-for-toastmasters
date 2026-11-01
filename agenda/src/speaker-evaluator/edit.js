@@ -35,7 +35,7 @@ export default function Edit({ attributes, setAttributes }) {
 			<InspectorControls key="speaker-evaluator-settings">
 				<RadioControl label="Columns" selected={attributes.columns} options={[{'label': '2 columns','value': '2'},{'label': 'Separate columns for Speaker, Path, Project, Title','value': '5'}]} onChange={(value) => setAttributes({columns: value})} />
 			</InspectorControls>
-			{ esc_html__(
+			{ __(
 				'Speaker-Evaluator table for the agenda',
 				'speaker-evaluator'
 			) }

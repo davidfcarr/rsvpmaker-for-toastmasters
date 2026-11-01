@@ -32,7 +32,7 @@ import './editor.scss';
 export default function Edit() {
 	return (
 		<div{ ...useBlockProps() }><strong>
-			{ esc_html__( 'Placeholder for the meeting date', 'agenda-main' ) }
+			{ __( 'Placeholder for the meeting date', 'agenda-main' ) }
 			</strong></div>
 	);
 }

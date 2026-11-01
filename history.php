@@ -319,11 +319,11 @@ if(is_multisite()) {
         <option value="all">%s</option>
         </select><br>
         <button>' . esc_html__( 'Filter', 'rsvpmaker-for-toastmasters' ) . '</button>
-        </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'All Members') ), wp_kses_post( $latestchecked ), wp_kses_post( $speakerchecked ), wp_kses_post( $pathchecked ), wp_kses_post( $mostactivechecked ), wp_kses_post( $countbyrolechecked ), wp_kses_post( $countspeecheschecked ), wp_kses_post( $notallchecked ), wp_kses_post( $allchecked ), wp_kses_post( $nodatechecked ), wp_kses_post( $datechecked ), esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
+        </form>', esc_url( admin_url('admin.php') ), wp_kses( wp4t_awe_user_dropdown('user_id',$user_id, true, 'All Members'), dcarr_kses_form() ), wp_kses( $latestchecked, dcarr_kses_form() ), wp_kses( $speakerchecked, dcarr_kses_form() ), wp_kses( $pathchecked, dcarr_kses_form() ), wp_kses( $mostactivechecked, dcarr_kses_form() ), wp_kses( $countbyrolechecked, dcarr_kses_form() ), wp_kses( $countspeecheschecked, dcarr_kses_form() ), wp_kses( $notallchecked, dcarr_kses_form() ), wp_kses( $allchecked, dcarr_kses_form() ), wp_kses( $nodatechecked, dcarr_kses_form() ), wp_kses( $datechecked, dcarr_kses_form() ), esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
         if(!isset($_GET['refresh_cache']))
         printf('<p>Missing records? <a href="%s">%s</a></p>', esc_url( admin_url('admin.php?page=toastmasters_reports&refresh_cache=1') ), esc_html__('Refresh','rsvpmaker-for-toastmasters') );
     }
-    echo wp_kses_post( $output );
+    echo wp_kses( $output, dcarr_kses_form() );
 }
 function wp4toastmasters_history_edit() {
     echo '<h1>Edit Records</h1>';
