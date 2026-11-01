@@ -1055,9 +1055,9 @@ function toastmasters_reconcile() {
 		printf(
 			'<div id="message" class="updated">
 		<p><strong>%s. <a href="%s">%s</a></strong></p></div>',
-			__( 'Reconciliation report updated', 'rsvpmaker-for-toastmasters' ),
+			esc_html( __( 'Reconciliation report updated', 'rsvpmaker-for-toastmasters' ) ),
 			esc_url( admin_url("post-new.php?post_type=tmminutes&minutes_from_history=" . intval($event_id)) ),
-			__('Create Minutes','rsvpmaker-for-toastmasters')
+			esc_html( __('Create Minutes','rsvpmaker-for-toastmasters') )
 		);
 	}
 	if ( ! empty( $_REQUEST['history'] ) ) {
@@ -1074,19 +1074,19 @@ function toastmasters_reconcile() {
 		$yearnow  = (int) date( 'Y' );
 		for ( $i = $yearback; $i <= $yearnow; $i++ ) {
 			$s = selected( $i == $year, true, false );
-			printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
+			printf( '<option value="%d" %s>%d</option>', $i, wp_kses_post( $s ), $i );
 		}
 		echo '<select> ';
 		echo 'Month <select name="month">';
 		for ( $i = 1; $i < 13; $i++ ) {
 			$s = selected( $i == $month, true, false );
-			printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
+			printf( '<option value="%d" %s>%d</option>', $i, wp_kses_post( $s ), $i );
 		}
 		echo '<select> ';
 		echo 'Day <select name="day">';
 		for ( $i = 1; $i < 32; $i++ ) {
 			$s = selected( $i == $day, true, false );
-			printf( '<option value="%d" %s>%d</option>', $i, $s, $i );
+			printf( '<option value="%d" %s>%d</option>', $i, wp_kses_post( $s ), $i );
 		}
 		echo '<select></p>';
 	} else {
@@ -1133,7 +1133,7 @@ function toastmasters_reconcile() {
 			$past   = rsvpmaker_get_past_events( " (post_content LIKE '%[toast%' OR post_content LIKE '%wp4toastmasters/role%') ", 1 );
 			$r_post = $past[0];
 		}
-		printf( '<h2>%s</h2>', $r_post->date );
+		printf( '<h2>%s</h2>', esc_html( $r_post->date ) );
 		printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_reconcile' ) ) );
 	} // not history
 		if(isset($_POST['history_role_update'])) {
@@ -1221,7 +1221,7 @@ function toastmasters_reconcile() {
 				$additions .= $output;
 			}
 		}
-		echo implode("\n",$agenda_order).$additions;
+		echo wp_kses_post( implode("\n",$agenda_order).$additions );
 		$roles = wpt_history_get_roles();
 		if($roles) {
 			$o = '<option value="">Choose Role</option>';
@@ -1263,7 +1263,7 @@ function toastmasters_reconcile() {
 			echo '<br />';
 		}
 		$count++;
-		printf( '%s %s %s', $att, esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
+		printf( '%s %s %s', wp_kses_post( $att ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 	}
 	if ( ! empty( $role_holder ) ) {
 		$marked_out = '<p>Held a role: ';
@@ -1274,21 +1274,21 @@ function toastmasters_reconcile() {
 			}
 			$marked_out .= esc_html($user->display_name);
 		}
-		echo $marked_out . '</p>';
+		echo wp_kses_post( $marked_out . '</p>' );
 	}
 	if ( ! empty( $attended ) ) {
 		$marked_out = '<p>No role but marked present: ';
 		foreach ( $attended as $user_id ) {
 			$marked_out .= esc_html(wp4t_get_member_name($user_id)).', ';
 		}
-		echo $marked_out . '</p>';
+		echo wp_kses_post( $marked_out . '</p>' );
 	}
 	submit_button( 'Save Changes', 'primary', 'edit_roles' );
 	if ( isset( $_REQUEST['history'] ) ) {
 		$post->ID = 0;
 	}
 	rsvpmaker_nonce();
-	printf('<input type="hidden" name="post_id" value="%d"></form>',$r_post->ID);
+	printf('<input type="hidden" name="post_id" value="%d"></form>', absint( $r_post->ID ) );
 	if ( ! empty( $email ) ) {
 		$email_list = implode( ', ', $email );
 		printf( '<p>Email attendees: <a href="mailto:%s">%s</a></p>', esc_attr( $email_list ), esc_html( $email_list ) );
