@@ -2939,16 +2939,23 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
 		global $current_user;
 		$json = file_get_contents('php://input');
+		error_log('DEBUG: Raw JSON received: '.$json);
 		$data = json_decode($json);
+		error_log('DEBUG: Decoded data: '.var_export($data, true));
 		$agenda_debug = ! empty( $_GET['agenda_debug'] );
 		$debug = array();
-		$post_id = $data->post_id;
-		$blockindex = $data->blockindex;
-		$roleindex = $data->roleindex;
-		$user_id = $data->ID;
-		$role = $data->role;
-		$start = $data->start;
-		$count = $data->count;
+		$post_id = isset($data->post_id) ? $data->post_id : null;
+		$blockindex = isset($data->blockindex) ? $data->blockindex : null;
+		$roleindex = isset($data->roleindex) ? $data->roleindex : null;
+		$user_id = isset($data->ID) ? $data->ID : null;
+		$role = isset($data->role) ? $data->role : null;
+		$start = isset($data->start) ? $data->start : null;
+		$count = isset($data->count) ? $data->count : null;
+		error_log('DEBUG: Extracted values - post_id='.$post_id.' user_id='.$user_id.' role='.$role);
+		if (!$post_id || !$user_id || !$role) {
+			error_log('DEBUG: Missing required fields!');
+			return new WP_REST_Response(['error' => 'Missing required fields'], 400);
+		}
 		$wasopen = !empty($data->wasopen);
 		if($count == $roleindex) {
 			$role = 'Backup '.$role;
@@ -2984,17 +2991,26 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 		$status = 'updated post id '.$post_id.' count: '.$count;
 		$updated['name'] = $name;
 		$updated['status'] = 'updated ';
-		$control = ['role','blockindex','roleindex','name','post_id','start','count'];
+		$control = ['role','blockindex','roleindex','name','post_id','start','count','wasopen'];
+		error_log('DEBUG: Starting role assignment - post_id='.$post_id.' role='.$role.' user_id='.$user_id.' roleindex='.$roleindex.' start='.$start);
+		error_log('DEBUG: item keys: '.implode(',',array_keys($item)));
 		foreach($item as $type => $value) {
+			error_log('DEBUG: Processing type='.$type.' value='.$value.' in_control='.( in_array($type,$control) ? 'yes' : 'no'));
 			if($type == "ID") {
 				$status .= ' item '.var_export($item,true).' ';
 			}
-			if(empty($type) || in_array($type,$control))
+			if(empty($type) || in_array($type,$control)) {
+				error_log('DEBUG: Skipping '.$type);
 				continue;
-			elseif('ID' == $type)
+			}
+			
+			if('ID' == $type) {
 				$key = $keybase.($roleindex+$start);
-			else
+			} else {
 				$key = '_'.$type.$keybase.($roleindex+$start);
+			}
+			error_log('DEBUG: About to update - key='.$key.' value='.$value);
+
 			if ( strpos( $role, 'Speaker' ) !== false && in_array( $type, $speech_fields, true ) ) {
 				$field_action = 'keep';
 				if ( '' === $incoming_assignee || ( $assignee_changed && ! $has_explicit_speech_payload ) ) {
