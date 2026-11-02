@@ -13336,6 +13336,7 @@ function toastmasters_planner() {
 	}
 
 	$suggested = array();
+	$recent_history = array();
 
 	$dates     = future_toastmaster_meetings();
 
