@@ -79,10 +79,10 @@ p {
 <a href="%7$s" %8$s>%9$s</a></div>',
 		esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=start' ) ),
 		esc_attr( $class1 ),
-		esc_html__( 'Step 1:<br />Meetings &amp; Basics', 'rsvpmaker-for-toastmasters' ),
+		esc_html__( 'Step 1:', 'rsvpmaker-for-toastmasters' ).'<br />'.esc_html__( 'Meetings &amp; Basics', 'rsvpmaker-for-toastmasters' ),
 		esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=1' ) ),
 		esc_attr( $class2 ),
-		esc_html__( 'Step 2:<br />User Accounts', 'rsvpmaker-for-toastmasters' ),
+		esc_html__( 'Step 2:', 'rsvpmaker-for-toastmasters' ).'<br />'.esc_html__( 'User Accounts', 'rsvpmaker-for-toastmasters' ),
 		esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=2' ) ),
 		esc_attr( $class3 ),
 		esc_html__( 'Next Steps', 'rsvpmaker-for-toastmasters' )

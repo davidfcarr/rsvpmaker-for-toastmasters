@@ -8,6 +8,11 @@ if ( ! function_exists( 'dcarr_kses_form' ) ) {
 		return array_merge(
 			wp_kses_allowed_html( 'post' ),
 			array(
+				'style' => array(
+					'type'  => true,
+					'media' => true,
+					'scoped' => true,
+				),
 				'form' => array(
 					'action'         => true,
 					'accept'         => true,
