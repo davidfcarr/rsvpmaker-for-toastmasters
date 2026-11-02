@@ -80,5 +80,7 @@ add_action( 'edit_user_profile_update', 'wp4t_save_awesome_user_profile_fields' 
 add_action( 'user_new_form', 'wp4t_member_not_user' );
 add_action( 'rsvpmaker_datebox_message', 'toastmasters_datebox_message' );
 add_action( 'bp_profile_header_meta', 'display_toastmasters_profile' );
-//add_action( 'admin_head', 'wp4t_profile_richtext' );
+add_action( 'admin_head', 'wp4t_profile_richtext' );
+add_action( 'wp_head', 'wpt_richtext' );
+add_action( 'admin_head', 'wpt_richtext' );
 add_action( 'admin_init', 'wp4t_cron_nudge_setup' );

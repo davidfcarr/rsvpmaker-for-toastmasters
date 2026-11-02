@@ -13373,6 +13373,8 @@ function toastmasters_planner() {
 
 		$current_assignments = $opdata['current'];
 
+		error_log( sprintf( 'Meeting %d: %d openings, %d current assignments', $date->ID, count( $meeting_openings ), count( $current_assignments ) ) );
+
 		if ( ! empty( $suggested ) ) {
 
 			$recent_history = array_merge( $recent_history, $suggested );
@@ -13403,7 +13405,7 @@ function toastmasters_planner() {
 
 					$o .= sprintf( '<option value="%s">%s (currently assigned)</option>', esc_attr( $assigned_role ), wp_kses_post( wp4t_clean_role( $assigned_role ) ) );
 
-				$prompt = 'Ã¢Å“â€œ';//assigned, no specific prompt
+				$prompt = '&nbsp;';//assigned, no specific prompt
 
 				if ( strpos( $assigned_role, 'Speaker' ) && ! get_post_meta( $date->ID, '_project' . $assigned_role, true ) ) {
 

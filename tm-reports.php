@@ -6810,7 +6810,7 @@ function wpt_suggest_all_roles() {
 			$suggestions = array();
 	}
 	if($message_log) 
-		printf('<div style="float: right; width: 300px; background-color: #fff; padding: 10px;"><h3>Messages sent previously for %s</h3>%s</p></div>',esc_html($shortdate),wp_kses_post($message_log));
+		printf('<div style="float: right; width: 300px; background-color: #fff; padding: 10px;"><h3>Messages sent previously for %s</h3>%s</p></div>',esc_html($shortdate),wp_kses($message_log,dcarr_kses_form()));
 	$nonce = get_post_meta($meeting->ID,'oneclicknonce',true);
 	if(!$nonce) {
 		$nonce = wp_create_nonce('oneclick');
@@ -6857,7 +6857,7 @@ function wpt_suggest_all_roles() {
 	}
 	$hasrole_options .= '</optgroup>';
 	echo '<div style="width: 460px;"><h1>Suggest All Roles</h1>';
-	printf('<form action="%s" method="get"><input type="hidden" name="page" value="wpt_suggest_all_roles"><p>Meeting <select name="meeting">%s</select> <button>Change</button></p></form>',esc_url(admin_url('admin.php')),wp_kses_post($o));
+	printf('<form action="%s" method="get"><input type="hidden" name="page" value="wpt_suggest_all_roles"><p>Meeting <select name="meeting">%s</select> <button>Change</button></p></form>',esc_url(admin_url('admin.php')),wp_kses($o,dcarr_kses_form()));
 	printf('<p>The VP Education, Toastmaster of the Day, or other leader can use this form to quickly suggest roles to members who do not currently have one, with suggestions favoring members who have not held a given role recently.</p><p>Current settings: try to recommend members who have not held a given role in <strong>%d weeks</strong> but who have been active participants within <strong>%d weeks</strong> (<a href="#configure">configure</a>). If messages were sent previously for this meeting, a log will be shown to the right.</p>',intval($suggest_all_weeks),intval($suggest_all_active));
 	if(!empty($filled_roles))
 	echo '<p>Filled roles: ' . wp_kses_post( implode( ' ', $filled_roles ) ) . '</p>';
@@ -6896,7 +6896,7 @@ function wpt_suggest_all_roles() {
 		shuffle($other_keys);
 		$count++;
 		$previous_suggestion = '';
-		if($suggestions[$role])
+		if(isset($suggestions[$role]))
 		{
 			while($suggested = array_shift($suggestions[$role]))
 			{
@@ -6931,7 +6931,7 @@ function wpt_suggest_all_roles() {
 			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>',intval($key),esc_html($wp4t_member_list[$key]),wp_kses_post($held));
 		}
 		$dropdown = $previous_suggestion.$nominee_dropdown.$inactive_list.$hasrole_options;
-		printf('<p><input type="checkbox" ' . checked( true, true, false ) . ' name="send[]" value="%d"> #%d %s<br><select name="suggested[%d]">%s</select></p>',intval($count),intval($count),esc_html($role),intval($count),wp_kses_post($dropdown));
+		printf('<p><input type="checkbox" ' . checked( true, true, false ) . ' name="send[]" value="%d"> #%d %s<br><select name="suggested[%d]">%s</select></p>',intval($count),intval($count),esc_html($role),intval($count),wp_kses($dropdown,dcarr_kses_form()));
 		$subject = str_replace('[role]',$role,str_replace('[shortdate]',$shortdate,$suggest_all_subject));
 		printf('<input type="hidden" name="role[%d]" value="%s">',intval($count),esc_attr($role));
 		printf('<div><input type="text" name="subject[%d]" value="%s" style="width: 450px"></div>',intval($count),esc_attr($subject));
