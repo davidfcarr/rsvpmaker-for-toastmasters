@@ -20,16 +20,16 @@ function wp4t_timer_display_time_stoplight( $content, $name, $speechid ) {
 function wp4t_timer_get_background_image( $key ) {
 	global $wpdb;
 	$o       = '';
-	// Use proper prepared statement with LIKE wildcard
-	$like_pattern = '%' . $wpdb->esc_like( $key ) . '%';
-	$query = $wpdb->prepare(
-		"SELECT guid, post_title FROM $wpdb->posts WHERE post_type=%s AND post_title LIKE %s",
+	
+	// Search for attachments by keywords in post_name (slug) or post_title
+	// Simple keywords like 'red', 'green', 'yellow' don't need escaping
+	$results = $wpdb->get_results( $wpdb->prepare(
+		"SELECT guid, post_title FROM $wpdb->posts WHERE post_type=%s AND (post_name LIKE %s OR post_title LIKE %s)",
 		'attachment',
-		$like_pattern
-	);
-	error_log( 'wp4t_timer_get_background_image: key=' . $key . ' query=' . $query );
-	$results = $wpdb->get_results( $query );
-	error_log( 'wp4t_timer_get_background_image: found ' . count( $results ) . ' results' );
+		'%' . $key . '%',
+		'%' . $key . '%'
+	) );
+	error_log( 'wp4t_timer_get_background_image: key=' . $key . ' found ' . count( $results ) . ' results' );
 	foreach ( $results as $row ) {
 		error_log( 'wp4t_timer_get_background_image: title=' . $row->post_title . ' guid=' . $row->guid );
 		$o .= sprintf( '<option value="%s">%s</option>', esc_url( $row->guid ), esc_html( $row->post_title ) );
