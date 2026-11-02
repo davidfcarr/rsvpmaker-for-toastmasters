@@ -20,7 +20,13 @@ function wp4t_timer_display_time_stoplight( $content, $name, $speechid ) {
 function wp4t_timer_get_background_image( $key ) {
 	global $wpdb;
 	$o       = '';
-	$results = $wpdb->get_results( $wpdb->prepare("SELECT guid, post_title from $wpdb->posts where post_type=%s and post_title like %s", 'attachment', '%'.$key.'%') );
+	// Use proper prepared statement with LIKE wildcard
+	$like_pattern = '%' . $wpdb->esc_like( $key ) . '%';
+	$results = $wpdb->get_results( $wpdb->prepare(
+		"SELECT guid, post_title FROM $wpdb->posts WHERE post_type=%s AND post_title LIKE %s",
+		'attachment',
+		$like_pattern
+	) );
 	foreach ( $results as $row ) {
 		$o .= sprintf( '<option value="%s">%s</option>', esc_url( $row->guid ), esc_html( $row->post_title ) );
 	}
@@ -403,19 +409,19 @@ printf(
 	'<p><select class="background-image-picker" id="bg-green"><option value="none">Green Image: None</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-logo-bk-timer-green-1920x1080-c1.jpg">Green TM logo</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-wordmark-bk-timer-green-1920x1080-c1.jpg">Green TM wordmark</option>
-%s</select></p>', wp_kses_post( wp4t_timer_get_background_image( 'green' ) )
+%s</select></p>', wp_kses( wp4t_timer_get_background_image( 'green' ),dcarr_kses_form() )
 );
 printf(
 	'<p><select class="background-image-picker" id="bg-yellow"><option value="none">Yellow Image: None</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-logo-bk-timer-yellow-1920x1080-c1.jpg">Yellow TM logo</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-wordmark-bk-timer-yellow-1920x1080-c1_.jpg">Yellow TM wordmark</option>
-%s</select></p>', wp_kses_post( wp4t_timer_get_background_image( 'yellow' ) )
+%s</select></p>', wp_kses( wp4t_timer_get_background_image( 'yellow' ),dcarr_kses_form() )
 );
 printf(
 	'<p><select class="background-image-picker" id="bg-red"><option value="none">Red Image: None</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-logo-bk-timer-red-1920x1080-c1.jpg">Red TM logo</option>
 <option value="https://wp4toastmasters.com/tmbranding/en-toastmasters-TA662D-toastmasters-zoom-virtual-wordmark-bk-timer-red-1920x1080-c1.jpg">Red TM wordmark</option>
-%s</select></p>', wp_kses_post( wp4t_timer_get_background_image( 'red' ) )
+%s</select></p>', wp_kses( wp4t_timer_get_background_image( 'red' ),dcarr_kses_form() )
 );
 ?>
 <p><select class="background-image-picker" id="bg-default">

@@ -738,14 +738,14 @@ function wp4t_awesome_open_roles( $post_id = null, $scheduled = false, $request_
 		$time_format = $dateformat;
 	}
 	$date = rsvpmaker_date( $time_format, $event->ts_start );
-	$header   = '<!DOCTYPE html>
+echo '<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head><title>Email: '.$post->post_title.'</title>';
 //
 //'js/tinymce/plugins/compat3x/plugin.min.js?ver='.time()
 if(empty($_POST) && empty($request_vars))
-$header .= sprintf("<script src='%s' id='wp-tinymce-js'></script>",includes_url('/js/tinymce/tinymce.min.js?ver='.time()));
-$header .= '</head>
+echo sprintf("<script src='%s' id='wp-tinymce-js'></script>",esc_url(includes_url('/js/tinymce/tinymce.min.js?ver='.time())));
+echo '</head>
 <body>
 ';
 	$output   = '';
@@ -829,7 +829,7 @@ if ( isset( $emails ) && is_array( $emails ) ) {
 			echo esc_html( wp4t_awemailer( $mail ) );
 		}
 		// output without form
-		$output = $header . $output . '</body></html>';
+		$output = $output . '</body></html>';
 	} elseif ( ! $scheduled ) {
 		if('rsvpmaker' == $post->post_type) {
 			$subject = esc_html__( 'Agenda for', 'rsvpmaker-for-toastmasters' ) . ' ' . $date;
@@ -875,7 +875,7 @@ Send to <input type="radio" name="send" value="members" checked="checked" > ' . 
 <input type="submit" value="Send" />
 ' . rsvpmaker_nonce('return'). $role_only. '
 </form>';
-		$output = $header . $mailform . $output.'</body></html>';
+		$output = $mailform . $output.'</body></html>';
 	}
 	echo wp_kses( $output, dcarr_kses_form() );
 	exit();
