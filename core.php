@@ -13374,8 +13374,6 @@ function toastmasters_planner() {
 
 		$current_assignments = $opdata['current'];
 
-		error_log( sprintf( 'Meeting %d: %d openings, %d current assignments', $date->ID, count( $meeting_openings ), count( $current_assignments ) ) );
-
 		if ( ! empty( $suggested ) ) {
 
 			$recent_history = array_merge( $recent_history, $suggested );
@@ -23584,9 +23582,6 @@ if ( ! wp_is_json_request() ) {
 	}
 
 }
-
-add_action( 'wp_head', 'wpt_richtext' );
-add_action( 'admin_head', 'wpt_richtext' );
 
 function wpt_richtext() {
 

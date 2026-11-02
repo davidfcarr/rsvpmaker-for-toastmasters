@@ -7370,7 +7370,7 @@ function toastmasters_member_votes ($args=[]) {
 	echo '<h2>' . esc_html__( 'Create New Signed Ballot', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'edit.php?post_type=tmminutes&page=toastmasters_member_votes' ) ) . '">';
 	echo '<p><label>' . esc_html__( 'Question', 'rsvpmaker-for-toastmasters' ) . '</label></p>';
-	echo '<p><select name="vote_option" id="vote_option">' . wp_kses_post($voteopt) . '</select></p>';
+	echo '<p><select name="vote_option" id="vote_option">' . wp_kses($voteopt, dcarr_kses_form()) . '</select></p>';
 	echo '<script>
 	document.getElementById("vote_option").addEventListener("change", function() {
 		document.getElementById("question").value = this.value;

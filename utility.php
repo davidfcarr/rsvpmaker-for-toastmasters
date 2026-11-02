@@ -627,19 +627,36 @@ function future_toastmaster_meetings( $limit = 10 ) {
 
 function past_toastmaster_meetings( $limit = 10000, $buffer = 0 ) {
 
-
-
 	global $wpdb;
-
-
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-	$sql = $wpdb->prepare("SELECT * from %i JOIN %i ON %i.ID = %i.event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC LIMIT 0,%d", $wpdb->posts, $event_table, $wpdb->posts, $event_table, 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
+	// Get all past meetings and filter in PHP
+	$sql = $wpdb->prepare(
+		"SELECT p.*, e.date as datetime, e.ts_start, e.ts_end, p.ID as postID 
+		FROM {$wpdb->posts} p 
+		JOIN {$event_table} e ON p.ID = e.event 
+		WHERE p.post_status=%s AND e.date < NOW()
+		ORDER BY e.date DESC 
+		LIMIT 0,%d",
+		'publish', $limit
+	);
 
-	return $wpdb->get_results($sql);
+	$results = $wpdb->get_results( $sql );
 
+	error_log( 'past_toastmaster_meetings: Found ' . count( $results ) . ' past meetings' );
 
+	// Filter results to only include posts with Toastmasters content
+	$filtered = array();
+	foreach ( $results as $post ) {
+		if ( strpos( $post->post_content, 'wp:wp4toastmasters' ) !== false ) {
+			$filtered[] = $post;
+		}
+	}
+
+	error_log( 'past_toastmaster_meetings: After toastmasters filter: ' . count( $filtered ) . ' meetings' );
+
+	return $filtered;
 
 }
 
@@ -647,15 +664,27 @@ function past_toastmaster_meetings( $limit = 10000, $buffer = 0 ) {
 
 function last_toastmaster_meeting() {
 
-
-
 	global $wpdb;
 
-	$sql = $wpdb->prepare("SELECT * FROM $wpdb->posts JOIN ".$wpdb->prefix."rsvpmaker_event WHERE post_status=%s AND date < NOW() AND post_content LIKE %s ORDER BY date DESC", 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
+	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-	return $wpdb->get_row($sql);
+	$sql = $wpdb->prepare(
+		"SELECT p.*, e.date as datetime, e.ts_start, e.ts_end, p.ID as postID 
+		FROM {$wpdb->posts} p 
+		JOIN {$event_table} e ON p.ID = e.event 
+		WHERE p.post_status=%s AND e.date < NOW()
+		ORDER BY e.date DESC 
+		LIMIT 1",
+		'publish'
+	);
 
+	$result = $wpdb->get_row( $sql );
 
+	if ( ! empty( $result ) && strpos( $result->post_content, 'wp:wp4toastmasters' ) !== false ) {
+		return $result;
+	}
+
+	return null;
 
 }
 
@@ -663,19 +692,27 @@ function last_toastmaster_meeting() {
 
 function next_toastmaster_meeting() {
 
-
-
 	global $wpdb;
-
-
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-	$sql = $wpdb->prepare("SELECT * from %i JOIN %i ON %i.ID = %i.event WHERE post_status=%s AND date > NOW() AND post_content LIKE %s ORDER BY date", $wpdb->posts, $event_table, $wpdb->posts, $event_table, 'publish', $wpdb->esc_like('%wp:wp4toastmasters%'));
+	$sql = $wpdb->prepare(
+		"SELECT p.*, e.date as datetime, e.ts_start, e.ts_end, p.ID as postID 
+		FROM {$wpdb->posts} p 
+		JOIN {$event_table} e ON p.ID = e.event 
+		WHERE p.post_status=%s AND e.date > NOW()
+		ORDER BY e.date 
+		LIMIT 1",
+		'publish'
+	);
 
-	return $wpdb->get_row($sql);
+	$result = $wpdb->get_row( $sql );
 
+	if ( ! empty( $result ) && strpos( $result->post_content, 'wp:wp4toastmasters' ) !== false ) {
+		return $result;
+	}
 
+	return null;
 
 }
 
