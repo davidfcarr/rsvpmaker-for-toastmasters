@@ -1248,10 +1248,12 @@ function toastmasters_reconcile() {
 	$members   = array();
 	// Use array_flip for O(1) lookups instead of in_array O(n)
 	$present_lookup = array_flip( $present );
-	// Get only users NOT in present, avoid redundant get_userdata() calls
+	// Get only needed fields (id, user_email, user_login, first_name, last_name)
+	// Avoid loading all user metadata which can be very large
 	$blogusers = get_users( array(
-		'blog_id' => get_current_blog_id(),
-		'fields'  => 'all_with_meta', // Get all data in one query
+		'blog_id'  => get_current_blog_id(),
+		'fields'   => array( 'ID', 'user_login', 'user_email', 'first_name', 'last_name' ),
+		'orderby'  => 'user_login',
 	));
 	$email = array();
 	foreach ( $blogusers as $user ) {
@@ -1266,15 +1268,16 @@ function toastmasters_reconcile() {
 	ksort( $members );
 	echo '<h2>' . esc_html__( 'Others attending', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	$count = 0;
-	foreach ( $members as $index => $userdata ) {
-		if(isset($present_lookup[$userdata->ID]))
+	foreach ( $members as $index => $user ) {
+		if ( isset( $present_lookup[ $user->ID ] ) ) {
 			continue;
-		$att = sprintf( ' <input type="checkbox" name="attended[]" value="%d" />', $userdata->ID );
+		}
+		$att = sprintf( ' <input type="checkbox" name="attended[]" value="%d" />', $user->ID );
 		if ( ( $count % 5 ) == 0 ) {
 			echo '<br />';
 		}
 		$count++;
-		printf( '%s %s %s', wp_kses_post( $att ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
+		printf( '%s %s %s', wp_kses_post( $att ), esc_html( $user->first_name ), esc_html( $user->last_name ) );
 	}
 	if ( ! empty( $role_holder ) ) {
 		$marked_out = '<p>Held a role: ';

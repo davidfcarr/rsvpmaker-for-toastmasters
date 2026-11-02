@@ -129,10 +129,68 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 		return 'Member dropdown will appear here';
 	}
 
-	global $wpdb, $sortmember, $fnamesort, $histories, $post, $haverole;
+	global $wpdb, $sortmember, $fnamesort, $histories, $post, $haverole, $wp4t_user_dropdown_cache;
 
-	if(empty($haverole) && !empty($post->ID))
-		$haverole = wp4t_haverole($post->ID);
+	// Cache user data to avoid redundant queries when called multiple times
+	if ( empty( $wp4t_user_dropdown_cache ) ) {
+		if(empty($haverole) && !empty($post->ID))
+			$haverole = wp4t_haverole($post->ID);
+		
+		// Get users with only needed fields to reduce memory
+		$blogusers = get_users( array(
+			'blog_id' => get_current_blog_id(),
+			'fields'  => array( 'ID', 'user_login', 'first_name', 'last_name', 'display_name' ),
+		) );
+
+		$blogusers = apply_filters('wpt_filter_members_for_dropdown',$blogusers);
+
+		$fnamesort = array();
+		foreach ( $blogusers as $user ) {
+			$findex = preg_replace( '/[^a-zA-Z]/', '', $user->first_name . $user->last_name . $user->user_login );
+			$fnamesort[ $findex ] = $user;
+		}
+		
+		// Build static members
+		$member = new stdClass();
+		$member->ID = -1;
+		$member->last_name = esc_html__( 'Available', 'rsvpmaker-for-toastmasters' );
+		$member->first_name = esc_html__( 'Not', 'rsvpmaker-for-toastmasters' );
+		$member->display_name = esc_html__( 'Not Available', 'rsvpmaker-for-toastmasters' );
+		$member->user_login = 'not_available';
+		$fnamesort['AAA'] = $member;
+
+		$member = new stdClass();
+		$member->ID = -2;
+		$member->last_name = esc_html__( 'Announced', 'rsvpmaker-for-toastmasters' );
+		$member->first_name = esc_html__( 'To Be', 'rsvpmaker-for-toastmasters' );
+		$member->display_name = esc_html__( 'To Be Announced', 'rsvpmaker-for-toastmasters' );
+		$member->user_login = 'tobe';
+		$fnamesort['AAB'] = $member;
+
+		$reserved_role_label = get_option( 'wpt_reserved_role_label' );
+		if ( empty( $reserved_role_label ) ) {
+			$reserved_role_label = 'Ask VPE';
+		}
+
+		$member = new stdClass();
+		$member->ID = -3;
+		$member->last_name = esc_html__( $reserved_role_label, 'rsvpmaker-for-toastmasters' );
+		$member->first_name = esc_html__( 'Reserved', 'rsvpmaker-for-toastmasters' );
+		$member->display_name = esc_html__( 'Reserved', 'rsvpmaker-for-toastmasters' ) . ' ' . $reserved_role_label;
+		$member->user_login = 'tobe';
+		$fnamesort['AAC'] = $member;
+
+		ksort( $fnamesort );
+		
+		$wp4t_user_dropdown_cache = array(
+			'fnamesort' => $fnamesort,
+			'haverole'  => $haverole,
+		);
+	} else {
+		$fnamesort = $wp4t_user_dropdown_cache['fnamesort'];
+		$haverole = $wp4t_user_dropdown_cache['haverole'];
+	}
+
 	$absences = [];
 	if(!empty($post->ID)) {
 		$absencesObject = wp4t_get_absences($post->ID);
@@ -142,239 +200,38 @@ function wp4t_awe_user_dropdown( $role, $assigned = 0, $settings = false, $openl
 	}
 
 	if ( ! wp_next_scheduled( 'wp4t_refresh_tm_history' ) ) {
-
-
-
 		if(!wpt_exclude_agenda_functions())
-
-
-
-		wp_schedule_event( rsvpmaker_strtotime( 'tomorrow 02:00' ), 'daily', 'wp4t_refresh_tm_history' );
-
-
-
+			wp_schedule_event( rsvpmaker_strtotime( 'tomorrow 02:00' ), 'daily', 'wp4t_refresh_tm_history' );
 	}
-
-
 
 	$options = '<option value="0">' . $openlabel . '</option>';
 
-
-
 	if ( ! empty( $assigned ) && ! is_numeric( $assigned ) ) {
-
-
-
 		$options .= sprintf( '<option value="" %s>%s</option>', selected( true, true, false ), esc_html__( 'Guest', 'rsvpmaker-for-toastmasters' ) );
-
-
-
 	}
-
-
-
-	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
-
-
-
-	$blogusers = apply_filters('wpt_filter_members_for_dropdown',$blogusers);
-
-
-
-	foreach ( $blogusers as $user ) {
-
-
-
-		$member = get_userdata( $user->ID );
-
-
-
-		$findex = preg_replace( '/[^a-zA-Z]/', '', $member->first_name . $member->last_name . $member->user_login );
-
-
-
-		$fnamesort[ $findex ] = $member;
-
-
-
-	}
-
-
-
-	$member = new stdClass();
-
-
-
-	$member->ID = -1;
-
-
-
-	$member->last_name = esc_html__( 'Available', 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->first_name = esc_html__( 'Not', 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->display_name = esc_html__( 'Not Available', 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->user_login = 'not_available';
-
-
-
-	$fnamesort['AAA'] = $sortmember['AAA'] = $member;
-
-
-
-	$member = new stdClass();
-
-
-
-	$member->ID = -2;
-
-
-
-	$member->last_name = esc_html__( 'Announced', 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->first_name = esc_html__( 'To Be', 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->display_name = esc_html__( 'To Be Announced', 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->user_login = 'tobe';
-
-
-
-	$fnamesort['AAB'] = $sortmember['AAB'] = $member;
-
-
-
-	$member = new stdClass();
-
-
-
-	$reserved_role_label = get_option( 'wpt_reserved_role_label' );
-
-
-
-	if ( empty( $reserved_role_label ) ) {
-
-
-
-		$reserved_role_label = 'Ask VPE';
-
-
-
-	}
-
-
-
-	$member->ID = -3;
-
-
-
-	$member->last_name = esc_html__( $reserved_role_label, 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->first_name = esc_html__( 'Reserved', 'rsvpmaker-for-toastmasters' );
-
-
-
-	$member->display_name = esc_html__( 'Reserved', 'rsvpmaker-for-toastmasters' ) . ' ' . $reserved_role_label;
-
-
-
-	$member->user_login = 'tobe';
-
-
-
-	$fnamesort['AAC'] = $sortmember['AAC'] = $member;
-
-
-
-	ksort( $fnamesort );
-
-
 
 	foreach ( $fnamesort as $fnindex => $member ) {
-
-
-
 		if ( $member->ID == $assigned ) {
-
-
-
 			$s = selected( true, true, false );
-
-
-
 		} else {
-
-
-
 			$s = '';
-
-
-
 		}
-
-
 
 		$status = '';
 
-
-
 		if(isset($haverole[$member->ID]))
-
-
-
 			$status = $haverole[$member->ID];
-
-
-
 		elseif(isset($absences[$member->ID]))
 			$status = esc_html__('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
 		elseif ( $member->ID > 0 ) {
-
-
-
 			$held = wp4t_last_held_role($member->ID, wp4t_clean_role($role));
-
-
-
 			if ( ! empty( $held ) ) {
-
-
-
 				$status = esc_html__( 'Last did', 'rsvpmaker-for-toastmasters' ) . ': ' . $held;
-
-
-
 			}
-
-
-
 		}
 
-
-
 		if ( ! empty( $status ) ) {
-
-
-
 			$status = '(' . $status . ')';
-
-
-
 		}
 
 
