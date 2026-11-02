@@ -1190,16 +1190,14 @@ function toastmasters_reconcile() {
 		$additions = '';
 		$attended = $role_holder = $present = array();
 		$history_records = wpt_get_history_by_meeting(get_rsvp_date($r_post->ID));
+		// Build lookup tables instead of using in_array() in loops
 		foreach($history_records as $record) {
-			if(!in_array($record->user_id,$present))
-				$present[] = $record->user_id;
+			$present[$record->user_id] = true; // O(1) lookup instead of in_array
 			if($record->role == 'Attended') {
-				if(!in_array($record->user_id,$attended))
-					$attended[] = $record->user_id;
+				$attended[$record->user_id] = true;
 			}
 			else {
-				if(!in_array($record->user_id,$role_holder))
-					$role_holder[] = $record->user_id;
+				$role_holder[$record->user_id] = true;
 			}
 			$meta_index = '_role_'.str_replace(' ','_',$record->role).'_'.$record->rolecount;
 			$dropdown = wp4t_awe_user_dropdown( 'history_role_update['.$record->id.']', $record->user_id, true );
@@ -1246,8 +1244,7 @@ function toastmasters_reconcile() {
 			}
 		}
 	$members   = array();
-	// Use array_flip for O(1) lookups instead of in_array O(n)
-	$present_lookup = array_flip( $present );
+	// $present is now a lookup hash (O(1) access), not an array
 	// Get only needed fields (id, user_email, user_login, first_name, last_name)
 	// Avoid loading all user metadata which can be very large
 	$blogusers = get_users( array(
@@ -1257,8 +1254,8 @@ function toastmasters_reconcile() {
 	));
 	$email = array();
 	foreach ( $blogusers as $user ) {
-		// Check present lookup instead of in_array
-		if ( isset( $present_lookup[ $user->ID ] ) ) {
+		// Check present lookup (now a hash) instead of in_array
+		if ( isset( $present[ $user->ID ] ) ) {
 			$email[] = $user->user_email;
 			continue;
 		}
@@ -1269,7 +1266,7 @@ function toastmasters_reconcile() {
 	echo '<h2>' . esc_html__( 'Others attending', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	$count = 0;
 	foreach ( $members as $index => $user ) {
-		if ( isset( $present_lookup[ $user->ID ] ) ) {
+		if ( isset( $present[ $user->ID ] ) ) {
 			continue;
 		}
 		$att = sprintf( ' <input type="checkbox" name="attended[]" value="%d" />', $user->ID );
@@ -1281,19 +1278,28 @@ function toastmasters_reconcile() {
 	}
 	if ( ! empty( $role_holder ) ) {
 		$marked_out = '<p>Held a role: ';
-		foreach ( $role_holder as $index => $marked ) {
-			$user = get_userdata( $marked );
-			if ( $index ) {
+		$count = 0;
+		foreach ( $role_holder as $user_id => $marked ) {
+			if ( $count ) {
 				$marked_out .= ', ';
 			}
-			$marked_out .= esc_html($user->display_name);
+			$user = get_userdata( $user_id );
+			if ( $user ) {
+				$marked_out .= esc_html($user->display_name);
+			}
+			$count++;
 		}
 		echo wp_kses_post( $marked_out . '</p>' );
 	}
 	if ( ! empty( $attended ) ) {
 		$marked_out = '<p>No role but marked present: ';
-		foreach ( $attended as $user_id ) {
-			$marked_out .= esc_html(wp4t_get_member_name($user_id)).', ';
+		$count = 0;
+		foreach ( $attended as $user_id => $mark ) {
+			if ( $count ) {
+				$marked_out .= ', ';
+			}
+			$marked_out .= esc_html(wp4t_get_member_name($user_id));
+			$count++;
 		}
 		echo wp_kses_post( $marked_out . '</p>' );
 	}
