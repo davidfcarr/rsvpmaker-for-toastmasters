@@ -13340,6 +13340,8 @@ function toastmasters_planner() {
 	$dates     = future_toastmaster_meetings();
 
 	if ( empty( $dates ) ) {
+		// Debug output
+		printf( '<p><strong>Debug:</strong> No meetings found. Check site error log.</p>' );
 		printf( '<p>%s</p>', esc_html__( 'No upcoming meetings found', 'rsvpmaker-for-toastmasters' ) );
 		wp4t_tm_admin_page_bottom( $hook );
 		return;

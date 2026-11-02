@@ -594,18 +594,37 @@ function future_toastmaster_meetings( $limit = 10 ) {
 
 	$t = time() - (HOUR_IN_SECONDS * 2);
 
+	// First try: get meetings with future dates, check content separately
 	$sql = $wpdb->prepare(
-		"SELECT p.*, e.date as datetime, p.ID as postID 
+		"SELECT p.*, e.date as datetime, e.ts_start, e.ts_end, p.ID as postID 
 		FROM {$wpdb->posts} p 
 		JOIN {$event_table} e ON p.ID = e.event 
-		WHERE p.post_status=%s AND (e.ts_start > %d OR e.ts_end > %d) 
-		AND p.post_content LIKE %s 
+		WHERE p.post_status=%s AND (e.ts_start > %d OR e.ts_end > %d)
 		ORDER BY e.date 
 		LIMIT 0,%d",
-		'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit
+		'publish', $t, $t, $limit
 	);
 
-	return $wpdb->get_results($sql);
+	$results = $wpdb->get_results( $sql );
+
+	if ( defined( 'RSVPMAKER_DEBUG' ) ) {
+		error_log( 'future_toastmaster_meetings SQL: ' . $sql );
+		error_log( 'Found ' . count( $results ) . ' future meetings (before content filter)' );
+	}
+
+	// Filter results to only include posts with Toastmasters content
+	$filtered = array();
+	foreach ( $results as $post ) {
+		if ( strpos( $post->post_content, 'wp:wp4toastmasters' ) !== false ) {
+			$filtered[] = $post;
+		}
+	}
+
+	if ( defined( 'RSVPMAKER_DEBUG' ) ) {
+		error_log( 'After toastmasters content filter: ' . count( $filtered ) . ' meetings' );
+	}
+
+	return $filtered;
 
 }
 
