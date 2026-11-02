@@ -13339,6 +13339,12 @@ function toastmasters_planner() {
 
 	$dates     = future_toastmaster_meetings();
 
+	if ( empty( $dates ) ) {
+		printf( '<p>%s</p>', esc_html__( 'No upcoming meetings found', 'rsvpmaker-for-toastmasters' ) );
+		wp4t_tm_admin_page_bottom( $hook );
+		return;
+	}
+
 	foreach ( $dates as $date ) {
 
 		$permalink = get_permalink( $date->ID );
@@ -13471,21 +13477,31 @@ function toastmasters_planner() {
 
 			}
 
-			if ( ! empty( $suggest ) || ! empty( $olow ) || $picked ) {
+		} else {
 
-				printf( '<p>%s <select class="takerole" id="takerole%d" name="takerole[%d]" post_id="%d">%s</select> <span id="change' . intval( $date->ID ) . '">%s</span></p>', esc_html__( 'Choices', 'rsvpmaker-for_toastmasters' ), intval( $date->ID ), intval( $date->ID ), intval( $date->ID ), wp_kses($suggest . $o . $olow,dcarr_kses_form()), wp_kses($prompt, dcarr_kses_form()) );
+			// No openings - show message but still allow changing current assignment
+			if ( empty( $current_assignments ) ) {
 
-				printf( '<div class="takerole_speaker" id="takerolespeaker%d">%s</div>', intval( $date->ID ), wp_kses( wp4t_speaker_details( '_role_Speaker_' . $date->ID ), dcarr_kses_form() ) );
-
-				printf( '<p><button class="roleplanupdate button button-primary" datepost="%d">%s</button></p>', intval( $date->ID ), esc_html__( 'Update', 'rsvpmaker-for_toastmasters' ) );
-
-				// submit_button('Update');
+				printf( '<p>%s</p>', esc_html__( 'No roles available to sign up for', 'rsvpmaker-for-toastmasters' ) );
 
 			}
 
-			echo '<div id="change' . intval( $date->ID ) . '"></div>';
+		}
+
+		// Display the dropdown if user has current assignments or if there are openings/suggestions
+		if ( ! empty( $suggest ) || ! empty( $olow ) || $picked || ! empty( $current_assignments ) ) {
+
+			printf( '<p>%s <select class="takerole" id="takerole%d" name="takerole[%d]" post_id="%d">%s</select> <span id="change' . intval( $date->ID ) . '">%s</span></p>', esc_html__( 'Choices', 'rsvpmaker-for-toastmasters' ), intval( $date->ID ), intval( $date->ID ), intval( $date->ID ), wp_kses($suggest . $o . $olow,dcarr_kses_form()), wp_kses($prompt, dcarr_kses_form()) );
+
+			printf( '<div class="takerole_speaker" id="takerolespeaker%d">%s</div>', intval( $date->ID ), wp_kses( wp4t_speaker_details( '_role_Speaker_' . $date->ID ), dcarr_kses_form() ) );
+
+			printf( '<p><button class="roleplanupdate button button-primary" datepost="%d">%s</button></p>', intval( $date->ID ), esc_html__( 'Update', 'rsvpmaker-for_toastmasters' ) );
+
+			// submit_button('Update');
 
 		}
+
+		echo '<div id="change' . intval( $date->ID ) . '"></div>';
 
 	}
 

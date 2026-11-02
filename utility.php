@@ -588,23 +588,24 @@ function wp4t_clean_role( $role ) {
 
 function future_toastmaster_meetings( $limit = 10 ) {
 
-
-
 	global $wpdb;
-
-
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
-
-
 	$t = time() - (HOUR_IN_SECONDS * 2);
 
-	$sql = $wpdb->prepare("SELECT *, date as datetime, ID as postID from %i JOIN %i ON %i.ID = %i.event WHERE post_status=%s AND (ts_start > %d OR ts_end > %d) AND post_content LIKE %s ORDER BY date LIMIT 0,%d", $wpdb->posts, $event_table, $wpdb->posts, $event_table, 'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit);
+	$sql = $wpdb->prepare(
+		"SELECT p.*, e.date as datetime, p.ID as postID 
+		FROM {$wpdb->posts} p 
+		JOIN {$event_table} e ON p.ID = e.event 
+		WHERE p.post_status=%s AND (e.ts_start > %d OR e.ts_end > %d) 
+		AND p.post_content LIKE %s 
+		ORDER BY e.date 
+		LIMIT 0,%d",
+		'publish', $t, $t, $wpdb->esc_like('%wp:wp4toastmasters%'), $limit
+	);
 
 	return $wpdb->get_results($sql);
-
-
 
 }
 
