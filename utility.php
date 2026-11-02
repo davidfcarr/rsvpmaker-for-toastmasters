@@ -607,10 +607,7 @@ function future_toastmaster_meetings( $limit = 10 ) {
 
 	$results = $wpdb->get_results( $sql );
 
-	if ( defined( 'RSVPMAKER_DEBUG' ) ) {
-		error_log( 'future_toastmaster_meetings SQL: ' . $sql );
-		error_log( 'Found ' . count( $results ) . ' future meetings (before content filter)' );
-	}
+	error_log( 'future_toastmaster_meetings: Found ' . count( $results ) . ' future meetings' );
 
 	// Filter results to only include posts with Toastmasters content
 	$filtered = array();
@@ -620,9 +617,7 @@ function future_toastmaster_meetings( $limit = 10 ) {
 		}
 	}
 
-	if ( defined( 'RSVPMAKER_DEBUG' ) ) {
-		error_log( 'After toastmasters content filter: ' . count( $filtered ) . ' meetings' );
-	}
+	error_log( 'future_toastmaster_meetings: After toastmasters filter: ' . count( $filtered ) . ' meetings' );
 
 	return $filtered;
 
