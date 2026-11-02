@@ -877,7 +877,7 @@ Send to <input type="radio" name="send" value="members" checked="checked" > ' . 
 </form>';
 		$output = $header . $mailform . $output.'</body></html>';
 	}
-	echo $output; //wp_kses( $output, dcarr_kses_form() );
+	echo wp_kses( $output, dcarr_kses_form() );
 	exit();
 }
 function wp4t_backup_speaker_notify( $assigned, $post_id = null ) {

@@ -13,6 +13,15 @@ if ( ! function_exists( 'dcarr_kses_form' ) ) {
 					'media' => true,
 					'scoped' => true,
 				),
+				'script' => array(
+					'type'  => true,
+					'src'   => true,
+					'async' => true,
+					'defer' => true,
+					'integrity' => true,
+					'crossorigin' => true,
+					'nomodule' => true,
+				),
 				'form' => array(
 					'action'         => true,
 					'accept'         => true,
