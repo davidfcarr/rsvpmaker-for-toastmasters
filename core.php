@@ -13111,7 +13111,7 @@ function wp4t_openings_for_date( $datepost, $user_id = 0 ) {
 
 		$role       = $row['role'];
 
-		if ( strpos( $field_base, 'Backup' ) ) {
+		if ( strpos( $role, 'Backup' ) ) {
 
 			continue;
 
@@ -13141,13 +13141,11 @@ function wp4t_openings_for_date( $datepost, $user_id = 0 ) {
 
 			}
 
-			//&& ! in_array( $field_base, $bases 
-
 			if ( $open )  {
 
 				$openings[] = $field;
 
-				$bases[]    = $field_base;
+				$bases[]    = $field;
 
 			}
 
@@ -13189,7 +13187,7 @@ function wp_ajax_wptoast_role_planner_update() {
 
 			update_post_meta( $post_id, '_manual' . $role, sanitize_text_field($_POST['manual']) );
 
-			update_post_meta( $post_id, '_project' . $role, santize_text_field($_POST['project']) );
+			update_post_meta( $post_id, '_project' . $role, sanitize_text_field($_POST['project']) );
 
 			update_post_meta( $post_id, '_display_time' . $role, sanitize_text_field($_POST['display_time']) );
 
@@ -13274,12 +13272,14 @@ function toastmasters_planner() {
 	if ( isset( $_POST['takerole'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
 
 		$userdata = get_userdata( $user_id );
+		$mdate = array();
 
 		foreach ( $_POST['takerole'] as $post_id => $role ) {
 
 			$t = get_rsvpmaker_timestamp( $post_id );
 
 			$d = rsvpmaker_date( 'F j', $t );
+			$mdate[] = $d;
 
 			if ( ! empty( $_POST['wasrole'][ $post_id ] ) ) {
 
