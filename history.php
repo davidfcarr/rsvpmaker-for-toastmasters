@@ -106,17 +106,22 @@ function wp4t_history_report_sql( $report_type, $history_table, $speech_history_
 
     switch ( $report_type ) {
         case 'path':
-            return "SELECT user_id, manual, count(manual) as tally FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id, manual ORDER BY user_id, manual " . absint( $limitsql );
+            // Only select needed fields for path grouping, avoid unnecessary JOIN data
+            return "SELECT h.user_id, sh.manual, COUNT(sh.manual) as tally FROM $history_table_escaped h LEFT JOIN $speech_table_escaped sh ON h.id = sh.history_id " . $where . " GROUP BY h.user_id, sh.manual ORDER BY h.user_id, sh.manual";
         case 'countbyrole':
-            return "SELECT user_id, role, count(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id, role ORDER BY user_id, role " . absint( $limitsql );
+            // Get counts from history only, no need for speech_history JOIN for this aggregate
+            return "SELECT user_id, role, COUNT(*) as tally, GROUP_CONCAT(DISTINCT DATE(datetime) ORDER BY DATE(datetime) DESC SEPARATOR ', ') as dates FROM $history_table_escaped " . $where . " GROUP BY user_id, role ORDER BY user_id, role";
         case 'countspeeches':
-            return "SELECT user_id, role, count(*) as tally FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id, role ORDER BY tally DESC " . absint( $limitsql );
+            // Count speeches from history only
+            return "SELECT user_id, role, COUNT(*) as tally FROM $history_table_escaped " . $where . " GROUP BY user_id ORDER BY tally DESC " . esc_sql( $limitsql );
         case 'mostactive':
-            return "SELECT user_id, count(role) as tally FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " GROUP BY user_id ORDER BY count(role) DESC " . absint( $limitsql );
+            // Count roles from history only
+            return "SELECT user_id, COUNT(role) as tally FROM $history_table_escaped " . $where . " GROUP BY user_id ORDER BY COUNT(role) DESC " . esc_sql( $limitsql );
         case 'speaker':
         case 'latest':
         default:
-            return "SELECT * FROM $history_table_escaped LEFT JOIN $speech_table_escaped ON $history_table_escaped.id = $speech_table_escaped.history_id " . $where . " ORDER BY datetime DESC " . esc_sql( $limitsql );
+            // For speaker/latest detail view, need full JOIN for metadata
+            return "SELECT h.*, sh.manual, sh.title, sh.project FROM $history_table_escaped h LEFT JOIN $speech_table_escaped sh ON h.id = sh.history_id " . $where . " ORDER BY h.datetime DESC " . esc_sql( $limitsql );
     }
 }
 
@@ -243,14 +248,18 @@ if(is_multisite()) {
             $sql = wp4t_history_report_sql( 'path', $history_table, $speech_history_table, $where, $limitsql );
             $results = $wpdb->get_results($sql);
             $msort = array();
-            foreach($results as $row) {
-                $index = wp4t_name_index($row->user_id);
-                if(empty($msort[$index]))
-                    $msort[$index] = '';
-                $msort[$index] .= sprintf('<p><strong>%s</strong>, %s <strong>%s</strong></p>', esc_html( wp4t_get_member_name( $row->user_id ) ), esc_html( $row->manual ), esc_html( $row->tally ) );
+            if ( ! empty( $results ) ) {
+                foreach($results as $row) {
+                    $index = wp4t_name_index($row->user_id);
+                    if(empty($msort[$index]))
+                        $msort[$index] = '';
+                    $msort[$index] .= sprintf('<p><strong>%s</strong>, %s <strong>%s</strong></p>', esc_html( wp4t_get_member_name( $row->user_id ) ), esc_html( $row->manual ), esc_html( $row->tally ) );
+                }
+                ksort($msort);
+                $output .= implode("\n",$msort);
+            } else {
+                $output .= '<p>' . esc_html__( 'No speech history found matching filters', 'rsvpmaker-for-toastmasters' ) . '</p>';
             }
-            ksort($msort);
-            $output .= implode("\n",$msort);
         }
         elseif(isset($_GET['type']) && ($_GET['type'] == 'countbyrole'))
         {
@@ -258,14 +267,19 @@ if(is_multisite()) {
             $filters[] = 'count by member, by role';
             $sql = wp4t_history_report_sql( 'countbyrole', $history_table, $speech_history_table, $where, $limitsql );
             $results = $wpdb->get_results($sql);
-            foreach($results as $row) {
-                $index = wp4t_name_index($row->user_id);
-                if(empty($msort[$index]))
-                    $msort[$index] = '';
-                $msort[$index] .= sprintf('<p><strong>%s</strong>, %s %s (%s)</p>', esc_html( wp4t_get_member_name( $row->user_id ) ), esc_html( $row->role ), esc_html( $row->tally ), esc_html( $row->dates ) );
+            $msort = array();
+            if ( ! empty( $results ) ) {
+                foreach($results as $row) {
+                    $index = wp4t_name_index($row->user_id);
+                    if(empty($msort[$index]))
+                        $msort[$index] = '';
+                    $msort[$index] .= sprintf('<p><strong>%s</strong>, %s %s (%s)</p>', esc_html( wp4t_get_member_name( $row->user_id ) ), esc_html( $row->role ), esc_html( $row->tally ), esc_html( $row->dates ) );
+                }
+                ksort($msort);
+                $output .= implode("\n",$msort);
+            } else {
+                $output .= '<p>' . esc_html__( 'No role history found matching filters', 'rsvpmaker-for-toastmasters' ) . '</p>';
             }
-            ksort($msort);
-            $output .= implode("\n",$msort);
         }
         elseif(isset($_GET['type']) && ($_GET['type'] == 'countspeeches'))
         {
