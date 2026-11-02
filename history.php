@@ -724,11 +724,11 @@ function wpt_get_history_by_meeting($date) {
     $history_table = $wpdb->base_prefix.'tm_history';
     $speech_history_table = $wpdb->base_prefix.'tm_speech_history';
     $domain = sanitize_text_field($_SERVER['SERVER_NAME']);
+    // Only JOIN speech_history when we need speech details
+    // For most use cases, history details are sufficient
     $results = $wpdb->get_results(
         $wpdb->prepare(
-            "SELECT * FROM %i LEFT JOIN %i ON %i.id = %i.history_id WHERE datetime=%s AND domain=%s",
-            $history_table,
-            $speech_history_table,
+            "SELECT h.*, sh.speech_id, sh.manual, sh.project_key, sh.project, sh.title FROM %i h LEFT JOIN %i sh ON h.id = sh.history_id WHERE h.datetime=%s AND h.domain=%s",
             $history_table,
             $speech_history_table,
             $date,

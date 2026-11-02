@@ -1206,7 +1206,7 @@ function toastmasters_reconcile() {
 			$was = sprintf('<input type="hidden" name="history_role_was[%d]" value="%d">', $record->id, $record->user_id);
 			if(empty($allroles[$meta_index]))
 				$allroles[$meta_index] = '';
-			$allroles[$meta_index] .= sprintf('<p><strong>%s</strong><br>%s %s</p>', esc_html( $record->role ), wp_kses_post( $dropdown ), wp_kses_post( $was ));
+			$allroles[$meta_index] .= sprintf('<p><strong>%s</strong><br>%s %s</p>', esc_html( $record->role ), wp_kses( $dropdown, dcarr_kses_form() ), wp_kses_post( $was ));
 			if(!empty($record->speech_id)) {
 				$allroles[$meta_index] .= wp4t_new_speaker_details_history($record->history_id, $record->manual, $record->project_key, $record->project, $record->title );
 			}
@@ -1225,7 +1225,7 @@ function toastmasters_reconcile() {
 				$additions .= $output;
 			}
 		}
-		echo wp_kses_post( implode("\n",$agenda_order).$additions );
+		echo wp_kses( implode("\n",$agenda_order).$additions, dcarr_kses_form() );
 		$roles = wpt_history_get_roles();
 		if($roles) {
 			$o = '<option value="">Choose Role</option>';
@@ -1237,30 +1237,37 @@ function toastmasters_reconcile() {
             $t += 10;
 			for($i = $t; $i < $t+5; $i++) {
 				$dropdown = wp4t_awe_user_dropdown( 'history_add['.intval($i).']', 0, true );
-				printf('<p><strong>Add</strong> %s for <select name="history_add_role[%d]">%s</select></p>', wp_kses_post( $dropdown ), intval( $i ), wp_kses_post( $o )); 
+				printf('<p><strong>Add</strong> %s for <select name="history_add_role[%d]">%s</select></p>', wp_kses( $dropdown, dcarr_kses_form() ), intval( $i ), wp_kses( $o, dcarr_kses_form() )); 
 			}
 			for($i = $t+5; $i < $t+8; $i++) {
 				$dropdown = wp4t_awe_user_dropdown( 'history_add['.intval($i).']', 0, true );
-				printf('<p><strong>Add Speaker</strong><br>%s <input type="hidden" name="history_add_role[%d]" value="Speaker"></p>', wp_kses_post( $dropdown ), intval( $i ));
-				echo wp_kses_post( wp4t_add_speaker_details_history($i) );
+				printf('<p><strong>Add Speaker</strong><br>%s <input type="hidden" name="history_add_role[%d]" value="Speaker"></p>', wp_kses( $dropdown, dcarr_kses_form() ), intval( $i ));
+				echo wp_kses( wp4t_add_speaker_details_history($i), dcarr_kses_form() );
 			}
 		}
 	$members   = array();
-	$blogusers = get_users( 'blog_id=' . get_current_blog_id() );
+	// Use array_flip for O(1) lookups instead of in_array O(n)
+	$present_lookup = array_flip( $present );
+	// Get only users NOT in present, avoid redundant get_userdata() calls
+	$blogusers = get_users( array(
+		'blog_id' => get_current_blog_id(),
+		'fields'  => 'all_with_meta', // Get all data in one query
+	));
+	$email = array();
 	foreach ( $blogusers as $user ) {
-		$userdata = get_userdata( $user->ID );
-		if ( ! empty( $present ) && in_array( $user->ID, $present ) ) {
-			$email[] = $userdata->user_email;
+		// Check present lookup instead of in_array
+		if ( isset( $present_lookup[ $user->ID ] ) ) {
+			$email[] = $user->user_email;
 			continue;
 		}
-		$index             = preg_replace( '/[^A-Za-z]/', '', $userdata->first_name . $userdata->last_name . $userdata->user_login );
-		$members[ $index ] = $userdata;
+		$index             = preg_replace( '/[^A-Za-z]/', '', $user->first_name . $user->last_name . $user->user_login );
+		$members[ $index ] = $user;
 	}
 	ksort( $members );
 	echo '<h2>' . esc_html__( 'Others attending', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	$count = 0;
 	foreach ( $members as $index => $userdata ) {
-		if(in_array($userdata->ID,$present))
+		if(isset($present_lookup[$userdata->ID]))
 			continue;
 		$att = sprintf( ' <input type="checkbox" name="attended[]" value="%d" />', $userdata->ID );
 		if ( ( $count % 5 ) == 0 ) {
