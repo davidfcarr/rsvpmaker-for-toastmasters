@@ -390,6 +390,9 @@ $display_times['BETTER SPEAKER SERIES 8'] = '10 to 15 minutes';
 $projects['BETTER SPEAKER SERIES 9']      = esc_html__( 'Using Body Language', 'rsvpmaker-for-toastmasters' );
 $project_times['BETTER SPEAKER SERIES 9'] = 15;
 $display_times['BETTER SPEAKER SERIES 9'] = '10 to 15 minutes';
+$projects['BETTER SPEAKER SERIES 10']      = esc_html__( 'Better Speaker Series', 'rsvpmaker-for-toastmasters' );
+$project_times['BETTER SPEAKER SERIES 10'] = 15;
+$display_times['BETTER SPEAKER SERIES 10'] = '10 to 15 minutes';
 $projects['SUCCESSFUL CLUB SERIES 0']      = esc_html__( 'Moments Of Truth', 'rsvpmaker-for-toastmasters' );
 $project_times['SUCCESSFUL CLUB SERIES 0'] = 15;
 $display_times['SUCCESSFUL CLUB SERIES 0'] = '10 to 15 minutes';
@@ -456,6 +459,9 @@ $display_times['LEADERSHIP EXCELLENCE SERIES 9'] = '10 to 15 minutes';
 $projects['LEADERSHIP EXCELLENCE SERIES 10']      = esc_html__( 'Resolving Conflict', 'rsvpmaker-for-toastmasters' );
 $project_times['LEADERSHIP EXCELLENCE SERIES 10'] = 15;
 $display_times['LEADERSHIP EXCELLENCE SERIES 10'] = '10 to 15 minutes';
+$projects['LEADERSHIP EXCELLENCE SERIES 11']      = esc_html__( 'The Leadership Excellence Series', 'rsvpmaker-for-toastmasters' );
+$project_times['LEADERSHIP EXCELLENCE SERIES 11'] = 15;
+$display_times['LEADERSHIP EXCELLENCE SERIES 11'] = '10 to 15 minutes';
 $projects['Pathways 360 Level 5 Demonstrating Expertise 99']      = esc_html__( 'Pathways 360° Evaluation', 'rsvpmaker-for-toastmasters' );
 $project_times['Pathways 360 Level 5 Demonstrating Expertise 99'] = 7;
 $display_times['Pathways 360 Level 5 Demonstrating Expertise 99'] = '5-7 minutes';
@@ -3293,6 +3299,16 @@ $projects['Club Newsletter Editor:CL10']    = esc_html__( 'Team Building: Club N
 $projects['Club Webmaster:CL10']            = esc_html__( 'Team Building: Club Webmaster', 'rsvpmaker-for-toastmasters' );
 $project_options = array();
 $manuals         = wp4t_get_manuals_array();
+foreach ( $manuals as $manual => $display_name ) {
+	$projects[ $manual.' Successful Club Series 1' ] = 'Moments of Truth';
+	$projects[ $manual.' Successful Club Series 2' ] = 'Evaluate to Motivate';
+	$projects[ $manual.' Successful Club Series 3' ] = 'Mentoring';
+	$projects[ $manual.' Better Speaker Series 1' ] = 'Building a Better Club';
+	$projects[ $manual.' Better Speaker Series 2' ] = 'Speaking to Inform';
+	$projects[ $manual.' Better Speaker Series 3' ] = 'Speaking to Persuade';
+}
+
+
 foreach ( $manuals as $manual => $display_name ) {
 	foreach ( $projects as $index => $project ) {
 		if ( strpos( $index, $manual ) !== false ) {

@@ -572,14 +572,14 @@ function toastmasters_admin_screen() {
 				$meeting->post_title,
 				rsvpmaker_date($rsvp_options['long_date'], intval($meeting->ts_start)),
 				$signupslink,
-				__( 'Edit Signups', 'rsvpmaker-for-toastmasters' ),
+			esc_html__( 'Edit Signups', 'rsvpmaker-for-toastmasters' ),
 				$viewlink,
-				__( 'View', 'rsvpmaker-for-toastmasters' ),
+			esc_html__( 'View', 'rsvpmaker-for-toastmasters' ),
 				$editlink,
-				__( 'Edit Agenda Document' ),
-				__( 'change agenda roles and text for this meeting only' ),
+			esc_html__( 'Edit Agenda Document' ),
+			esc_html__( 'change agenda roles and text for this meeting only' ),
 				$layout_link,
-				__( 'Edit Agenda Layout' )
+			esc_html__( 'Edit Agenda Layout' )
 			);
 					$recur = get_post_meta( $meeting->ID, '_meet_recur', true );
 			if ( ! in_array( $recur, $templates ) ) {
@@ -1055,9 +1055,9 @@ function toastmasters_reconcile() {
 		printf(
 			'<div id="message" class="updated">
 		<p><strong>%s. <a href="%s">%s</a></strong></p></div>',
-			esc_html( __( 'Reconciliation report updated', 'rsvpmaker-for-toastmasters' ) ),
+			esc_html(esc_html__( 'Reconciliation report updated', 'rsvpmaker-for-toastmasters' ) ),
 			esc_url( admin_url("post-new.php?post_type=tmminutes&minutes_from_history=" . intval($event_id)) ),
-			esc_html( __('Create Minutes','rsvpmaker-for-toastmasters') )
+			esc_html(esc_html__('Create Minutes','rsvpmaker-for-toastmasters') )
 		);
 	}
 	if ( ! empty( $_REQUEST['history'] ) ) {
@@ -2609,7 +2609,7 @@ th.role {
 			'<div id="message" class="updated">
 		<p><strong>%s.</strong></p>
 	</div>',
-			esc_html( __( 'Member stats updated', 'rsvpmaker-for-toastmasters' ) )
+			esc_html(esc_html__( 'Member stats updated', 'rsvpmaker-for-toastmasters' ) )
 		);
 	}
 	printf( '<form action="%s" method="post">', esc_url( admin_url( 'admin.php?page=toastmasters_edit_stats' ) ) );

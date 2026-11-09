@@ -582,7 +582,7 @@ function wp4t_awesome_dashboard_widget_function() {
 
 	?>
 
-<p><?php echo wp_kses_post( sprintf( __( 'You are viewing the private members-only area of the website. For a basic orientation, see the <a href="%s">welcome page</a>.', 'rsvpmaker-for-toastmasters' ), esc_url( admin_url( 'index.php?page=toastmasters_welcome' )	 ) ) ); ?>
+<p><?php echo wp_kses_post( sprintf(esc_html__( 'You are viewing the private members-only area of the website. For a basic orientation, see the <a href="%s">welcome page</a>.', 'rsvpmaker-for-toastmasters' ), esc_url( admin_url( 'index.php?page=toastmasters_welcome' )	 ) ) ); ?>
 
 <br /></p>
 <p><a href="<?php echo esc_url(admin_url('admin.php?page=wp4t_enable_mobile'));?>"><?php echo esc_html__( 'Enable the Toastmost Mobile App for this site.', 'rsvpmaker-for-toastmasters' );  ?></a></p>
@@ -18069,7 +18069,7 @@ function rsvptoast_admin_notice_format( $message, $slug='', $cleared = array(), 
 
 	if ( is_array($cleared) && in_array( $slug, $cleared ) ) {
 
-		return; // $slug.' cleared';
+		return ''; // $slug.' cleared';
 
 	}
 
@@ -20996,7 +20996,7 @@ function rsvpmaker_special_toastmasters( $slug ) {
 
 			'<p><strong>/*%s*/</strong></p><pre>%s</pre>',
 
-			__( 'Bold role label', 'rsvpmaker-for-toastmasters' ),
+		esc_html__( 'Bold role label', 'rsvpmaker-for-toastmasters' ),
 
 			'.role {
 
@@ -21014,7 +21014,7 @@ font-weight: bold;
 
 			'<p><strong>/*%s*/</strong></p><pre>%s</pre>',
 
-			__( 'Indented items', 'rsvpmaker-for-toastmasters' ),
+		esc_html__( 'Indented items', 'rsvpmaker-for-toastmasters' ),
 
 			'div.indent {
 
@@ -21032,7 +21032,7 @@ margin-left: 15px;
 
 			'<p><strong>/*%s*/</strong></p><pre>%s</pre>',
 
-			__( 'Formatting for notes displayed below roles.', 'rsvpmaker-for-toastmasters' ),
+		esc_html__( 'Formatting for notes displayed below roles.', 'rsvpmaker-for-toastmasters' ),
 
 			'.role_agenda_note {
 
@@ -21050,7 +21050,7 @@ font-style: italic;
 
 			'<p><strong>/*%s*/</strong></p><pre>%s</pre>',
 
-			__( 'Agenda role list items (by default, we do not show bullet points)', 'rsvpmaker-for-toastmasters' ),
+		esc_html__( 'Agenda role list items (by default, we do not show bullet points)', 'rsvpmaker-for-toastmasters' ),
 
 			'.role-agenda-item ul {
 

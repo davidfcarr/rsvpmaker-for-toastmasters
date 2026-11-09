@@ -145,7 +145,7 @@ function rsvptoast_plugin_add_privacy_policy_content() {
 		return;
 	}
 	$content = sprintf(
-		__(
+	esc_html__(
 			"Toastmasters agenda data including speech titles are tracked in the website database, as are additional member profile fields. Club officers and the club webmaster may record data such as contact information from your member registration to your member profile. Members may log in to delete personal information they do not wish to share, or an officer/webmaster can do it for them.\n\nBy default, the contact information of former members is retained for future use, but it can be removed from the website database upon request.",
 			'rsvpmaker-for-toastmasters'
 		)

@@ -1,8 +1,4 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
-
 /*
 Plugin Name: RSVPMaker for Toastmasters
 Plugin URI: http://wp4toastmasters.com
@@ -12,7 +8,7 @@ Tags: Toastmasters, public speaking, community, agenda
 Author URI: http://www.carrcommunications.com
 Text Domain: rsvpmaker-for-toastmasters
 Domain Path: /translations
-Version: 6.9.3
+Version: 6.9.4
 License: GPLv2
 */
 
