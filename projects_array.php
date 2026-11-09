@@ -390,9 +390,6 @@ $display_times['BETTER SPEAKER SERIES 8'] = '10 to 15 minutes';
 $projects['BETTER SPEAKER SERIES 9']      = esc_html__( 'Using Body Language', 'rsvpmaker-for-toastmasters' );
 $project_times['BETTER SPEAKER SERIES 9'] = 15;
 $display_times['BETTER SPEAKER SERIES 9'] = '10 to 15 minutes';
-$projects['BETTER SPEAKER SERIES 10']      = esc_html__( 'Better Speaker Series', 'rsvpmaker-for-toastmasters' );
-$project_times['BETTER SPEAKER SERIES 10'] = 15;
-$display_times['BETTER SPEAKER SERIES 10'] = '10 to 15 minutes';
 $projects['SUCCESSFUL CLUB SERIES 0']      = esc_html__( 'Moments Of Truth', 'rsvpmaker-for-toastmasters' );
 $project_times['SUCCESSFUL CLUB SERIES 0'] = 15;
 $display_times['SUCCESSFUL CLUB SERIES 0'] = '10 to 15 minutes';
@@ -459,9 +456,6 @@ $display_times['LEADERSHIP EXCELLENCE SERIES 9'] = '10 to 15 minutes';
 $projects['LEADERSHIP EXCELLENCE SERIES 10']      = esc_html__( 'Resolving Conflict', 'rsvpmaker-for-toastmasters' );
 $project_times['LEADERSHIP EXCELLENCE SERIES 10'] = 15;
 $display_times['LEADERSHIP EXCELLENCE SERIES 10'] = '10 to 15 minutes';
-$projects['LEADERSHIP EXCELLENCE SERIES 11']      = esc_html__( 'The Leadership Excellence Series', 'rsvpmaker-for-toastmasters' );
-$project_times['LEADERSHIP EXCELLENCE SERIES 11'] = 15;
-$display_times['LEADERSHIP EXCELLENCE SERIES 11'] = '10 to 15 minutes';
 $projects['Pathways 360 Level 5 Demonstrating Expertise 99']      = esc_html__( 'Pathways 360° Evaluation', 'rsvpmaker-for-toastmasters' );
 $project_times['Pathways 360 Level 5 Demonstrating Expertise 99'] = 7;
 $display_times['Pathways 360 Level 5 Demonstrating Expertise 99'] = '5-7 minutes';
@@ -3306,6 +3300,30 @@ foreach ( $manuals as $manual => $display_name ) {
 	$projects[ $manual.' Better Speaker Series 1' ] = 'Building a Better Club';
 	$projects[ $manual.' Better Speaker Series 2' ] = 'Speaking to Inform';
 	$projects[ $manual.' Better Speaker Series 3' ] = 'Speaking to Persuade';
+	
+	// Better Speaker Series
+	$projects[ $manual.' Better Speaker Series 0' ] = 'Beginning Your Speech';
+	$projects[ $manual.' Better Speaker Series 4' ] = 'Selecting Your Topic';
+	$projects[ $manual.' Better Speaker Series 5' ] = 'Know Your Audience';
+	$projects[ $manual.' Better Speaker Series 6' ] = 'Organizing Your Speech';
+	$projects[ $manual.' Better Speaker Series 7' ] = 'Creating an Introduction';
+	$projects[ $manual.' Better Speaker Series 8' ] = 'Preparation and Practice';
+	$projects[ $manual.' Better Speaker Series 9' ] = 'Using Body Language';
+	$projects[ $manual.' Better Speaker Series 10' ] = 'Controlling Your Fear';
+	$projects[ $manual.' Better Speaker Series 11' ] = 'Impromptu Speaking';
+	
+	// The Leadership Excellence Series
+	$projects[ $manual.' Leadership Excellence Series 0' ] = 'Service and Leadership';
+	$projects[ $manual.' Leadership Excellence Series 1' ] = 'The Leader as a Coach';
+	$projects[ $manual.' Leadership Excellence Series 2' ] = 'Developing a Mission';
+	$projects[ $manual.' Leadership Excellence Series 3' ] = 'Motivating People';
+	$projects[ $manual.' Leadership Excellence Series 4' ] = 'Building a Team';
+	$projects[ $manual.' Leadership Excellence Series 5' ] = 'Delegate to Empower';
+	$projects[ $manual.' Leadership Excellence Series 6' ] = 'Resolving Conflict';
+	$projects[ $manual.' Leadership Excellence Series 7' ] = 'Visionary Leader';
+	$projects[ $manual.' Leadership Excellence Series 8' ] = 'Values and Leadership';
+	$projects[ $manual.' Leadership Excellence Series 9' ] = 'Goal Setting and Planning';
+	$projects[ $manual.' Leadership Excellence Series 10' ] = 'Giving Effective Feedback';
 }
 
 
