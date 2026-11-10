@@ -3450,15 +3450,15 @@ $projects['The Entertaining Speaker 3'] = 'A Dramatic Talk';
 $projects['The Entertaining Speaker 4'] = 'The After-Dinner Speech';
 
 // Time metadata for The Entertaining Speaker Series
-$project_times['The Entertaining Speaker 0'] = 6;
+$project_times['The Entertaining Speaker 0'] = 7;
 $display_times['The Entertaining Speaker 0'] = '5–7 min';
-$project_times['The Entertaining Speaker 1'] = 6;
+$project_times['The Entertaining Speaker 1'] = 7;
 $display_times['The Entertaining Speaker 1'] = '5–7 min';
-$project_times['The Entertaining Speaker 2'] = 6;
+$project_times['The Entertaining Speaker 2'] = 7;
 $display_times['The Entertaining Speaker 2'] = '5–7 min';
-$project_times['The Entertaining Speaker 3'] = 6;
+$project_times['The Entertaining Speaker 3'] = 7;
 $display_times['The Entertaining Speaker 3'] = '5–7 min';
-$project_times['The Entertaining Speaker 4'] = 9;
+$project_times['The Entertaining Speaker 4'] = 10;
 $display_times['The Entertaining Speaker 4'] = '8–10 min';
 
 // Storytelling Series
@@ -3469,15 +3469,15 @@ $projects['Storytelling 3'] = 'The Touching Story';
 $projects['Storytelling 4'] = 'Bringing History to Life';
 
 // Time metadata for Storytelling Series
-$project_times['Storytelling 0'] = 8;
+$project_times['Storytelling 0'] = 9;
 $display_times['Storytelling 0'] = '7–9 min';
-$project_times['Storytelling 1'] = 7;
+$project_times['Storytelling 1'] = 8;
 $display_times['Storytelling 1'] = '6–8 min';
-$project_times['Storytelling 2'] = 6;
+$project_times['Storytelling 2'] = 7;
 $display_times['Storytelling 2'] = '5–7 min';
-$project_times['Storytelling 3'] = 7;
+$project_times['Storytelling 3'] = 8;
 $display_times['Storytelling 3'] = '6–8 min';
-$project_times['Storytelling 4'] = 8;
+$project_times['Storytelling 4'] = 9;
 $display_times['Storytelling 4'] = '7–9 min';
 
 // Competent Communication Series
@@ -3493,25 +3493,25 @@ $projects['Competent Communication 8'] = 'Persuade with Power';
 $projects['Competent Communication 9'] = 'Inspire Your Audience';
 
 // Time metadata for Competent Communication Series
-$project_times['Competent Communication 0'] = 5;
+$project_times['Competent Communication 0'] = 6;
 $display_times['Competent Communication 0'] = '4–6 min';
-$project_times['Competent Communication 1'] = 6;
+$project_times['Competent Communication 1'] = 7;
 $display_times['Competent Communication 1'] = '5–7 min';
-$project_times['Competent Communication 2'] = 6;
+$project_times['Competent Communication 2'] = 7;
 $display_times['Competent Communication 2'] = '5–7 min';
-$project_times['Competent Communication 3'] = 6;
+$project_times['Competent Communication 3'] = 7;
 $display_times['Competent Communication 3'] = '5–7 min';
-$project_times['Competent Communication 4'] = 6;
+$project_times['Competent Communication 4'] = 7;
 $display_times['Competent Communication 4'] = '5–7 min';
-$project_times['Competent Communication 5'] = 6;
+$project_times['Competent Communication 5'] = 7;
 $display_times['Competent Communication 5'] = '5–7 min';
-$project_times['Competent Communication 6'] = 6;
+$project_times['Competent Communication 6'] = 7;
 $display_times['Competent Communication 6'] = '5–7 min';
-$project_times['Competent Communication 7'] = 6;
+$project_times['Competent Communication 7'] = 7;
 $display_times['Competent Communication 7'] = '5–7 min';
-$project_times['Competent Communication 8'] = 6;
+$project_times['Competent Communication 8'] = 7;
 $display_times['Competent Communication 8'] = '5–7 min';
-$project_times['Competent Communication 9'] = 9;
+$project_times['Competent Communication 9'] = 10;
 $display_times['Competent Communication 9'] = '8–10 min';
 
 foreach ( $manuals as $manual => $display_name ) {
