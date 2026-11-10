@@ -18802,6 +18802,12 @@ function wp4t_get_manuals_by_type() {
 
 		'Pathways Mentor Program' => array( 'Pathways Mentor Program Level 1 Educational Program' => esc_html__( 'Pathways Mentor Program Level 1 Educational Program', 'rsvpmaker-for-toastmasters' ) ),
 
+		'Series Track'            => array(
+			'Better Speaker Series' => esc_html__( 'Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+			'Successful Club Series' => esc_html__( 'Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+			'Leadership Excellence Series' => esc_html__( 'Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
+		),
+
 		'Other'                   => array( 'Other Manual or Non Manual Speech' => esc_html__( 'Other Manual or Non Manual Speech', 'rsvpmaker-for-toastmasters' ) ),
 
 	);
@@ -18935,6 +18941,9 @@ function wp4t_get_manuals_array() {
 		'Dynamic Leadership Level 4 Building Skills'       => esc_html__( 'Dynamic Leadership Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Dynamic Leadership Level 5 Demonstrating Expertise' => esc_html__( 'Dynamic Leadership Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Dynamic Leadership Level 9 Successful Club Series ' => esc_html__( 'Dynamic Leadership Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Dynamic Leadership Level 8 Better Speaker Series' => esc_html__( 'Dynamic Leadership Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Dynamic Leadership Leadership Excellence Series' => esc_html__( 'Dynamic Leadership Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Effective Coaching Level 1 Mastering Fundamentals' => esc_html__( 'Effective Coaching Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -18945,6 +18954,9 @@ function wp4t_get_manuals_array() {
 		'Effective Coaching Level 4 Building Skills'       => esc_html__( 'Effective Coaching Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Effective Coaching Level 5 Demonstrating Expertise' => esc_html__( 'Effective Coaching Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Effective Coaching Level 9 Successful Club Series ' => esc_html__( 'Effective Coaching Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Effective Coaching Level 8 Better Speaker Series' => esc_html__( 'Effective Coaching Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Effective Coaching Leadership Excellence Series' => esc_html__( 'Effective Coaching Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Engaging Humor Level 1 Mastering Fundamentals'    => esc_html__( 'Engaging Humor Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -18955,6 +18967,9 @@ function wp4t_get_manuals_array() {
 		'Engaging Humor Level 4 Building Skills'           => esc_html__( 'Engaging Humor Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Engaging Humor Level 5 Demonstrating Expertise'   => esc_html__( 'Engaging Humor Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Engaging Humor Level 9 Successful Club Series ' => esc_html__( 'Engaging Humor Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Engaging Humor Level 8 Better Speaker Series' => esc_html__( 'Engaging Humor Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Engaging Humor Leadership Excellence Series' => esc_html__( 'Engaging Humor Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Innovative Planning Level 1 Mastering Fundamentals' => esc_html__( 'Innovative Planning Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -18965,6 +18980,9 @@ function wp4t_get_manuals_array() {
 		'Innovative Planning Level 4 Building Skills'      => esc_html__( 'Innovative Planning Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Innovative Planning Level 5 Demonstrating Expertise' => esc_html__( 'Innovative Planning Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Innovative Planning Level 9 Successful Club Series ' => esc_html__( 'Innovative Planning Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Innovative Planning Level 8 Better Speaker Series' => esc_html__( 'Innovative Planning Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Innovative Planning Leadership Excellence Series' => esc_html__( 'Innovative Planning Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Leadership Development Level 1 Mastering Fundamentals' => esc_html__( 'Leadership Development Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -18975,6 +18993,9 @@ function wp4t_get_manuals_array() {
 		'Leadership Development Level 4 Building Skills'   => esc_html__( 'Leadership Development Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Leadership Development Level 5 Demonstrating Expertise' => esc_html__( 'Leadership Development Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Leadership Development Level 9 Successful Club Series ' => esc_html__( 'Leadership Development Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Leadership Development Level 8 Better Speaker Series' => esc_html__( 'Leadership Development Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Leadership Development Leadership Excellence Series' => esc_html__( 'Leadership Development Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Motivational Strategies Level 1 Mastering Fundamentals' => esc_html__( 'Motivational Strategies Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -18985,6 +19006,9 @@ function wp4t_get_manuals_array() {
 		'Motivational Strategies Level 4 Building Skills'  => esc_html__( 'Motivational Strategies Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Motivational Strategies Level 5 Demonstrating Expertise' => esc_html__( 'Motivational Strategies Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Motivational Strategies Level 9 Successful Club Series ' => esc_html__( 'Motivational Strategies Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Motivational Strategies Level 8 Better Speaker Series' => esc_html__( 'Motivational Strategies Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Motivational Strategies Leadership Excellence Series' => esc_html__( 'Motivational Strategies Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Persuasive Influence Level 1 Mastering Fundamentals' => esc_html__( 'Persuasive Influence Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -18995,6 +19019,9 @@ function wp4t_get_manuals_array() {
 		'Persuasive Influence Level 4 Building Skills'     => esc_html__( 'Persuasive Influence Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Persuasive Influence Level 5 Demonstrating Expertise' => esc_html__( 'Persuasive Influence Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Persuasive Influence Level 9 Successful Club Series ' => esc_html__( 'Persuasive Influence Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Persuasive Influence Level 8 Better Speaker Series' => esc_html__( 'Persuasive Influence Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Persuasive Influence Leadership Excellence Series' => esc_html__( 'Persuasive Influence Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Presentation Mastery Level 1 Mastering Fundamentals' => esc_html__( 'Presentation Mastery Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -19005,6 +19032,9 @@ function wp4t_get_manuals_array() {
 		'Presentation Mastery Level 4 Building Skills'     => esc_html__( 'Presentation Mastery Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Presentation Mastery Level 5 Demonstrating Expertise' => esc_html__( 'Presentation Mastery Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Presentation Mastery Level 9 Successful Club Series ' => esc_html__( 'Presentation Mastery Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Presentation Mastery Level 8 Better Speaker Series' => esc_html__( 'Presentation Mastery Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Presentation Mastery Leadership Excellence Series' => esc_html__( 'Presentation Mastery Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Strategic Relationships Level 1 Mastering Fundamentals' => esc_html__( 'Strategic Relationships Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -19015,6 +19045,9 @@ function wp4t_get_manuals_array() {
 		'Strategic Relationships Level 4 Building Skills'  => esc_html__( 'Strategic Relationships Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Strategic Relationships Level 5 Demonstrating Expertise' => esc_html__( 'Strategic Relationships Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Strategic Relationships Level 9 Successful Club Series ' => esc_html__( 'Strategic Relationships Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Strategic Relationships Level 8 Better Speaker Series' => esc_html__( 'Strategic Relationships Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Strategic Relationships Leadership Excellence Series' => esc_html__( 'Strategic Relationships Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Team Collaboration Level 1 Mastering Fundamentals' => esc_html__( 'Team Collaboration Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -19025,6 +19058,9 @@ function wp4t_get_manuals_array() {
 		'Team Collaboration Level 4 Building Skills'       => esc_html__( 'Team Collaboration Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Team Collaboration Level 5 Demonstrating Expertise' => esc_html__( 'Team Collaboration Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Team Collaboration Level 9 Successful Club Series ' => esc_html__( 'Team Collaboration Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Team Collaboration Level 8 Better Speaker Series' => esc_html__( 'Team Collaboration Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Team Collaboration Leadership Excellence Series' => esc_html__( 'Team Collaboration Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 		'Visionary Communication Level 1 Mastering Fundamentals' => esc_html__( 'Visionary Communication Level 1 Mastering Fundamentals', 'rsvpmaker-for-toastmasters' ),
 
@@ -19035,6 +19071,9 @@ function wp4t_get_manuals_array() {
 		'Visionary Communication Level 4 Building Skills'  => esc_html__( 'Visionary Communication Level 4 Building Skills', 'rsvpmaker-for-toastmasters' ),
 
 		'Visionary Communication Level 5 Demonstrating Expertise' => esc_html__( 'Visionary Communication Level 5 Demonstrating Expertise', 'rsvpmaker-for-toastmasters' ),
+		'Visionary Communication Level 9 Successful Club Series ' => esc_html__( 'Visionary Communication Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+		'Visionary Communication Level 8 Better Speaker Series' => esc_html__( 'Visionary Communication Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Visionary Communication Leadership Excellence Series' => esc_html__( 'Visionary Communication Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
 
 	);
 

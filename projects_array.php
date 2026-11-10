@@ -3293,39 +3293,83 @@ $projects['Club Newsletter Editor:CL10']    = esc_html__( 'Team Building: Club N
 $projects['Club Webmaster:CL10']            = esc_html__( 'Team Building: Club Webmaster', 'rsvpmaker-for-toastmasters' );
 $project_options = array();
 $manuals         = wp4t_get_manuals_array();
-foreach ( $manuals as $manual => $display_name ) {
-	$projects[ $manual.' Successful Club Series 1' ] = 'Moments of Truth';
-	$projects[ $manual.' Successful Club Series 2' ] = 'Evaluate to Motivate';
-	$projects[ $manual.' Successful Club Series 3' ] = 'Mentoring';
-	$projects[ $manual.' Better Speaker Series 1' ] = 'Building a Better Club';
-	$projects[ $manual.' Better Speaker Series 2' ] = 'Speaking to Inform';
-	$projects[ $manual.' Better Speaker Series 3' ] = 'Speaking to Persuade';
+	$paths = array('Dynamic Leadership',
+	'Effective Coaching',
+	'Engaging Humor',
+	'Innovative Planning',
+	'Leadership Development',
+	'Motivational Strategies',
+	'Persuasive Influence',
+	'Presentation Mastery',
+	'Strategic Relationships',
+	'Team Collaboration',
+	'Visionary Communication');
+
+foreach ( $paths as $manual ) {
+	$projects[ $manual.' Level 9 Successful Club Series 1' ] = 'Moments of Truth';
+	$projects[ $manual.' Level 9 Successful Club Series 2' ] = 'Evaluate to Motivate';
+	$projects[ $manual.' Level 9 Successful Club Series 3' ] = 'Mentoring';
 	
 	// Better Speaker Series
-	$projects[ $manual.' Better Speaker Series 0' ] = 'Beginning Your Speech';
-	$projects[ $manual.' Better Speaker Series 4' ] = 'Selecting Your Topic';
-	$projects[ $manual.' Better Speaker Series 5' ] = 'Know Your Audience';
-	$projects[ $manual.' Better Speaker Series 6' ] = 'Organizing Your Speech';
-	$projects[ $manual.' Better Speaker Series 7' ] = 'Creating an Introduction';
-	$projects[ $manual.' Better Speaker Series 8' ] = 'Preparation and Practice';
-	$projects[ $manual.' Better Speaker Series 9' ] = 'Using Body Language';
-	$projects[ $manual.' Better Speaker Series 10' ] = 'Controlling Your Fear';
-	$projects[ $manual.' Better Speaker Series 11' ] = 'Impromptu Speaking';
+	$projects[ $manual.' Level 8 Better Speaker Series 1' ] = 'Beginning Your Speech';
+	$projects[ $manual.' Level 8 Better Speaker Series 2' ] = 'Selecting Your Topic';
+	$projects[ $manual.' Level 8 Better Speaker Series 3' ] = 'Know Your Audience';
+	$projects[ $manual.' Level 8 Better Speaker Series 4' ] = 'Organizing Your Speech';
+	$projects[ $manual.' Level 8 Better Speaker Series 5' ] = 'Creating an Introduction';
+	$projects[ $manual.' Level 8 Better Speaker Series 6' ] = 'Preparation and Practice';
+	$projects[ $manual.' Level 8 Better Speaker Series 7' ] = 'Using Body Language';
+	$projects[ $manual.' Level 8 Better Speaker Series 8' ] = 'Controlling Your Fear';
+	$projects[ $manual.' Level 8 Better Speaker Series 9' ] = 'Impromptu Speaking';
 	
 	// The Leadership Excellence Series
-	$projects[ $manual.' Leadership Excellence Series 0' ] = 'Service and Leadership';
-	$projects[ $manual.' Leadership Excellence Series 1' ] = 'The Leader as a Coach';
-	$projects[ $manual.' Leadership Excellence Series 2' ] = 'Developing a Mission';
-	$projects[ $manual.' Leadership Excellence Series 3' ] = 'Motivating People';
-	$projects[ $manual.' Leadership Excellence Series 4' ] = 'Building a Team';
-	$projects[ $manual.' Leadership Excellence Series 5' ] = 'Delegate to Empower';
-	$projects[ $manual.' Leadership Excellence Series 6' ] = 'Resolving Conflict';
-	$projects[ $manual.' Leadership Excellence Series 7' ] = 'Visionary Leader';
-	$projects[ $manual.' Leadership Excellence Series 8' ] = 'Values and Leadership';
-	$projects[ $manual.' Leadership Excellence Series 9' ] = 'Goal Setting and Planning';
-	$projects[ $manual.' Leadership Excellence Series 10' ] = 'Giving Effective Feedback';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 0' ] = 'Service and Leadership';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 1' ] = 'The Leader as a Coach';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 2' ] = 'Developing a Mission';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 3' ] = 'Motivating People';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 4' ] = 'Building a Team';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 5' ] = 'Delegate to Empower';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 6' ] = 'Resolving Conflict';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 7' ] = 'Visionary Leader';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 8' ] = 'Values and Leadership';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 9' ] = 'Goal Setting and Planning';
+	$projects[ $manual.' Level 7 Leadership Excellence Series 10' ] = 'Giving Effective Feedback';
 }
 
+// Add standalone series for "Series Track" path
+$projects['Better Speaker Series 0'] = 'Beginning Your Speech';
+$projects['Better Speaker Series 1'] = 'Concluding Your Speech';
+$projects['Better Speaker Series 2'] = 'Controlling Your Fear';
+$projects['Better Speaker Series 3'] = 'Impromptu Speaking';
+$projects['Better Speaker Series 4'] = 'Selecting Your Topic';
+$projects['Better Speaker Series 5'] = 'Know Your Audience';
+$projects['Better Speaker Series 6'] = 'Organizing Your Speech';
+$projects['Better Speaker Series 7'] = 'Creating an Introduction';
+$projects['Better Speaker Series 8'] = 'Preparation and Practice';
+$projects['Better Speaker Series 9'] = 'Using Body Language';
+
+$projects['Successful Club Series 0'] = 'Moments of Truth';
+$projects['Successful Club Series 1'] = 'Finding New Members For Your Club';
+$projects['Successful Club Series 2'] = 'Evaluate to Motivate';
+$projects['Successful Club Series 3'] = 'Closing the Sale';
+$projects['Successful Club Series 4'] = 'Creating the Best Club Climate';
+$projects['Successful Club Series 5'] = 'Meeting Roles and Responsibilities';
+$projects['Successful Club Series 6'] = 'Mentoring';
+$projects['Successful Club Series 7'] = 'Keeping the Commitment';
+$projects['Successful Club Series 8'] = 'Going Beyond Our Club';
+$projects['Successful Club Series 9'] = 'How to Be a Distinguished Club';
+$projects['Successful Club Series 10'] = 'The Toastmasters Educational Program';
+
+$projects['Leadership Excellence Series 0'] = 'The Visionary Leader';
+$projects['Leadership Excellence Series 1'] = 'Developing a Mission';
+$projects['Leadership Excellence Series 2'] = 'Values and Leadership';
+$projects['Leadership Excellence Series 3'] = 'Goal Setting and Planning';
+$projects['Leadership Excellence Series 4'] = 'Delegate to Empower';
+$projects['Leadership Excellence Series 5'] = 'Building a Team';
+$projects['Leadership Excellence Series 6'] = 'Giving Effective Feedback';
+$projects['Leadership Excellence Series 7'] = 'The Leader as a Coach';
+$projects['Leadership Excellence Series 8'] = 'Motivating People';
+$projects['Leadership Excellence Series 9'] = 'Service and Leadership';
+$projects['Leadership Excellence Series 10'] = 'Resolving Conflict';
 
 foreach ( $manuals as $manual => $display_name ) {
 	foreach ( $projects as $index => $project ) {

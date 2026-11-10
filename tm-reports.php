@@ -1912,7 +1912,7 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 	echo '<blockquote>';
 	$ms = array(
 		'BETTER SPEAKER SERIES'  => esc_html__( 'BETTER SPEAKER SERIES', 'rsvpmaker-for-toastmasters' ),
-		'SUCCESSFUL CLUB SERIES' => esc_html__( 'SUCCESSFUL CLUB SERIES', 'rsvpmaker-for-toastmasters' ),
+		'Level 9 Successful Club Series ' => esc_html__( 'SUCCESSFUL CLUB SERIES', 'rsvpmaker-for-toastmasters' ),
 	);
 	foreach ( $ms as $manual => $display ) {
 		if ( empty( $counts[ $manual ] ) ) {
