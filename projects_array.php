@@ -3480,6 +3480,40 @@ $display_times['Storytelling 3'] = '6–8 min';
 $project_times['Storytelling 4'] = 8;
 $display_times['Storytelling 4'] = '7–9 min';
 
+// Competent Communication Series
+$projects['Competent Communication 0'] = 'The Ice Breaker';
+$projects['Competent Communication 1'] = 'Organize Your Speech';
+$projects['Competent Communication 2'] = 'Get to the Point';
+$projects['Competent Communication 3'] = 'How to Say It';
+$projects['Competent Communication 4'] = 'Your Body Speaks';
+$projects['Competent Communication 5'] = 'Vocal Variety';
+$projects['Competent Communication 6'] = 'Research Your Topic';
+$projects['Competent Communication 7'] = 'Get Comfortable with Visual Aids';
+$projects['Competent Communication 8'] = 'Persuade with Power';
+$projects['Competent Communication 9'] = 'Inspire Your Audience';
+
+// Time metadata for Competent Communication Series
+$project_times['Competent Communication 0'] = 5;
+$display_times['Competent Communication 0'] = '4–6 min';
+$project_times['Competent Communication 1'] = 6;
+$display_times['Competent Communication 1'] = '5–7 min';
+$project_times['Competent Communication 2'] = 6;
+$display_times['Competent Communication 2'] = '5–7 min';
+$project_times['Competent Communication 3'] = 6;
+$display_times['Competent Communication 3'] = '5–7 min';
+$project_times['Competent Communication 4'] = 6;
+$display_times['Competent Communication 4'] = '5–7 min';
+$project_times['Competent Communication 5'] = 6;
+$display_times['Competent Communication 5'] = '5–7 min';
+$project_times['Competent Communication 6'] = 6;
+$display_times['Competent Communication 6'] = '5–7 min';
+$project_times['Competent Communication 7'] = 6;
+$display_times['Competent Communication 7'] = '5–7 min';
+$project_times['Competent Communication 8'] = 6;
+$display_times['Competent Communication 8'] = '5–7 min';
+$project_times['Competent Communication 9'] = 9;
+$display_times['Competent Communication 9'] = '8–10 min';
+
 foreach ( $manuals as $manual => $display_name ) {
 	foreach ( $projects as $index => $project ) {
 		if ( strpos( $index, $manual ) !== false ) {
