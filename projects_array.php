@@ -3442,6 +3442,44 @@ $display_times['Leadership Excellence Series 9'] = '10 to 15 minutes';
 $project_times['Leadership Excellence Series 10'] = 15;
 $display_times['Leadership Excellence Series 10'] = '10 to 15 minutes';
 
+// The Entertaining Speaker Series
+$projects['The Entertaining Speaker 0'] = 'The Entertaining Speech';
+$projects['The Entertaining Speaker 1'] = 'Resources for Entertainment';
+$projects['The Entertaining Speaker 2'] = 'Make \'Em Laugh';
+$projects['The Entertaining Speaker 3'] = 'A Dramatic Talk';
+$projects['The Entertaining Speaker 4'] = 'The After-Dinner Speech';
+
+// Time metadata for The Entertaining Speaker Series
+$project_times['The Entertaining Speaker 0'] = 6;
+$display_times['The Entertaining Speaker 0'] = '5–7 min';
+$project_times['The Entertaining Speaker 1'] = 6;
+$display_times['The Entertaining Speaker 1'] = '5–7 min';
+$project_times['The Entertaining Speaker 2'] = 6;
+$display_times['The Entertaining Speaker 2'] = '5–7 min';
+$project_times['The Entertaining Speaker 3'] = 6;
+$display_times['The Entertaining Speaker 3'] = '5–7 min';
+$project_times['The Entertaining Speaker 4'] = 9;
+$display_times['The Entertaining Speaker 4'] = '8–10 min';
+
+// Storytelling Series
+$projects['Storytelling 0'] = 'The Folk Tale';
+$projects['Storytelling 1'] = 'Let\'s Get Personal';
+$projects['Storytelling 2'] = 'The Moral of the Story';
+$projects['Storytelling 3'] = 'The Touching Story';
+$projects['Storytelling 4'] = 'Bringing History to Life';
+
+// Time metadata for Storytelling Series
+$project_times['Storytelling 0'] = 8;
+$display_times['Storytelling 0'] = '7–9 min';
+$project_times['Storytelling 1'] = 7;
+$display_times['Storytelling 1'] = '6–8 min';
+$project_times['Storytelling 2'] = 6;
+$display_times['Storytelling 2'] = '5–7 min';
+$project_times['Storytelling 3'] = 7;
+$display_times['Storytelling 3'] = '6–8 min';
+$project_times['Storytelling 4'] = 8;
+$display_times['Storytelling 4'] = '7–9 min';
+
 foreach ( $manuals as $manual => $display_name ) {
 	foreach ( $projects as $index => $project ) {
 		if ( strpos( $index, $manual ) !== false ) {

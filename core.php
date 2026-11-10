@@ -18802,10 +18802,13 @@ function wp4t_get_manuals_by_type() {
 
 		'Pathways Mentor Program' => array( 'Pathways Mentor Program Level 1 Educational Program' => esc_html__( 'Pathways Mentor Program Level 1 Educational Program', 'rsvpmaker-for-toastmasters' ) ),
 
-		'Series Track'            => array(
-			'Better Speaker Series' => esc_html__( 'Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
+		'Advanced and Vintage Projects'            => array(
 			'Successful Club Series' => esc_html__( 'Successful Club Series', 'rsvpmaker-for-toastmasters' ),
+			'Better Speaker Series' => esc_html__( 'Better Speaker Series', 'rsvpmaker-for-toastmasters' ),
 			'Leadership Excellence Series' => esc_html__( 'Leadership Excellence Series', 'rsvpmaker-for-toastmasters' ),
+			'Competent Communication' => esc_html__( 'Competent Communication', 'rsvpmaker-for-toastmasters' ),
+			'The Entertaining Speaker' => esc_html__( 'The Entertaining Speaker', 'rsvpmaker-for-toastmasters' ),
+			'Storytelling' => esc_html__( 'Storytelling', 'rsvpmaker-for-toastmasters' ),
 		),
 
 		'Other'                   => array( 'Other Manual or Non Manual Speech' => esc_html__( 'Other Manual or Non Manual Speech', 'rsvpmaker-for-toastmasters' ) ),
