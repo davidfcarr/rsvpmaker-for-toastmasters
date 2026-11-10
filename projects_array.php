@@ -3371,6 +3371,77 @@ $projects['Leadership Excellence Series 8'] = 'Motivating People';
 $projects['Leadership Excellence Series 9'] = 'Service and Leadership';
 $projects['Leadership Excellence Series 10'] = 'Resolving Conflict';
 
+// Time metadata for standalone series projects
+// Better Speaker Series
+$project_times['Better Speaker Series 0'] = 15;
+$display_times['Better Speaker Series 0'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 1'] = 15;
+$display_times['Better Speaker Series 1'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 2'] = 15;
+$display_times['Better Speaker Series 2'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 3'] = 15;
+$display_times['Better Speaker Series 3'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 4'] = 15;
+$display_times['Better Speaker Series 4'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 5'] = 15;
+$display_times['Better Speaker Series 5'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 6'] = 15;
+$display_times['Better Speaker Series 6'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 7'] = 15;
+$display_times['Better Speaker Series 7'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 8'] = 15;
+$display_times['Better Speaker Series 8'] = '10 to 15 minutes';
+$project_times['Better Speaker Series 9'] = 15;
+$display_times['Better Speaker Series 9'] = '10 to 15 minutes';
+
+// Successful Club Series
+$project_times['Successful Club Series 0'] = 15;
+$display_times['Successful Club Series 0'] = '10 to 15 minutes';
+$project_times['Successful Club Series 1'] = 15;
+$display_times['Successful Club Series 1'] = '10 to 15 minutes';
+$project_times['Successful Club Series 2'] = 15;
+$display_times['Successful Club Series 2'] = '10 to 15 minutes';
+$project_times['Successful Club Series 3'] = 15;
+$display_times['Successful Club Series 3'] = '10 to 15 minutes';
+$project_times['Successful Club Series 4'] = 15;
+$display_times['Successful Club Series 4'] = '10 to 15 minutes';
+$project_times['Successful Club Series 5'] = 15;
+$display_times['Successful Club Series 5'] = '10 to 15 minutes';
+$project_times['Successful Club Series 6'] = 15;
+$display_times['Successful Club Series 6'] = '10 to 15 minutes';
+$project_times['Successful Club Series 7'] = 15;
+$display_times['Successful Club Series 7'] = '10 to 15 minutes';
+$project_times['Successful Club Series 8'] = 15;
+$display_times['Successful Club Series 8'] = '10 to 15 minutes';
+$project_times['Successful Club Series 9'] = 15;
+$display_times['Successful Club Series 9'] = '10 to 15 minutes';
+$project_times['Successful Club Series 10'] = 15;
+$display_times['Successful Club Series 10'] = '10 to 15 minutes';
+
+// Leadership Excellence Series
+$project_times['Leadership Excellence Series 0'] = 15;
+$display_times['Leadership Excellence Series 0'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 1'] = 15;
+$display_times['Leadership Excellence Series 1'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 2'] = 15;
+$display_times['Leadership Excellence Series 2'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 3'] = 15;
+$display_times['Leadership Excellence Series 3'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 4'] = 15;
+$display_times['Leadership Excellence Series 4'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 5'] = 15;
+$display_times['Leadership Excellence Series 5'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 6'] = 15;
+$display_times['Leadership Excellence Series 6'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 7'] = 15;
+$display_times['Leadership Excellence Series 7'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 8'] = 15;
+$display_times['Leadership Excellence Series 8'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 9'] = 15;
+$display_times['Leadership Excellence Series 9'] = '10 to 15 minutes';
+$project_times['Leadership Excellence Series 10'] = 15;
+$display_times['Leadership Excellence Series 10'] = '10 to 15 minutes';
+
 foreach ( $manuals as $manual => $display_name ) {
 	foreach ( $projects as $index => $project ) {
 		if ( strpos( $index, $manual ) !== false ) {
