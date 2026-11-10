@@ -2872,6 +2872,7 @@ function wp4t_program() {
 	$projects = wp4t_get_projects_array();
 	$program['maxtime'] = wp4t_get_projects_array('times');
 	$program['display_time'] = wp4t_get_projects_array('display_times');
+	$manuals = array();
 	foreach($manuals_by_type as $pathkey => $marray) {
 		$program['paths'][] = array('label' => $pathkey,'value' => $pathkey);
 		$program['manuals'][$pathkey][] = array('label' => 'Choose a Level', 'value' => '');
