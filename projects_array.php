@@ -3371,6 +3371,18 @@ $projects['Leadership Excellence Series 8'] = 'Motivating People';
 $projects['Leadership Excellence Series 9'] = 'Service and Leadership';
 $projects['Leadership Excellence Series 10'] = 'Resolving Conflict';
 
+$projects['Online Meeting Mastery 0'] = 'Attending Online Meetings';
+$projects['Online Meeting Mastery 1'] = 'Delivering Online Presentations';
+$projects['Online Meeting Mastery 2'] = 'Leading Online Meetings';
+
+$project_times['Online Meeting Mastery 0'] = 7;
+$project_times['Online Meeting Mastery 1'] = 7;
+$project_times['Online Meeting Mastery 2'] = 20;
+
+$display_times['Online Meeting Mastery 0'] = '5-7 minutes';
+$display_times['Online Meeting Mastery 1'] = '5-7 minutes';
+$display_times['Online Meeting Mastery 2'] = 'At least 20 minutes';
+
 // Time metadata for standalone series projects
 // Better Speaker Series
 $project_times['Better Speaker Series 0'] = 15;

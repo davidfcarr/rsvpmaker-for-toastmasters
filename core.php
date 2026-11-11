@@ -18809,6 +18809,7 @@ function wp4t_get_manuals_by_type() {
 			'Competent Communication' => esc_html__( 'Competent Communication', 'rsvpmaker-for-toastmasters' ),
 			'The Entertaining Speaker' => esc_html__( 'The Entertaining Speaker', 'rsvpmaker-for-toastmasters' ),
 			'Storytelling' => esc_html__( 'Storytelling', 'rsvpmaker-for-toastmasters' ),
+			'Online Meeting Mastery' => esc_html__( 'Online Meeting Mastery', 'rsvpmaker-for-toastmasters' ),
 		),
 
 		'Other'                   => array( 'Other Manual or Non Manual Speech' => esc_html__( 'Other Manual or Non Manual Speech', 'rsvpmaker-for-toastmasters' ) ),
@@ -20658,7 +20659,7 @@ function wp4t_tm_youtube_tool() {
 
 	}
 
-	echo wp_kses_post($ptext); 
+	echo wp_kses($ptext, dcarr_kses_form()); 
 
 ?>
 
@@ -20806,7 +20807,7 @@ function wp4t_tm_youtube_tool() {
 
 jQuery(document).ready(function($) {
 
-var previewobj = [<?php echo esc_js(implode(',',$j)); ?>];
+var previewobj = [<?php echo implode(',',$j); ?>];
 
 var speakers = [];
 

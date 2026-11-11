@@ -89,7 +89,26 @@ export default function ProjectChooser(props) {
             setPath('Path Not Set');
             return;
         }
+        // Try to extract path from manual name
+        // For Pathways: "Dynamic Leadership Level 1..." → "Dynamic Leadership"
         let derivedPath = manualValue.replace(/ Level.+/,'');
+        
+        // If the regex didn't match (no " Level" found), check if this is an Advanced/Vintage series
+        if (derivedPath === manualValue) {
+            // For series without " Level", check if they exist in the manuals for Advanced and Vintage Projects
+            const advancedSeries = [
+                'Better Speaker Series',
+                'Successful Club Series',
+                'Leadership Excellence Series',
+                'Competent Communication',
+                'The Entertaining Speaker',
+                'Storytelling'
+            ];
+            if (advancedSeries.includes(manualValue)) {
+                derivedPath = 'Advanced and Vintage Projects';
+            }
+        }
+        
         setPath(derivedPath || 'Path Not Set');
     }
 
