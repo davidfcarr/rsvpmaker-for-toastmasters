@@ -5,6 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
 <?php
-echo wp_kses_post( wp4t_editable_note($attributes) );
+echo wp_kses(wp4t_editable_note($attributes) , dcarr_kses_form());
 ?>
 </div>

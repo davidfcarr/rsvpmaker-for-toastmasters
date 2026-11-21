@@ -476,9 +476,9 @@ function wp4t_fth_importer_docs($atts = array()) {
     $setup_wizard = sprintf(' Setup Wizard: <a href="%s">User Accounts</a> | <a href="%s">Next Steps</a>', esc_url( admin_url('admin.php?page=wp4t_setup_wizard&setup_wizard=1') ), esc_url( admin_url('admin.php?page=wp4t_setup_wizard&setup_wizard=2') ) );
     
     if(isset($_GET['import_agenda']))
-        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Agenda Content</h1><p>Or Switch to <a href="%s">Import Web Page Content</a>. %s</p></div>', esc_url( $action ), wp_kses_post( $setup_wizard ) );
+        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Agenda Content</h1><p>Or Switch to <a href="%s">Import Web Page Content</a>. %s</p></div>', esc_url( $action ), wp_kses($setup_wizard , dcarr_kses_form()) );
     else {
-        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Web Page Content</h1><p>Or Switch to <a href="%s">Import Agenda Content</a>. %s</p></div>', esc_url( $agenda_action ), wp_kses_post( $setup_wizard ) );
+        printf('<div style="padding: 20px; text-align: center;" ><h1>Import Web Page Content</h1><p>Or Switch to <a href="%s">Import Agenda Content</a>. %s</p></div>', esc_url( $agenda_action ), wp_kses($setup_wizard , dcarr_kses_form()) );
         echo '<div style="padding: 20px; text-align: center; color: red;" ><p>The website content importer seems to be experiencing issues with the latest version of Free Toast Host. You still have the option of trying to import agenda content.</p></div>';
     }
 	$toast_roles = array(
@@ -513,7 +513,7 @@ if(isset($_POST['src'])){
     $src = sanitize_text_field($_POST['src']);
     echo esc_url( $src );
     $code = wp4t_fth_importer_image($src);
-    printf('<p>%s<br>%s</p>', wp_kses_post( $code ), esc_html( htmlentities($code) ) );
+    printf('<p>%s<br>%s</p>', wp_kses($code , dcarr_kses_form()), esc_html( htmlentities($code) ) );
 }
   if (!function_exists('is_plugin_active')) {
     include_once(ABSPATH . 'wp-admin/includes/plugin.php');
@@ -674,7 +674,7 @@ if(isset($_POST['src'])){
                     $inputs[$index] = sprintf('<p><input type="text" name="item[%d]" value="%s" /> Minutes <input type="text" name="item_time[%d]" value="%d" /><br /><input type="radio" name="item_type[%d]" value="role" /> Meeting Role <input type="radio" name="item_type[%d]" value="wp4t_agenda_note" checked /> Agenda Note <input type="radio" name="item_type[%d]" value="wp4t_editable_note" /> Editable Note <input type="radio" name="item_type[%d]" value="skip" /> Skip</p>', $index, esc_attr($rolematch[1]), $index, intval($minutes[1]), $index, $index, $index, $index) . sprintf('<p><textarea cols="80" rows="3" name="note[%d]">%s</textarea></p>', $index, esc_textarea($note));
             }
         }
-        echo wp_kses_post( implode("\n", $inputs) );
+        echo wp_kses(implode("\n", $inputs) , dcarr_kses_form());
         $templates = rsvpmaker_get_templates();
         $template_id = get_option( 'default_toastmasters_template' );
         if ( $template_id ) {    

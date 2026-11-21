@@ -103,7 +103,7 @@ if ( isset( $_POST['sponsor'] ) ) {
 <?php wp4t_tm_application_form_field( 'applicant_signature' ); ?></div>
 <div class="memberdata"><label>Date</label> <?php wp4t_tm_application_form_field( 'applicant_signature_date' ); ?></div>
 <?php
-rsvpmaker_nonce();
+wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 if ( empty( $_POST['applicant_signature'] ) ) {
 	echo '<p><button>Submit</button></p></form>';
 }

@@ -15,7 +15,7 @@ if(function_exists('toastmost_welcome_panel')) {
 	toastmost_welcome_panel();
 	$welcome = ob_get_clean();
 	if($welcome) {
-		echo wp_kses_post( $welcome );
+		echo wp_kses($welcome , dcarr_kses_form());
 		return;
 	}	
 }
@@ -87,7 +87,7 @@ p {
 		esc_attr( $class3 ),
 		esc_html__( 'Next Steps', 'rsvpmaker-for-toastmasters' )
 	);
-	if ( isset( $_POST['setup_wizard'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['setup_wizard'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		if ( $_POST['setup_wizard'] == '1' ) {
 			do_action('wp4t_setup_wizard_step1', $_POST );
 			$standard_roles = array('Ah Counter', 'Body Language Monitor', 'Grammarian', 'Humorist', 'Timer', 'Vote Counter');
@@ -286,7 +286,7 @@ p {
 		global $current_user;
 		reset_password( $current_user, sanitize_text_field(stripslashes( $_POST['pwd'] ) ) );
 		$weakwarning = ( empty( $_POST['pw_weak'] ) ) ? '' : '<span style="color:red; font-weight: bold;">' . esc_html__( 'Warning: A weak password makes it more likely your site will be hacked.', 'rsvpmaker-for-toastmasters' ) . '</span>';
-		echo '<div class="notice notice-success"><p>' . esc_html__( 'Password Changed - you must', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . esc_url( wp_login_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=2' ) ) ) . '">' . esc_html__( 'login again with your new password', 'rsvpmaker-for-toastmasters' ) . '</a> ' . esc_html__( 'to continue.', 'rsvpmaker-for-toastmasters' ) . ' ' . wp_kses_post( $weakwarning ) . '</p></div>';
+		echo '<div class="notice notice-success"><p>' . esc_html__( 'Password Changed - you must', 'rsvpmaker-for-toastmasters' ) . ' <a href="' . esc_url( wp_login_url( admin_url( 'admin.php?page=wp4t_setup_wizard&setup_wizard=2' ) ) ) . '">' . esc_html__( 'login again with your new password', 'rsvpmaker-for-toastmasters' ) . '</a> ' . esc_html__( 'to continue.', 'rsvpmaker-for-toastmasters' ) . ' ' . wp_kses($weakwarning , dcarr_kses_form()) . '</p></div>';
 	}
 	if ( !empty( $class1 ) ) {
 		wpt_setup_wizard_1();
@@ -355,7 +355,7 @@ function wpt_setup_wizard_1() {
 	<?php 
 	do_action('wpt_wizard_screen_1');
 	submit_button( 'Next' ); ?>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 	</form>
 	<p><em>Icons from <a href="https://thenounproject.com/">The Noun Project</a>: "welcome" by Gan Khoon Lay, "public speaking" by Becris, "Microphone" by Nawicon, "Award" by Flatart, "Registration" by Shiva.</em></p>
 	<?php
@@ -415,7 +415,7 @@ function wpt_setup_wizard_2() {
 	<?php do_action( 'wpt_wizard_screen_2' ); ?>
 	<input type="hidden" name="setup_wizard" value="2" />
 	<?php submit_button( 'Next' ); ?>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 	</form>
 	<?php
 }
@@ -533,6 +533,6 @@ function wpt_wizard_prompt() {
 	$message .= sprintf( '<h2>Try the <a href="%s">Club Website Setup Wizard</a></h2>', esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard' ) ) );
 	$message .= sprintf( '<p>Use the <a href="%s">setup wizard</a> to quickly tweak your agenda, invite others to test the site, and begin using your club website productively.</p>', esc_url( admin_url( 'admin.php?page=wp4t_setup_wizard' ) ) );
 	$message .= '</div>';
-	echo wp_kses_post( rsvptoast_admin_notice_format( $message, 'wizard', $cleared, 'info' ) );
+	echo wp_kses(rsvptoast_admin_notice_format( $message, 'wizard', $cleared, 'info' ) , dcarr_kses_form());
 }
 add_action( 'admin_notices', 'wpt_wizard_prompt', -5 );

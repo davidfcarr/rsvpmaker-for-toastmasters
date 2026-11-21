@@ -377,7 +377,7 @@ add_filter( 'the_content', function ( $content ) {
 			$link .= rsvp_report_this_post();
 			return $link;
 		}
-		if ( isset( $_POST['editor_suggest'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['editor_suggest'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			foreach ( $_POST['editor_suggest'] as $name => $value ) {
 				$name = sanitize_text_field($name);
 				$value = sanitize_text_field($value);
@@ -413,7 +413,7 @@ add_filter( 'the_content', function ( $content ) {
 add_filter( 'the_content', function ( $content ) {
 	global $post;
 	global $current_user;
-	if ( isset( $_POST['_tm_sidebar'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['_tm_sidebar'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		wp4t_tm_sidebar_post( $post->ID );
 	}
 	if ( isset( $_REQUEST['edit_sidebar'] ) ) {

@@ -139,7 +139,7 @@ if ( isset( $_GET['word_agenda'] ) || isset( $_GET['word_test'] ) ) {
 	$output = str_replace( '</p>', '</p><p>&nbsp;</p>', $output );
 	$output = str_replace( '</div>', '</div><p>&nbsp;</p>', $output );
 }
-echo wp_kses_post($output);
+echo wp_kses($output, dcarr_kses_form());
 ?>
 </div>
 <?php

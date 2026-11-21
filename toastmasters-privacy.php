@@ -152,7 +152,7 @@ function rsvptoast_plugin_add_privacy_policy_content() {
 	);
 	wp_add_privacy_policy_content(
 		'RSVPMaker for Toastmasters',
-		wp_kses_post( wpautop( $content, false ) )
+		wp_kses(wpautop( $content, false ) , dcarr_kses_form())
 	);
 }
 add_action( 'admin_init', 'rsvptoast_plugin_add_privacy_policy_content' );

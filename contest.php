@@ -140,7 +140,7 @@ function wpt_shuffle_contestants() {
 	$contestants  = get_post_meta( $post->ID, 'tm_scoring_contestants', true );
 	$order        = get_post_meta( $post->ID, 'tm_scoring_order', true );
 	$contest_name = get_post_meta( $post->ID, 'toast_contest_name', true );
-	if ( isset( $_POST['shuffle'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['shuffle'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$order = $contestants;
 		shuffle( $order );
 		update_post_meta( $post->ID, 'tm_scoring_order', $order );
@@ -289,11 +289,11 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 	global $current_user;
 	$master = wp4t_contest_get_master($post->ID);
 	$contest_name = get_post_meta( $post->ID, 'toast_contest_name', true );
-	if ( isset( $_POST['break_connection'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['break_connection'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		delete_post_meta(intval($_POST['break_connection']),'contest_sync_to',$post->ID);
 		delete_post_meta($post->ID,'contest_sync_from');
 	}
-	if ( isset( $_POST['dashboardvote'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['dashboardvote'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$id = sanitize_text_field($_POST['judge_id']);
 		update_post_meta( $post->ID, 'tm_scoring_vote' . $id, array_map('sanitize_text_field',$_POST['vote']) );
 		add_post_meta( $post->ID, 'wp4t_dashboard_vote', $id );
@@ -337,7 +337,7 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 		}
 	}
 	$default_dashboard_users = array( $current_user->ID );
-	if ( ! empty( $_POST['contest_scoring_more'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( ! empty( $_POST['contest_scoring_more'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$backup = $post;
 		update_post_meta($post->ID,'contest_data_model',1);
 		foreach($_POST['contest_scoring_more'] as $index => $scoring_index) {
@@ -371,7 +371,7 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 					$rp = get_post( $id );
 					printf( '<p>Created related contest: <a target="_blank" href="%s">%s</a></p>', esc_url( add_query_arg('scoring','dashboard',get_permalink( $id )) ), esc_html( $rp->post_title ) );
 				}
-				if ( ! empty( $_POST['syncwith1'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+				if ( ! empty( $_POST['syncwith1'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 					add_post_meta($post->ID,'contest_sync_to',$id);
 					add_post_meta($id,'contest_sync_from',$post->ID);
 				}
@@ -386,7 +386,7 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 		update_post_meta( $post->ID, 'tm_scoring_judges', $judges );
 		update_post_meta( $post->ID, 'tm_scoring_tiebreaker', get_post_meta( intval($_GET['snycfrom']), 'tm_scoring_tiebreaker', true ) );
 	}
-	if ( ! empty( $_POST['contest_scoring'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( ! empty( $_POST['contest_scoring'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$scoring_index   = sanitize_text_field($_POST['contest_scoring']);
 		$contest_scoring = $contest_selection[ $scoring_index ];
 		printf('<p>New contest scoring %s</p>',esc_html( var_export($contest_scoring,true) ));
@@ -399,7 +399,7 @@ function toast_scoring_dashboard( $related = 0, $practice = array() ) {
 			update_post_meta( $post->ID, 'tm_contest_dashboard_users', $default_dashboard_users );
 			wp4t_add_contest_userlink( $current_user->ID, add_query_arg('scoring','dashboard',get_permalink($post->ID)), $post->ID );
 		}
-	} elseif ( ! empty( $_POST['scoring_label'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	} elseif ( ! empty( $_POST['scoring_label'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['scoring_label'] as $index => $label ) {
 			$label = sanitize_text_field( stripslashes( $label ) );
 			$score = (int) $_POST['scoring_score'][ $index ];
@@ -472,7 +472,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 	if ( true ) { // kludge
 		$master = wp4t_contest_get_master($post->ID);
 		$edits = wp4t_contest_get_edits($master);
-		if ( ! empty( $_POST['copy_judges'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( ! empty( $_POST['copy_judges'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$copyfrom = (int) $_POST['copy_judges'];
 			$judges   = get_post_meta( $copyfrom, 'tm_scoring_judges', true );
 			update_post_meta( $post->ID, 'tm_scoring_judges', $judges );
@@ -489,7 +489,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				}
 			}
 		}
-		if ( isset( $_POST['track_role'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['track_role'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$track_role = sanitize_text_field($_POST['track_role']);
 			if ( $track_role == 'cancel' ) {
 				$track_role = '';
@@ -500,27 +500,27 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		} else {
 			$track_role = get_post_meta( $post->ID, 'tm_track_role', true );
 		}
-		if ( isset( $_POST['make_order'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['make_order'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			// don't keep checking against agenda
 			$track_role = '';
 			delete_post_meta( $post->ID, 'tm_track_role' );
 		}
-		if ( isset( $_POST['tm_tiebreaker'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['tm_tiebreaker'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$tiebreaker = (int) $_POST['tm_tiebreaker'];
 			foreach($edits as $edit)
 			update_post_meta( $edit, 'tm_scoring_tiebreaker', $tiebreaker );
 		} else {
 			$tiebreaker = get_post_meta( $post->ID, 'tm_scoring_tiebreaker', true );
 		}
-		if ( isset( $_POST['contest_timer_user'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['contest_timer_user'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			foreach($edits as $edit)
 			update_post_meta( $edit, 'contest_timer', (int) $_POST['contest_timer_user'] );
 		}
-		if ( isset( $_POST['timer_named'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['timer_named'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			foreach($edits as $edit)
 			update_post_meta( $edit, 'contest_timer_named', sanitize_text_field($_POST['timer_named']) );
 		}
-		if ( isset( $_POST['tm_scoring_dashboard_users'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['tm_scoring_dashboard_users'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$dashboard = add_query_arg( 'scoring', 'dashboard', get_permalink() );
 			if ( empty( $dashboard_users ) ) {
 				$dashboard_users = array(); // reset
@@ -565,7 +565,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				}
 				$contestants[] = $contestant;
 			}
-		} elseif ( isset( $_POST['contestant'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		} elseif ( isset( $_POST['contestant'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			foreach ( $_POST['contestant'] as $contestant ) {
 				if ( ! empty( $contestant ) ) {
 					$contestants[] = sanitize_text_field($contestant);
@@ -588,7 +588,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				delete_post_meta( $post->ID, 'tm_track_role' );
 			}
 		}
-		if ( isset( $_POST['judge'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['judge'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			foreach ( $_POST['judge'] as $index => $judge_id ) {
 				$judge_id = sanitize_text_field($judge_id);
 				if ( ! empty( $judge_id ) ) {
@@ -617,7 +617,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				}
 			}
 		}
-		if ( isset( $_POST['remove_judge'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['remove_judge'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			foreach ( $_POST['remove_judge'] as $judge_index ) {
 				$judge_index = sanitize_text_field($judge_index);
 				$judge_id = $judge[ $judge_index ];
@@ -661,7 +661,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		$is_locked = false;
 		update_post_meta( $post->ID, 'contest_locked', false );
 	}
-	if ( isset( $_POST['resetit'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['resetit'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['resetit'] as $reset ) {
 			if ( $reset == 'scores' ) {
 				foreach ( $judges as $i => $value ) {
@@ -693,9 +693,9 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 	}
 	if ( ! empty( $judges ) && ! empty( $order ) ) {
 		echo '<p><button id="votecheck">Start</button> checking for votes</p>';
-		echo '<div id="score_status"></div><div id="scores">' . wp_kses_post( toast_scoring_update_get( $post->ID ) ) . '</div>';
+		echo '<div id="score_status"></div><div id="scores">' . wp_kses(toast_scoring_update_get( $post->ID ) , dcarr_kses_form()) . '</div>';
 	}
-	if ( isset( $_POST['hide_ballot_links'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['hide_ballot_links'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$nolinks = (int) $_POST['hide_ballot_links'];
 		update_post_meta( $post->ID, 'hide_ballot_links', $nolinks );
 	} else {
@@ -708,7 +708,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 	<p><em>Randomized speaking order has not been set.</em></p>
 	<div><input type="hidden" name="resetit[]" value="order">
 		<button>Set</button></div>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 		<?php
 		$shuffle_link = add_query_arg(
@@ -745,7 +745,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			printf( '<div>#%d %s</div>', intval($index) + 1, esc_html( $next ) );
 		}
 	}
-	if ( isset( $_POST['ballot_no_password'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['ballot_no_password'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$ballot_no_password = (int) $_POST['ballot_no_password'];
 		foreach($edits as $edit) {
 			update_post_meta( $edit, 'ballot_no_password', $ballot_no_password );
@@ -754,7 +754,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		$ballot_no_password = get_post_meta( $post->ID, 'ballot_no_password', true );
 	}
 	if ( ! $is_locked ) {
-		if ( isset( $_POST['importfrom'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['importfrom'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			printf( 'Copying setup from event post #%d', esc_html( $import = (int) $_POST['importfrom'] ) );
 			$users = get_post_meta( $import, 'contest_user' );
 			if ( $users ) {
@@ -796,7 +796,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		$practice_judges  = get_post_meta( $practice_contest, 'tm_scoring_judges', true );
 		$update_practice = false;
 		$checked = checked( ! $nolinks, true, false );
-		echo '<h2>' . esc_html__( 'Voting Links', 'rsvpmaker-for-toastmasters' ) . '</h2><p><input type="checkbox" id="showlinks" value="1" ' . wp_kses_post( $checked ) . ' /> ' . esc_html__( 'Show Links', 'rsvpmaker-for-toastmasters' ) . ' </p><p class="votinglink">' . esc_html__( 'Share these personalized voting links with the judges.', 'rsvpmaker-for-toastmasters' ) . ' </p> ';
+		echo '<h2>' . esc_html__( 'Voting Links', 'rsvpmaker-for-toastmasters' ) . '</h2><p><input type="checkbox" id="showlinks" value="1" ' . wp_kses($checked , dcarr_kses_form()) . ' /> ' . esc_html__( 'Show Links', 'rsvpmaker-for-toastmasters' ) . ' </p><p class="votinglink">' . esc_html__( 'Share these personalized voting links with the judges.', 'rsvpmaker-for-toastmasters' ) . ' </p> ';
 		wpt_contest_emaillinks_post();
 		if ( empty( $_POST['email_link'] ) ) {
 			echo '<p>To send these links by email, see the Email Links tab, below.</p>';
@@ -904,10 +904,10 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 		);
 		$links              .= sprintf( "<p>%s Timer's Report" . '<br /><a target="_blank" href="%s">%s</a></p>', esc_html( 'Practice Contest' ), esc_url( $practice_timer_link ), esc_url( $practice_timer_link ) );
 		$plainlinks .= "Practice Timer's Report\n" . esc_url( $practice_timer_link ) . "\n\n";
-		echo wp_kses_post($links);
+		echo wp_kses($links, dcarr_kses_form());
 		// $email_links .= $links;
 		$email_links .= wpt_contest_emaillinks( $plainlinks, $timer_code, 'timer', $timer_user );
-		echo wp_kses_post($links);
+		echo wp_kses($links, dcarr_kses_form());
 		echo '</div>';
 	}
 	?>
@@ -921,7 +921,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 				<h2>Unlock</h2>
 				<input type="hidden" name="contest_unlock" value="1">
 				<button>Unlock</button>
-				<?php rsvpmaker_nonce(); ?>
+				<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 			</form>
 			<?php
 		}
@@ -983,7 +983,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 <p><input type="checkbox" name="make_order" value="1"> Record this as the official speaking order</p>
 </div>
 <p><button>Submit</button></p>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 			<?php
 		}
@@ -1019,13 +1019,13 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 						$name            = wp4t_get_member_name( $value );
 						$open            = 'Open';
 						$selected_option = sprintf( '<option value="%s">%s</option>', esc_attr($user), esc_html($name) );
-						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /> %s<br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_html($name), esc_attr($index), wp_kses_post($s), esc_attr($index) );
+						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /> %s<br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_html($name), esc_attr($index), wp_kses($s, dcarr_kses_form()), esc_attr($index) );
 					} else {
 						$user = 0;
 						$name = $value;
 						$open = 'Guest';
 						$email = get_post_meta($post->ID,'judge_email'.$index, true);
-						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /><input type="text" name="judge_name[%s]" value="%s" /><br /><input type="text" name="judge_email[%s]" value="%s" /><br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_attr($index), esc_attr($name), esc_attr($index), esc_attr($email), esc_attr($index), wp_kses_post($s), esc_attr($index) );
+						printf( '<p><input type="hidden" name="judge[%s]" value="%s" /><input type="text" name="judge_name[%s]" value="%s" /><br /><input type="text" name="judge_email[%s]" value="%s" /><br /><input type="radio" name="tm_tiebreaker" value="%s" %s />Tiebreaker <input type="checkbox" name="remove_judge[]" value="%s" > Remove as judge</p>', esc_attr($index), esc_attr($user), esc_attr($index), esc_attr($name), esc_attr($index), esc_attr($email), esc_attr($index), wp_kses($s, dcarr_kses_form()), esc_attr($index) );
 					}
 				}
 			}
@@ -1076,7 +1076,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			?>
 	 /> Hide judge ballot links (if they're not being used)</p>
 	<p><button>Update Judge Assignments/Options</button></p>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 			<?php
 		}
@@ -1138,7 +1138,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 			}
 			?>
 	<p><button>Submit</button></p>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 			<?php
 		}//end slaved
@@ -1150,7 +1150,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 	<p>You can do this once the contest begins to disable the reset function or any other changing of settings while the contest is in progress.</p>
 	<input type="hidden" name="contest_locked" value="1">
 	<button>Lock</button>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 <form method="post" action="<?php echo esc_attr($actionlink); ?>">
 	<h2>Reset</h2>
@@ -1159,7 +1159,7 @@ $output .= '<div id="custom_contest"><h1>Custom Contest</h1>' . sprintf(	'<form 
 	<div><input type="checkbox" name="resetit[]" value="order"> Re-Shuffle Speaking Order</div>
 	<div><input type="checkbox" name="resetit[]" value="deleteorder"> Delete Speaking Order</div>
 	<button>Reset</button>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 	</section>
 	</div><!--end of sections--->
@@ -1360,7 +1360,7 @@ function toast_scoring_sheet() {
 				$dashboard_users = array();
 			}
 			if ( empty( $ballot_no_password ) && ( $current_user->ID != $judge_name ) && ! in_array( $current_user->ID, $dashboard_users ) ) {
-				echo wp_kses_post( wpt_mycontests() );
+				echo wp_kses(wpt_mycontests() , dcarr_kses_form());
 				printf( '<p>You must <a href="%s">login</a> to access this judge\'s voting form. %d</p>', esc_url(wp_login_url( sanitize_text_field($_SERVER['REQUEST_URI']) )), intval($post->ID));
 				return;
 			}
@@ -1388,7 +1388,7 @@ function toast_scoring_sheet() {
 	printf( '<p><em>Voting Form for %s</em></p>', esc_html( $judge_name ) );
 	if ( isset( $_POST['signature'] ) && empty( $_POST['signature'] ) ) {
 		echo '<div style="color: red; padding: 20px;">Error: Signature left blank</div>';
-	} elseif ( isset( $_POST['vote'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	} elseif ( isset( $_POST['vote'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$vote = array_map('sanitize_text_field',$_POST['vote']);
 		update_post_meta( $post->ID, 'tm_scoring_vote' . $id, $vote );
 		update_post_meta( $post->ID, 'tm_scoring_signature' . $id, sanitize_text_field($_POST['signature'] . ' - ' . $_POST['signature_date'] ) );
@@ -1524,7 +1524,7 @@ else {
 <div id="readyprompt"></div>
 <input type="hidden" name="judge_id" value="<?php echo esc_attr( $id ); ?>" />
 <button><?php echo esc_html__( 'Vote', 'rsvpmaker-for-toastmasters' ); ?></button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 	<?php
 }//end not demo
@@ -1556,7 +1556,7 @@ function wp4t_dashboard_vote( $contestants, $id, $judge_name, $votinglink, $tieb
 	<p><input type="checkbox" name="dashboardvote" value="1" /> <?php echo esc_html__( 'Record these choices on behalf of', 'rsvpmaker-for-toastmasters' ); ?> <?php echo esc_html( $judge_name ); ?></p>
 	<input type="hidden" name="judge_id" value="<?php echo esc_attr( $id ); ?>" />
 	<button><?php echo esc_html__( 'Vote', 'rsvpmaker-for-toastmasters' ); ?></button>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 	</form>
 	<?php
 	return ob_get_clean();
@@ -1565,7 +1565,7 @@ function wp4t_contest_demo( $atts ) {
 	global $post;
 	$output = '';
 	if ( isset( $atts['result'] ) ) {
-		if ( isset( $_POST['demo_title'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['demo_title'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$demo['post_type']    = 'rsvpmaker';
 			$demo['post_title']   = sanitize_text_field(stripslashes( $_POST['demo_title'] ));
 			$demo['post_content'] = 'This is a contest demo post.
@@ -1651,7 +1651,7 @@ function wp4t_judge_import_form( $action ) {
 			<button>Import</button>%s</form>',
 				esc_url($action),
 				wp_kses($opt, dcarr_kses_form()),
-				wp_kses_post(rsvpmaker_nonce('return'))
+				wp_kses(rsvpmaker_nonce('return'), dcarr_kses_form())
 			);
 		}
 	}
@@ -1833,7 +1833,7 @@ function wpt_mycontests_links( $practice ) {
 }
 function wpt_contest_emaillinks_post() {
 	global $current_user, $post;
-	if ( isset( $_POST['email_link'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['email_link'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['email_link'] as $code => $email ) {
 			if ( ! empty( $email ) ) {
 				$code = sanitize_text_field($code);
@@ -1966,7 +1966,7 @@ $sync_link = add_query_arg('scoring','dashboard',get_permalink($sync_from));
 	<form method="post" action="<?php echo esc_url($actionlink); ?>" >
 	<button>Break Connection</button>
 	<input type="hidden" name="break_connection" value="<?php echo esc_attr($sync_from); ?>">
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 	</form>
 <?php
 }
@@ -1979,7 +1979,7 @@ function toast_ballot_standalone() {
 	$post_content = ( is_object( $post ) && isset( $post->post_content ) ) ? $post->post_content : '';
 	$post_id = ( is_object( $post ) && ! empty( $post->ID ) ) ? (int) $post->ID : 0;
 	$output = '';
-	if ( ! empty( $_POST['contest_scoring_more'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( ! empty( $_POST['contest_scoring_more'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		if ( $post_id ) {
 			update_post_meta($post_id,'contest_data_model',1);
 		}

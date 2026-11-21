@@ -68,7 +68,7 @@ export default function ProjectChooser(props) {
         } else {
             setPath('Path Not Set');
         }
-    }, [props.assignment?.ID]);
+    }, [props.assignment?.ID, choices]);
 
 
 
@@ -169,7 +169,7 @@ export default function ProjectChooser(props) {
 
         <>
 
-        <div><SelectCtrl options={choices['paths']} value={path} label="Path" onChange={(value) => {
+        <div><SelectCtrl options={choices['paths']} value={path} label="Path or Category" onChange={(value) => {
             setPath(value);
             const nextManual = '';
             const nextProject = '';
@@ -180,7 +180,7 @@ export default function ProjectChooser(props) {
             updateSpeech({ manual: nextManual, project: nextProject, display_time: '5 - 7 minutes', maxtime: 7 });
         }} /></div>
 
-        <div><SelectCtrl options={choices['manuals'][path] ? choices['manuals'][path] : [{'value':'','label':'Choose Path first'}]} value={manual} label="Level" onChange={(value) => {
+        <div><SelectCtrl options={choices['manuals'][path] ? choices['manuals'][path] : [{'value':'','label':'Choose Path or Category first'}]} value={manual} label="Level or Series" onChange={(value) => {
             const nextManual = value;
             const nextProject = '';
             setManual(nextManual);

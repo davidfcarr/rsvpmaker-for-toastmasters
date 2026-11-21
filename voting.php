@@ -162,7 +162,7 @@ if(isset($_POST['custom_club_contests']) && rsvpmaker_verify_nonce())
             }
             if($signature_required)
                 printf('<p>%s<br /><input type="text" name="signature" value="%s" placeholder="%s"></p>', esc_html__('Signature required:', 'rsvpmaker-for-toastmasters'), esc_attr($name), esc_attr__('Type your name', 'rsvpmaker-for-toastmasters'));
-            rsvpmaker_nonce();
+            wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
             printf('<input type="hidden" id="key" name="key" value="%s">', esc_attr($key));
             printf('<input type="hidden" id="identifier" name="identifier" value="%s">', esc_attr((string) $identifier));
             echo '<button>' . esc_html__('Vote!', 'rsvpmaker-for-toastmasters') . '</button></form>';
@@ -202,9 +202,9 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
         esc_html__('Check Now', 'rsvpmaker-for-toastmasters'),
         esc_html__('Add votes', 'rsvpmaker-for-toastmasters')
     );
-    printf('<p>%s</p>%s', esc_html__('Logged in as vote counter', 'rsvpmaker-for-toastmasters'), wp_kses_post( $prompt ));
+    printf('<p>%s</p>%s', esc_html__('Logged in as vote counter', 'rsvpmaker-for-toastmasters'), wp_kses($prompt , dcarr_kses_form()));
     $metakey = 'myvote_'.$key.'_'.$identifier;
-    echo '<div id="score_status"></div><div id="scores">' . wp_kses_post( wptm_count_votes( $post->ID ) ) . '</div>';
+    echo '<div id="score_status"></div><div id="scores">' . wp_kses(wptm_count_votes( $post->ID ) , dcarr_kses_form()) . '</div>';
     //show vote counter controls
     $claimed = $current_user->ID;
     if(isset($_POST['candidates']))
@@ -257,7 +257,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
             for($i=0; $i < 5; $i++)
                 echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
             echo '<input type="hidden" name="edit_candidates" value="' . esc_attr((string) $v) . '">';
-            rsvpmaker_nonce();
+            wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
             echo '<button>' . esc_html__('Update', 'rsvpmaker-for-toastmasters') . '</button></form></div>';
             printf('<p>%s<br><input type="text" class="votinglink" status="status_%s" value="%s"></p><div id="status_%s"></div>', esc_html__('Description + link:', 'rsvpmaker-for-toastmasters'), esc_attr((string) $v), esc_attr('Vote for ' . $label . ' ' . $voting_link), esc_attr((string) $v));
             printf('<p>%s<br><input type="text" class="votinglink" status="only_status_%s" value="%s"></p><div id="only_status_%s"></div>', esc_html__('Link only:', 'rsvpmaker-for-toastmasters'), esc_attr((string) $v), esc_attr($voting_link), esc_attr((string) $v));
@@ -303,7 +303,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
         echo '</div>';
         echo '<input type="hidden" name="openvotes" value="Speaker">';
         echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
-        rsvpmaker_nonce();
+        wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
         echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     }
     if(!is_array($open) || !in_array('evaluator',$open)) {
@@ -335,7 +335,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     echo '</div>';
     echo '<input type="hidden" name="openvotes" value="Evaluator">';
     echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
-    rsvpmaker_nonce();
+    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     }//end show evaluators setup
     if(!is_array($open) || !in_array('tabletopicsspeaker',$open)) {
@@ -350,7 +350,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     echo '</div>';
     echo '<input type="hidden" name="openvotes" value="Table Topics Speaker">';
     echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
-    rsvpmaker_nonce();
+    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     }
     $club_contests = get_option('custom_club_contests',[]);
@@ -369,7 +369,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
                 echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
             echo '</div>';
             echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
-            rsvpmaker_nonce();
+            wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
             echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
         }
     }
@@ -383,7 +383,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
     echo '</div>';
     echo '<div><input class="candidates" type="checkbox" name="signature" value="1" > ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
-    rsvpmaker_nonce();
+    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
     echo '<h2>' . esc_html__('Custom', 'rsvpmaker-for-toastmasters') . '</h2><p>' . esc_html__('Label:', 'rsvpmaker-for-toastmasters') . ' <input type="text" name="openvotes" value="' . esc_attr__('Other Procedural Vote', 'rsvpmaker-for-toastmasters') . '"></p><p>' . esc_html__('Choices', 'rsvpmaker-for-toastmasters') . '</p>';
@@ -395,13 +395,13 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
         echo '<div><input class="candidates" type="text" name="candidates[]"></div>';
     echo '</div>';
     echo '<div><input class="candidates" type="checkbox" name="signature" value="1" checked> ' . esc_html__('Require a signature (vote not anonymous)', 'rsvpmaker-for-toastmasters') . '</div>';
-    rsvpmaker_nonce();
+    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     //$club_contests = get_option('custom_club_contests');
     printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
     echo '<h2>' . esc_html__('Custom Club Contests', 'rsvpmaker-for-toastmasters') . '</h2>';
     printf('<div>%s <input type="text" name="custom_club_contests" value="%s"><br><em>%s</em></div>', esc_html__('Enter a list separated by commas', 'rsvpmaker-for-toastmasters'), esc_attr(implode(',', (array) $club_contests)), esc_html__('For example, some clubs do a Word of the Day contest', 'rsvpmaker-for-toastmasters'));
-    rsvpmaker_nonce();
+    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     $open = get_post_meta($post->ID,'openvotes'); // get array
     if(is_array($open)) {
@@ -420,7 +420,7 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
                         $value = (isset($addvote[$contestant])) ? $addvote[$contestant] : 0;
                         printf('<p><input type="number" name="addvote[%s]" value="%d" > %s</p>', esc_attr((string) $contestant), absint($value), esc_html((string) $contestant));
                     }
-                    rsvpmaker_nonce();
+                    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
                     printf('<input type="hidden" name="addvote_contest" value="%s">', esc_attr((string) $v));
                     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
                 }
@@ -429,15 +429,15 @@ if(($admin_view || ($current_user->ID == $vote_counter)) && !isset($_GET['previe
     
     printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
     echo '<h2>' . esc_html__('Switch Vote Counter Role to Another Member', 'rsvpmaker-for-toastmasters') . '</h2>';
-    echo wp_kses_post( wp4t_awe_user_dropdown( 'switch_vote_counter', 0, true, 'Select Member' ) );
-    rsvpmaker_nonce();
+    echo wp_kses(wp4t_awe_user_dropdown( 'switch_vote_counter', 0, true, 'Select Member' ) , dcarr_kses_form());
+    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
     printf('<form method="post" adtion="%s">', esc_url(add_query_arg('voting',1,get_permalink())));
     echo '<h2>' . esc_html__('Clear Data', 'rsvpmaker-for-toastmasters') . '</h2>';
     echo '<p>' . esc_html__('Clear', 'rsvpmaker-for-toastmasters') . ' <input type="checkbox" name="clearvotes" value="1" checked /> ' . esc_html__('Votes', 'rsvpmaker-for-toastmasters') . ' <input type="checkbox" name="clearballots" value="1" checked /> ' . esc_html__('Ballots', 'rsvpmaker-for-toastmasters') . '</p>';
-    rsvpmaker_nonce();
+    wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
     echo '<button>' . esc_html__('Submit', 'rsvpmaker-for-toastmasters') . '</button></form>';
-    echo '<h2>' . esc_html__('Audit', 'rsvpmaker-for-toastmasters') . '</h2>' . wp_kses_post( $audit ) . '<br>' . esc_html($auditsql);
+    echo '<h2>' . esc_html__('Audit', 'rsvpmaker-for-toastmasters') . '</h2>' . wp_kses($audit , dcarr_kses_form()) . '<br>' . esc_html($auditsql);
 } // end vote counter controls
 $open = get_post_meta($post->ID,'openvotes'); // get array
 if(is_array($open)) {
@@ -567,7 +567,7 @@ printf('<h3>%s %s</h3>', esc_html__('Vote counter:', 'rsvpmaker-for-toastmasters
 if(!$claimed || (($vote_counter != $current_user->ID) && current_user_can('manage_options')) ) {
     if(is_user_member_of_blog() || current_user_can('manage_network')) {
         printf('<form method="post" adtion="%s"><input type="hidden" name="claim" value="1">', esc_url(add_query_arg('voting',1,get_permalink())));
-        rsvpmaker_nonce();
+        wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
         echo '<button>' . esc_html__('Make Yourself Vote Counter', 'rsvpmaker-for-toastmasters') . '</button></form>';
         if($claimed) {
             echo '<p><em>' . esc_html__('Website administrator can override', 'rsvpmaker-for-toastmasters') . '</em></p>';

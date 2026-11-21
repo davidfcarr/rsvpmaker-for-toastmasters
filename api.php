@@ -86,7 +86,7 @@ class WPTContest_Send_Link extends WP_REST_Controller {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
 		global $current_user;
 		$email            = sanitize_text_field($_POST['email']);
-		$note             = wpautop( wp_kses_post(stripslashes( $_POST['note'] ) ) );
+		$note             = wpautop( wp_kses(stripslashes( $_POST['note'] ) , dcarr_kses_form()) );
 		$mail['subject']  = sanitize_text_field(stripslashes( $_POST['subject'] ));
 		$code             = sanitize_text_field($_POST['code']);
 		$post_id          = (int) $_POST['post_id'];
@@ -303,7 +303,7 @@ class Editor_Assign extends WP_REST_Controller {
 		);
 	}
 	public function get_items_permissions_check( $request ) {
-		return ( wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) && is_user_logged_in() && current_user_can( 'edit_signups' ) );
+		return ( wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) && is_user_logged_in() && current_user_can( 'edit_signups' ) );
 	}
 	public function handle( $request ) {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
@@ -421,7 +421,7 @@ function wpt_suggest_role($postdata) {
 	$note = '';
 	if(!empty($_POST['suggest_note'])){
 		$note = wpautop(stripslashes($_POST['suggest_note']));
-		$note = wp_kses_post($note);	
+		$note = wp_kses($note, dcarr_kses_form());	
 	}
 	$mail['subject'] = str_replace('[rsvpdate]',$date,str_replace('[wptrole]',$cleanrole,$template['subject']));//$cleanrole,$date);
 	$mail['html'] = wpautop(str_replace('[custom_message]',$note,$template['body']));//$cleanrole,$date);
@@ -479,9 +479,9 @@ class WPTM_Reports extends WP_REST_Controller {
 		$user_id = $request['user_id'];
 		$content = '';
 		if ( $report == 'wp4t_speeches_by_manual' ) {
-			$content = wp_kses_post( wp4t_speeches_by_manual( $user_id ) );
+			$content = wp_kses(wp4t_speeches_by_manual( $user_id ) , dcarr_kses_form());
 		} elseif ( $report == 'traditional_program' ) {
-			$content = wp_kses_post( toastmasters_progress_report( $user_id ) );
+			$content = wp_kses(toastmasters_progress_report( $user_id ) , dcarr_kses_form());
 		} elseif ( $report == 'traditional_advanced' ) {
 			ob_start();
 			if ( $user_id ) {
@@ -489,13 +489,13 @@ class WPTM_Reports extends WP_REST_Controller {
 				toastmasters_advanced_user( $userdata, true );
 			} else {
 				echo 'Select member from the list above';
-				echo wp_kses_post(toastmasters_advanced());
+				echo wp_kses(toastmasters_advanced(), dcarr_kses_form());
 			}
-			$content = wp_kses_post( ob_get_clean() );
+			$content = wp_kses(ob_get_clean() , dcarr_kses_form());
 		} elseif ( $report == 'pathways' ) {
 			ob_start();
 			wp4t_pathways_report( $user_id );
-			$content = wp_kses_post( ob_get_clean() );
+			$content = wp_kses(ob_get_clean() , dcarr_kses_form());
 		}
 		return new WP_REST_Response(
 			array(
@@ -524,7 +524,7 @@ class WPTM_Dues extends WP_REST_Controller {
 	}
 	public function get_items_permissions_check( $request ) {
 		$nonce = sanitize_text_field($_POST['tmn']);
-		return ( wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) && is_user_logged_in() && current_user_can( 'view_reports' ) );
+		return ( wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) && is_user_logged_in() && current_user_can( 'view_reports' ) );
 	}
 	public function handle( $request ) {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
@@ -1625,7 +1625,7 @@ class Editable_Note extends WP_REST_Controller {
 		);
 	}
 	public function get_items_permissions_check( $request ) {
-		return ( wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) && is_user_logged_in() && current_user_can( 'edit_signups' ) );
+		return ( wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) && is_user_logged_in() && current_user_can( 'edit_signups' ) );
 	}
 	public function handle( $request ) {
 	rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
@@ -1673,7 +1673,7 @@ class Editable_Note_Json extends WP_REST_Controller {
 			$editable = $data->editable;
 			if(current_user_can('edit_signups')) {
 				$uid = $data->uid;
-				$note = wp_kses_post($data->note);
+				$note = wp_kses($data->note, dcarr_kses_form());
 				$note = preg_replace('/style=[\'"][^"]+[\'"]/','', $note); //strip inline style
 				$note = preg_replace('/h[0-9][^>]*>/','p>', $note); //no headings
 				update_post_meta($post_id,'agenda_note_'.$uid,$note);
@@ -1872,7 +1872,7 @@ function wpt_get_agendadata($post_id = 0, $render = true) {
 				if ( function_exists( 'wp4t_decode_editable_note_content' ) ) {
 					$content_text = wp4t_decode_editable_note_content( $content_text );
 				}
-				$agendadata['blocksdata'][$index]['attrs']['content'] = wp_kses_post( $content_text );
+				$agendadata['blocksdata'][$index]['attrs']['content'] = wp_kses($content_text , dcarr_kses_form());
 			}
 			$agendadata['blocksdata'][$index]['DnDid'] = 'dnd'.$index;
 			if('wp4toastmasters/agendaedit' == $block['blockName'] && !empty($block['attrs']['uid'])) {
@@ -1884,13 +1884,13 @@ function wpt_get_agendadata($post_id = 0, $render = true) {
 				}
 
 				if ( empty( $editable_meta ) ) {
-					$editable_meta = wp_kses_post( $default_content );
+					$editable_meta = wp_kses($default_content , dcarr_kses_form());
 				}
 				if ( function_exists( 'wp4t_decode_editable_note_content' ) ) {
 					$editable_meta = wp4t_decode_editable_note_content( $editable_meta );
 				}
 
-				$agendadata['blocksdata'][$index]['attrs']['defaultContent'] = wp_kses_post( $default_content );
+				$agendadata['blocksdata'][$index]['attrs']['defaultContent'] = wp_kses($default_content , dcarr_kses_form());
 				$agendadata['blocksdata'][$index]['edithtml'] = $editable_meta;
 			}
 			elseif(isset($block['attrs']) && isset($block['attrs']['role']))
@@ -2261,7 +2261,7 @@ class WP4T_Mobile_Agenda extends WP_REST_Controller {
 						continue;
 					}
 					if(strpos($field,'intro') !== false) {
-						$v = wp_kses_post(wpautop($data->$field));
+						$v = wp_kses(wpautop($data->$field), dcarr_kses_form());
 						$v = preg_replace('/style=".+"/','', $v); //strip inline style
 					}
 					else {
@@ -2950,7 +2950,7 @@ class WptJsonAssignmentPost extends WP_REST_Controller {
 		$role = isset($data->role) ? $data->role : null;
 		$start = isset($data->start) ? $data->start : null;
 		$count = isset($data->count) ? $data->count : null;
-		if (!$post_id || !$user_id || !$role) {
+		if (!$post_id || !$role) {
 			return new WP_REST_Response(['error' => 'Missing required fields'], 400);
 		}
 		$wasopen = !empty($data->wasopen);

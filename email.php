@@ -458,7 +458,7 @@ function wp4t_reminder_log_admin_screen() {
 		if ( ! empty( $meeting->date ) ) {
 			echo '<p><strong>' . esc_html__( 'Date:', 'rsvpmaker-for-toastmasters' ) . '</strong> ' . esc_html( $meeting->date ) . '</p>';
 		}
-		echo wp_kses_post( wp4t_reminder_log_report( $meeting_id ) );
+		echo wp_kses(wp4t_reminder_log_report( $meeting_id ) , dcarr_kses_form());
 	}
 	echo '</div>';
 }
@@ -665,8 +665,8 @@ function wp4t_tm_recommend_send( $name, $value, $permalink, $count, $post_id, $e
 			$permalink
 		);
 		$msg .= sprintf( "\n\n" . esc_html__( '<p>Click here to <a href="%s">ACCEPT</a> (no password required if you act before someone else takes this role)</p>', 'rsvpmaker-for-toastmasters' ), $url );
-	if ( ! empty( $_POST['editor_suggest_note'][ $name ] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
-		$msg .= "\n\n<p><b>" . esc_html__( 'Note from', 'rsvpmaker-for-toastmasters' ) . ' ' . $user->first_name . ' ' . $user->last_name . ': </b>' . wp_kses_post(stripslashes( $_POST['editor_suggest_note'][ $name ]) ) . '</p>';
+	if ( ! empty( $_POST['editor_suggest_note'][ $name ] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
+		$msg .= "\n\n<p><b>" . esc_html__( 'Note from', 'rsvpmaker-for-toastmasters' ) . ' ' . $user->first_name . ' ' . $user->last_name . ': </b>' . wp_kses(stripslashes( $_POST['editor_suggest_note'][ $name ]) , dcarr_kses_form()) . '</p>';
 	}
 		$mail['html']     = $msg;
 		$mail['to']       = $email;
@@ -777,7 +777,7 @@ echo '</head>
 	$output = rsvpmail_filter_style( rsvpmailer_default_block_template_wrapper($output) );
 	$output = "<div id=\"agenda-email\">\n".$output."\n</div>\n";
 	$shortmessage = ('rsvpmaker' == $post->post_type) ? 'Sign up at '.get_permalink() : '';
-	if ( isset($_POST) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset($_POST) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 	$request_vars = $_POST;
 	}
 	if(!empty($request_vars)) {
@@ -806,7 +806,7 @@ echo '</head>
 			echo 'no match for $send';
 		}
 		if ( isset( $request_vars['note'] ) && $request_vars['note']) {
-			$output = '<div id="message">' . wp_kses_post(stripslashes( $request_vars['note'] )) . "</div>\n<p>Sent by: " . $current_user->display_name . ' <a href="mailto:' . $current_user->user_email . '">' . $current_user->user_email . "</a>\n" . $output;
+			$output = '<div id="message">' . wp_kses(stripslashes( $request_vars['note'] ), dcarr_kses_form()) . "</div>\n<p>Sent by: " . $current_user->display_name . ' <a href="mailto:' . $current_user->user_email . '">' . $current_user->user_email . "</a>\n" . $output;
 		}
 		$mail['html']     = $header . $output . '</body></html>';
 		$mail['from']     = $current_user->user_email;

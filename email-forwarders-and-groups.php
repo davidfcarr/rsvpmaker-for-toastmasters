@@ -22,7 +22,7 @@ function wpt_email_handler_page () {
         echo '<div class="notice notice-warning"><p>' . esc_html__('Forwarder processing is running in Toastmasters fallback mode because this site\'s RSVPMaker version does not yet include the shared core forwarder module.', 'rsvpmaker-for-toastmasters') . '</p></div>';
     }
     $status = wp4t_rsvpmaker_relay_bot_check();
-    printf('<div style="float: right; width: 250px; margin-left: 25px; margin-right: 25px; padding: 5px; border: thin solid gray"><h3>%s</h3>%s</div>', esc_html__('Service Status', 'rsvpmaker-for-toastmasters'), wp_kses_post($status));
+    printf('<div style="float: right; width: 250px; margin-left: 25px; margin-right: 25px; padding: 5px; border: thin solid gray"><h3>%s</h3>%s</div>', esc_html__('Service Status', 'rsvpmaker-for-toastmasters'), wp_kses($status, dcarr_kses_form()));
     $slug_ids = wp4t_get_officer_slug_ids();
     $forwarder_info = '';
     if(!empty($slug_ids)) {
@@ -41,7 +41,7 @@ function wpt_email_handler_page () {
             printf('<p>Set your officers list on the <a href="%s">Toastmasters settings page</a> to enable forwarding by officer title/abbreviation.</p>', esc_url(admin_url('options-general.php?page=wp4toastmasters_settings')));
         }
         else {
-            echo wp_kses_post($forwarder_info);
+            echo wp_kses($forwarder_info, dcarr_kses_form());
             printf('<p>See the <a href="%s">Toastmasters settings page</a> to edit this list.</p>', esc_url(admin_url('options-general.php?page=wp4toastmasters_settings')));
         }
         printf('<p>You can configure <a href="%s">custom forwarding addresses</a> for other club purposes.</p>', esc_url(admin_url('admin.php?page=wpt_email_handler_forwarders')));
@@ -52,7 +52,7 @@ function wpt_email_handler_page () {
         printf('<p>Status: member list %s officer list %s</p>', esc_html($member_status), esc_html($officer_status));
         echo '<h2>' . esc_html__('Using your own domain', 'rsvpmaker-for-toastmasters') . '</h2>';
         if(wpt_is_own_domain()) {
-            echo '<p>' . wp_kses_post(__('If this site is <strong>not</strong> hosted as part of the Toastmost service, the site administrator must configure a default email forwarder to send messages not associated with any other mailbox to an account the server is configured to check. Contact david@toastmost.org for assistance as this feature is not completely documented yet.', 'rsvpmaker-for-toastmasters')) . '</p>';
+            echo '<p>' . wp_kses(__('If this site is <strong>not</strong> hosted as part of the Toastmost service, the site administrator must configure a default email forwarder to send messages not associated with any other mailbox to an account the server is configured to check. Contact david@toastmost.org for assistance as this feature is not completely documented yet.', 'rsvpmaker-for-toastmasters'), dcarr_kses_form()) . '</p>';
         }
         else {
             echo '<p>' . esc_html__('If you register your own domain to use with this website, you can use email addresses such as members@clubawesome.org (without the prefix).', 'rsvpmaker-for-toastmasters') . '</p>';
@@ -74,7 +74,7 @@ function wpt_email_handler_page () {
         else {
             echo '<p><strong>' . esc_html__('Member email list currently not active on this site.', 'rsvpmaker-for-toastmasters') . '</strong></p>';
         }
-        echo wp_kses_post($forwarder_info);
+        echo wp_kses($forwarder_info, dcarr_kses_form());
     }
 }
 
@@ -325,7 +325,7 @@ function wpt_email_handler_automation($qpost, $to, $from, $toaddress, $fromname,
             }
         }
     }
-    echo wp_kses_post($output);
+    echo wp_kses($output, dcarr_kses_form());
     do_action('wpt_email_handler_automation_debug',$output);
 }
 
@@ -500,7 +500,7 @@ if(isset($post->post_title)) {
     else {
         echo '<div style="background-color:#fff; padding: 10px;">';
         printf('<h2>%s</h2>', esc_html($post->post_title));
-        echo (empty($post->post_content)) ? '<p>' . esc_html__('(no content)', 'rsvpmaker-for-toastmasters') . '</p>' : wp_kses_post($post->post_content);    
+        echo (empty($post->post_content)) ? '<p>' . esc_html__('(no content)', 'rsvpmaker-for-toastmasters') . '</p>' : wp_kses($post->post_content, dcarr_kses_form());    
         echo '</div>';
         $leads = get_post_meta($post->ID,'club_leads');
         if($leads) {
@@ -586,7 +586,7 @@ function wpt_email_handler_mailing_lists_wizard_next_steps() {
     if(empty($clubemails[$blog_id]))
         $output .= sprintf('<li><a href="%s">Turn on</a> email discussion lists for members and/or officers.</li>', esc_url('https://'.$server_name.'/wp-admin/admin.php?page=wpt_email_handler_club_email_list'));
     if($output)
-        echo '<ul>' . wp_kses_post($output) . '</ul>';
+        echo '<ul>' . wp_kses($output, dcarr_kses_form()) . '</ul>';
     if(is_multisite())
         restore_current_blog();
 }
@@ -803,7 +803,7 @@ function wpt_email_handler_forwarders() {
     $base_domain = wpt_get_site_domain(1);
     $site_domain = wpt_get_site_domain($blog_id);
     $forwarder_sync_enabled = wpt_forwarder_sync_manifest_enabled();
-    if(!empty($_POST['slug']) && !wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) )
+    if(!empty($_POST['slug']) && !wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) )
         die('security error');
     $wpt_email_handler_custom_forwarders = get_option('custom_forwarders');
     if(empty($wpt_email_handler_custom_forwarders))
@@ -909,7 +909,7 @@ function wpt_email_handler_forwarders() {
             }
         }
         $message = sprintf('<p>Test %s</p>', esc_html(var_export($testrecipients,true)));
-        echo wp_kses_post($message);
+        echo wp_kses($message, dcarr_kses_form());
         $filtered = rsvpmaker_recipients_no_problems($testrecipients);
         printf('<p>Filtered %s</p>', esc_html(var_export($filtered,true)));
     }
@@ -960,7 +960,7 @@ if(rsvpmaker_postmark_is_active()) {
     $blacklist_text = (is_array($blacklist)) ? implode(',',$blacklist) : '';
     printf('<h3>%s</h3><p>%s<br><textarea name="rsvpmail_blacklist" cols="120">%s</textarea></p>', esc_html__('Blacklist (blocked senders)', 'rsvpmaker-for-toastmasters'), esc_html__('You can prevent messages from being delivered from spammers or other unwanted senders by adding them to this list.', 'rsvpmaker-for-toastmasters'), esc_textarea($blacklist_text));
 }
-rsvpmaker_nonce();
+wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 submit_button();
 echo '</form>';
 
@@ -1324,7 +1324,7 @@ function wpt_member_email_check() {
     if(!empty($suppressions))
         do_action('rsvpmaker_postmark_suppressions',$suppressions);
     if(empty($_POST))
-        echo wp_kses_post($output);
+        echo wp_kses($output, dcarr_kses_form());
 }
 
 function wpt_email_forwarder_recipients($forwarder, $depth = 0, &$seen = []) {

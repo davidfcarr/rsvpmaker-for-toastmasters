@@ -11,7 +11,7 @@ function wp4t_todolist_short () {
 }
 function wp4t_todolist_screen() {
     $blog_id = (is_multisite()) ? get_current_blog_id() : 1;
-    echo wp_kses_post( wp4t_todolist($blog_id) );
+    echo wp_kses(wp4t_todolist($blog_id) , dcarr_kses_form());
     if(isset($_GET['weekly_reminder'])) {
         wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'wp4t_todolist_cron', array($blog_id, true) );
     }

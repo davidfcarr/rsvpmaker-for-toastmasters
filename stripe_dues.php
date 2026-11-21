@@ -14,9 +14,9 @@ function wpt_dues_report () {
 	$members = wp4t_get_club_members ();
 	foreach($members as $member) {
 		$member = get_userdata($member->ID);
-		echo wp_kses_post( '<pre>' . print_r($member, true) . '</pre>' );
+		echo wp_kses('<pre>' . print_r($member, true) . '</pre>' , dcarr_kses_form());
 		echo '<br />';
 		$log = rsvpmaker_stripe_log_by_email ($member->user_email);
-		echo wp_kses_post( $log );
+		echo wp_kses($log , dcarr_kses_form());
 	}
 }

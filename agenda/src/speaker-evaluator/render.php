@@ -31,9 +31,9 @@ $table_style = ($notime || is_agenda_context()) ? '' : 'margin-left: -150px;';
 <table class="speaker-evaluator-table" style="<?php echo esc_attr($table_style); ?>">
 <?php
 if(5 == $columns)
-	echo wp_kses_post('<tr style="background-color: #F0F0F0"><th class="speakernumber" style="width: 1em;">#</th><th class="speaker-column" style="width: 150px; font-weight: bold;">Speaker</th><th class="path-column" style="width: 150px; font-weight: bold;">Path</th><th class="project-column" style="width: 150px; font-weight: bold;">Project</th><th class="title-column" style="width: 150px; font-weight: bold;">Title</th><th class="evaluator-column" style="width: 150px; font-weight: bold;">Evaluator</th></tr>');
+	echo wp_kses('<tr style="background-color: #F0F0F0"><th class="speakernumber" style="width: 1em;">#</th><th class="speaker-column" style="width: 150px; font-weight: bold;">Speaker</th><th class="path-column" style="width: 150px; font-weight: bold;">Path</th><th class="project-column" style="width: 150px; font-weight: bold;">Project</th><th class="title-column" style="width: 150px; font-weight: bold;">Title</th><th class="evaluator-column" style="width: 150px; font-weight: bold;">Evaluator</th></tr>', dcarr_kses_form());
 else
-	echo wp_kses_post('<tr style="background-color: #F0F0F0"><th class="speakernumber" style="width: 1em;">#</th><th class="speaker-column-plus" style="width: 350px; font-weight: bold;">Speaker</th><th class="evaluator-column" style="width: 150px; font-weight: bold;">Evaluator</th></tr>');
+	echo wp_kses('<tr style="background-color: #F0F0F0"><th class="speakernumber" style="width: 1em;">#</th><th class="speaker-column-plus" style="width: 350px; font-weight: bold;">Speaker</th><th class="evaluator-column" style="width: 150px; font-weight: bold;">Evaluator</th></tr>', dcarr_kses_form());
 foreach($speaker_assignments as $index => $sa) {
 	$ea = isset($evaluator_assignments[$index]) ? $evaluator_assignments[$index] : array();
 	// Some rows are partial (for example backups) and can omit keys like manual/title.
@@ -50,7 +50,7 @@ foreach($speaker_assignments as $index => $sa) {
 		}
 		else
 			$project = '';
-		printf('<tr><td class="speakernumber">%d</td><td class="speaker-column" style="width: 150px;">%s</td><td class="path-column" style="width: 150px;">%s</td><td class="project-column" style="width: 150px;">%s</td><td class="title-column" style="width: 150px;"><em>%s</em></td><td class="evaluator-column" style="width: 150px;">%s</td></tr>', intval($index)+1, esc_html($sa_name), esc_html($sa_manual), wp_kses_post($project), esc_html($sa_title), esc_html($ea_name));
+		printf('<tr><td class="speakernumber">%d</td><td class="speaker-column" style="width: 150px;">%s</td><td class="path-column" style="width: 150px;">%s</td><td class="project-column" style="width: 150px;">%s</td><td class="title-column" style="width: 150px;"><em>%s</em></td><td class="evaluator-column" style="width: 150px;">%s</td></tr>', intval($index)+1, esc_html($sa_name), esc_html($sa_manual), wp_kses($project, dcarr_kses_form()), esc_html($sa_title), esc_html($ea_name));
 	}
 	else {
 		$sa_text = '<strong>'.esc_html($sa_name).'</strong>';
@@ -66,7 +66,7 @@ foreach($speaker_assignments as $index => $sa) {
 		{
 			$sa_text .= '<br /><a target="_blank" href="'.esc_url(add_query_arg('evalme',$sa['ID'],get_permalink($post->ID))).'">Evaluation Form</a>';
 		}
-		printf('<tr><td>%d</td><td>%s</td><td><strong>%s</strong></td></tr>', intval($index)+1, wp_kses_post($sa_text), esc_html($ea_name));	
+		printf('<tr><td>%d</td><td>%s</td><td><strong>%s</strong></td></tr>', intval($index)+1, wp_kses($sa_text, dcarr_kses_form()), esc_html($ea_name));	
 	}
 }
 ?>

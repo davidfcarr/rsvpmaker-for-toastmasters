@@ -293,9 +293,7 @@ export default function Agenda(props) {
                 {Array.isArray(data.blocksdata) && data.blocksdata.map((block, blockindex) => {
                     datestring = date.toLocaleTimeString('en-US', { hour: "2-digit", minute: "2-digit", hour12: true });
 
-                    const forceClientRender = ['wp4toastmasters/absences', 'wp4toastmasters/hybrid'].includes(block.blockName);
-
-                    if(block.rendered && block.rendered.length > 0 && !forceClientRender) {
+                    if(block.rendered && block.rendered.length > 0) {
                         return <SanitizedHTML innerHTML={block.rendered} />
                     }
 

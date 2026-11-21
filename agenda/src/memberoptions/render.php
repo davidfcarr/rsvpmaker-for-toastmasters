@@ -84,7 +84,7 @@ if($future_meetings) {
 
 	printf('<li class=" wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content" href="%s"><span class="wp-block-navigation-item__label">Dashboard</span></a></li>',esc_url(admin_url()));
 
-	echo wp_kses_post($future_meetings);
+	echo wp_kses($future_meetings, dcarr_kses_form());
 
 }
 

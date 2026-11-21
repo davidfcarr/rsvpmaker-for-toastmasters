@@ -70,12 +70,12 @@ function toastmasters_reports_menu() {
 }
 
 function toastmost_more () {
-	if(isset($_POST['choices']) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if(isset($_POST['choices']) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		update_user_meta(get_current_user_id(),'wp4t_menu_choices',$_POST['choices']);
 	}
 	echo '<h1>' . esc_html__( 'More Menu Items', 'rsvpmaker-for-toastmasters' ) . '</h1>';
 	printf('<form method="post" action="%s">', esc_url( admin_url('admin.php?page=toastmost_more') ) );
-	rsvpmaker_nonce();
+	wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 	echo '<p>' . esc_html__( 'Check off any of the following menu items to add them to the Toastmasters menu. Uncheck to remove.', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	$choices = array(
 		'wpt_member_signups_suggestions_screen' => esc_html__('Member Signups and Suggestions','rsvpmaker-for-toastmasters'),
@@ -516,7 +516,7 @@ update_option('toastmasters_custom_roles_properties', $toastmasters_custom_roles
 }
 
 printf('<h2>%s</h2><form method="post" action="%s">', esc_html__('Custom Roles', 'rsvpmaker-for-toastmasters'), esc_url( admin_url('admin.php?page=wpt_role_descriptions') ));
-rsvpmaker_nonce();
+wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 $custom_roles = get_option( 'toastmasters_custom_roles', array() );
 
 $toast_role_properties = get_option( 'toastmasters_custom_roles_properties', array('Speaker'=>array('time'=>7,'titlePrompt' => false),'Evaluator'=>array('time'=>3,'titlePrompt' => false)) );
@@ -604,7 +604,7 @@ function toastmasters_admin_screen() {
 			printf( '<p><a href="%s">Create / Update Events based on %s</a></p>', esc_url( admin_url( 'edit.php?post_type=rsvpmaker&page=rsvpmaker_template_list&t=' . $template->ID ) ), esc_html( $template->post_title ) );
 		}
 	}
-	echo wp_kses_post( $meetingslist );
+	echo wp_kses($meetingslist , dcarr_kses_form());
 	echo '</div>'; // end float right section
 	echo '<h2>Tools</h2>';
 	$tip['toastmasters_reconcile']    = 'Update records for speech and role signups';
@@ -657,7 +657,7 @@ function wp4t_tm_select_member( $page, $field ) {
 	printf( '<form method="get" action="%s" id="wp4t_tm_select_member"><input type="hidden" id="tm_page" name="page" value="%s" />', esc_url( admin_url( 'admin.php' ) ), esc_attr( $page ) );
 	echo wp_kses(wp4t_awe_user_dropdown( $field, $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 	echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
-	rsvpmaker_nonce();
+	wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 	echo '</form>';
 	return $user_id;
 }
@@ -667,7 +667,7 @@ function wp4t_add_member_speech(  ) {
 		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="wp4t_add_member_speech">';
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		echo '</form>';
 		if(!$user_id)
 			return;
@@ -730,7 +730,7 @@ function wp4t_add_member_speech(  ) {
 		echo wp_kses_post( str_replace( '[]', '_meta', wp4t_speaker_details( '', 0, array() ) ) );
 		printf( '<div>%s: <input name="project_month" id="project_month_add" size="4" value="%s" /> %s: <input name="project_day" id="project_day_add" size="4" value="%s" /> %s: <input name="project_year" id="project_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'm' ) ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'd' ) ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'Y' ) ) );
 		submit_button( esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) );
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		echo '</form></div><div id="add_speech_status"></div>';
 		global $toast_roles;
 		global $competent_leader;
@@ -746,10 +746,10 @@ function wp4t_add_member_speech(  ) {
 			$role_list .= '<option value="' . esc_attr( $code ) . '">' . esc_html( $role ) . '</option>';
 		}
 		printf( '<div id="add_role_div"><h2>%s</h2><form id="add_role_form" method="post" action="%s"><input type="hidden" name="toastmaster" id="toastmaster" value="%d" /><input type="hidden" name="add_speech" value="1" />', esc_html__( 'Add Role' ), esc_url( admin_url( 'admin.php?page=wp4t_add_member_speech' ) ), intval($user_id) );
-		printf( '<p><select name="_role_meta" id="_role_meta">%s</select></p>', wp_kses_post($role_list) );
+		printf( '<p><select name="_role_meta" id="_role_meta">%s</select></p>', wp_kses($role_list, dcarr_kses_form()) );
 		printf( '<div>%s: <input name="project_month" id="role_month_add" size="4" value="%s" /> %s: <input name="project_day" id="role_day_add" size="4" value="%s" /> %s: <input name="role_year" id="role_year_add" size="8" value="%s" /></div>', esc_html__( 'Month', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'm' ) ), esc_html__( 'Day', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'd' ) ), esc_html__( 'Year', 'rsvpmaker-for-toastmasters' ), esc_html( rsvpmaker_date( 'Y' ) ) );
 		submit_button( esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) );
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		echo '</form></div><div id="add_role_status"></div>';
 	}
 }
@@ -759,7 +759,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="edit">';
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		echo '</form>';
 		?>
 </section>
@@ -769,7 +769,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="edit_stats">';
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		echo '</form>';
 		return;
 	}
@@ -795,7 +795,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 			echo '</p>';
 		}
 		echo '<h2>' . esc_html__( 'Edit Details', 'rsvpmaker-for-toastmasters' ) . ': ' . esc_html($userdata->first_name . ' ' . $userdata->last_name) . '</h2>';
-		echo wp_kses_post($tmstats['editdetail']);
+		echo wp_kses($tmstats['editdetail'], dcarr_kses_form());
 		?>
 </section>
 <section class="rsvpmaker"  id="edit_stats_count">
@@ -804,7 +804,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 			wp4t_tm_select_member( 'wp4t_tm_member_edit', 'toastmaster' );
 		}
 		$hook = wp4t_tm_admin_page_top( esc_html__( 'Edit Overview Stats', 'rsvpmaker-for-toastmasters' ) . ': ' . $userdata->first_name . ' ' . $userdata->last_name );
-		if ( isset( $_POST['stat'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['stat'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$stats = $tmstats['pure_count'];
 			if ( ! empty( $_POST['education_awards'] ) ) {
 				update_user_meta( $id, 'education_awards', sanitize_text_field($_POST['education_awards']) );
@@ -886,10 +886,10 @@ function wp4t_tm_member_edit( $id = 0 ) {
 		echo '</table>';
 		foreach ( $projects as $key => $project ) {
 			$s = checked( ! empty( $stats[ $key ] ), true, false );
-			printf( '<p><input type="checkbox" name="stat[%s]" value="1" %s> %s</p>', esc_attr( $key ), wp_kses_post( $s ), esc_html( $project ) );
+			printf( '<p><input type="checkbox" name="stat[%s]" value="1" %s> %s</p>', esc_attr( $key ), wp_kses($s , dcarr_kses_form()), esc_html( $project ) );
 		}
 		submit_button( 'Save Changes', 'primary', 'edit_stats' );
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		printf( '<input type="hidden" name="edit" id="edit" value="%d"></form>', absint($id) );
 	}// edit member
 	elseif ( isset( $_REQUEST['edit_all'] ) ) {
@@ -900,7 +900,7 @@ function wp4t_tm_member_edit( $id = 0 ) {
 			$listing[ $ud->last_name . $ud->first_name ] = '<h2>' . esc_html( $ud->first_name ) . ' ' . esc_html( $ud->last_name ) . "</h2>\n" . $tmstats['editdetail'];
 		}
 		ksort( $listing );
-		echo wp_kses_post( implode( "\n", $listing ) );
+		echo wp_kses(implode( "\n", $listing ) , dcarr_kses_form());
 	} else {
 		printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'admin.php?page=toastmasters_reports&edit_all#edit' ) ), esc_html__( 'Show editable data for all members', 'rsvpmaker-for-toastmasters' ) );
 	}
@@ -1048,7 +1048,7 @@ function toastmasters_reconcile() {
 		printf('<p><a href="%s">Create Minutes</a></p>', esc_url( admin_url("?draft=tmminutes&minutes_from_history=" . intval($event_id)) ));
 	}
 	echo '<style>.wp4t_agenda_note{display: none;}</style>';
-	if ( ! empty( $_POST['post_id'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( ! empty( $_POST['post_id'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$post_id = (int) $_POST['post_id'];
 		update_post_meta( $post_id, '_reconciled', rsvpmaker_date( 'F j, Y' ) );
 		do_action('toastmasters_update_history',$_POST);
@@ -1074,19 +1074,19 @@ function toastmasters_reconcile() {
 		$yearnow  = (int) date( 'Y' );
 		for ( $i = $yearback; $i <= $yearnow; $i++ ) {
 			$s = selected( $i == $year, true, false );
-			printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses_post( $s ), intval( $i ) );
+			printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses($s , dcarr_kses_form()), intval( $i ) );
 		}
 		echo '<select> ';
 		echo 'Month <select name="month">';
 		for ( $i = 1; $i < 13; $i++ ) {
 			$s = selected( $i == $month, true, false );
-			printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses_post( $s ), intval( $i ) );
+			printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses($s , dcarr_kses_form()), intval( $i ) );
 		}
 		echo '<select> ';
 		echo 'Day <select name="day">';
 		for ( $i = 1; $i < 32; $i++ ) {
 			$s = selected( $i == $day, true, false );
-			printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses_post( $s ), intval( $i ) );
+			printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses($s , dcarr_kses_form()), intval( $i ) );
 		}
 		echo '<select></p>';
 	} else {
@@ -1124,7 +1124,7 @@ function toastmasters_reconcile() {
 			<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 </select>
 <br /><button><?php esc_html_e( 'Get', 'rsvpmaker-for-toastmasters' ); ?></button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 			<?php
 			if ( isset( $_REQUEST['post_id'] ) ) {
@@ -1175,7 +1175,7 @@ function toastmasters_reconcile() {
 					}
 					wp4t_record_history_to_table($user_id, $role, $r_post->datetime, $r_post->ID, 'toastmasters_reconcile', $manual,$project_key,$title,'', $_SERVER['SERVER_NAME'],$count);
 					if(!empty($speech_confirm))
-					echo '<div class="notice notice-success">' . wp_kses_post($speech_confirm) . '</div>';
+					echo '<div class="notice notice-success">' . wp_kses($speech_confirm, dcarr_kses_form()) . '</div>';
 				}
 			}
 		}
@@ -1204,7 +1204,7 @@ function toastmasters_reconcile() {
 			$was = sprintf('<input type="hidden" name="history_role_was[%d]" value="%d">', $record->id, $record->user_id);
 			if(empty($allroles[$meta_index]))
 				$allroles[$meta_index] = '';
-			$allroles[$meta_index] .= sprintf('<p><strong>%s</strong><br>%s %s</p>', esc_html( $record->role ), wp_kses( $dropdown, dcarr_kses_form() ), wp_kses_post( $was ));
+			$allroles[$meta_index] .= sprintf('<p><strong>%s</strong><br>%s %s</p>', esc_html( $record->role ), wp_kses( $dropdown, dcarr_kses_form() ), wp_kses($was , dcarr_kses_form()));
 			if(!empty($record->speech_id)) {
 				$allroles[$meta_index] .= wp4t_new_speaker_details_history($record->history_id, $record->manual, $record->project_key, $record->project, $record->title );
 			}
@@ -1274,7 +1274,7 @@ function toastmasters_reconcile() {
 			echo '<br />';
 		}
 		$count++;
-		printf( '%s %s %s', wp_kses_post( $att ), esc_html( $user->first_name ), esc_html( $user->last_name ) );
+		printf( '%s %s %s', wp_kses($att , dcarr_kses_form()), esc_html( $user->first_name ), esc_html( $user->last_name ) );
 	}
 	if ( ! empty( $role_holder ) ) {
 		$marked_out = '<p>Held a role: ';
@@ -1289,7 +1289,7 @@ function toastmasters_reconcile() {
 			}
 			$count++;
 		}
-		echo wp_kses_post( $marked_out . '</p>' );
+		echo wp_kses($marked_out . '</p>' , dcarr_kses_form());
 	}
 	if ( ! empty( $attended ) ) {
 		$marked_out = '<p>No role but marked present: ';
@@ -1301,13 +1301,13 @@ function toastmasters_reconcile() {
 			$marked_out .= esc_html(wp4t_get_member_name($user_id));
 			$count++;
 		}
-		echo wp_kses_post( $marked_out . '</p>' );
+		echo wp_kses($marked_out . '</p>' , dcarr_kses_form());
 	}
 	submit_button( 'Save Changes', 'primary', 'edit_roles' );
 	if ( isset( $_REQUEST['history'] ) ) {
 		$post->ID = 0;
 	}
-	rsvpmaker_nonce();
+	wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 	printf('<input type="hidden" name="post_id" value="%d"></form>', absint( $r_post->ID ) );
 	if ( ! empty( $email ) ) {
 		$email_list = implode( ', ', $email );
@@ -1553,19 +1553,19 @@ function toastmasters_meeting_minutes() {
 		$yearnow  = (int) date( 'Y' );
 		for ( $i = $yearback; $i <= $yearnow; $i++ ) {
 				$s = selected( $i == $year, true, false );
-				printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses_post( $s ), intval( $i ) );
+				printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses($s , dcarr_kses_form()), intval( $i ) );
 		}
 		echo '<select> ';
 		echo 'Month <select name="month">';
 		for ( $i = 1; $i < 13; $i++ ) {
 				$s = selected( $i == $month, true, false );
-				printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses_post( $s ), intval( $i ) );
+				printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses($s , dcarr_kses_form()), intval( $i ) );
 		}
 		echo '<select> ';
 		echo 'Day <select name="day">';
 		for ( $i = 1; $i < 32; $i++ ) {
 				$s = selected( $i == $day, true, false );
-				printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses_post( $s ), intval( $i ) );
+				printf( '<option value="%d" %s>%d</option>', intval( $i ), wp_kses($s , dcarr_kses_form()), intval( $i ) );
 		}
 		echo '<select></p>';
 	} else {
@@ -1616,7 +1616,7 @@ if ( isset( $_REQUEST['post_id'] ) ) {
 		<?php echo wp_kses( $options, dcarr_kses_form() ); ?>
 	</select>
 	<button><?php esc_html_e( 'Get', 'rsvpmaker-for-toastmasters' ); ?></button>
-	<?php rsvpmaker_nonce(); ?>
+	<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 	</form>
 	
 		<?php	
@@ -1633,7 +1633,7 @@ if ( isset( $_REQUEST['post_id'] ) ) {
 			printf('<p><a href="%s">%s</a></p>', esc_url( admin_url( '?draft=tmminutes&minutes_from_history=' . absint( $r_post->ID ) ) ), esc_html( sprintf( 'Create minutes document for %s', $r_post->date ) ) );
 		}
 	}
-	echo wp_kses_post( $minutes_content );
+	echo wp_kses($minutes_content , dcarr_kses_form());
 if(empty($_GET['rsvp_print']))
 	printf('<p><a href="%s">Make Corrections</a></p>', esc_url( admin_url('admin.php?page=toastmasters_reconcile&post_id=' . absint($r_post->ID) . '&' . rsvpmaker_nonce('query')) ));
 }
@@ -1667,7 +1667,7 @@ function toastmasters_attendance_report() {
 	if ( is_admin() ) {
 		if ( isset( $_GET['member'] ) ) {
 			$user_id = (int) $_GET['member'];
-			echo wp_kses_post( wp4t_awesome_get_attendance_detail( $user_id ) );
+			echo wp_kses(wp4t_awesome_get_attendance_detail( $user_id ) , dcarr_kses_form());
 		}
 		if ( isset( $_REQUEST['start_month'] ) && $_REQUEST['start_month'] ) {
 			$year     = (int) $_REQUEST['start_year'];
@@ -1693,7 +1693,7 @@ function toastmasters_attendance_report() {
 		<?php esc_html_e( 'Start Month', 'rsvpmaker-for-toastmasters' ); ?>: <input name="start_month" size="6" value="<?php echo esc_attr($month); ?>">
 		<?php esc_html_e( 'Start Year', 'rsvpmaker-for-toastmasters' ); ?>: <input name="start_year"  size="6" value="<?php echo esc_attr($year); ?>">
 <button><?php esc_html_e( 'Set', 'rsvpmaker-for-toastmasters' ); ?></button> <?php echo esc_html( $startmsg ); ?>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 		<?php
 	}
@@ -1846,7 +1846,7 @@ function toastmasters_cc() {
 		echo ' ';
 		echo esc_html($userdata->last_name);
 		echo '</strong>' . esc_html( $d ) . '</td><td>';
-		echo wp_kses_post( $barhtml );
+		echo wp_kses($barhtml , dcarr_kses_form());
 		if ( isset( $_REQUEST['debug'] ) && ( $count != $pure[ $member ] ) ) {
 			printf( '<br />Detailed speech records: %d, adjusted total %d', intval( $pure[ $member ] ), intval( $count ) );
 		}
@@ -1901,13 +1901,13 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 		return;
 	}
 	echo '<h3>' . esc_html($userdata->first_name . ' ' . $userdata->last_name) . '</h3>';
-	echo wp_kses_post($progress);
+	echo wp_kses($progress, dcarr_kses_form());
 	echo '<h4>' . esc_html__( 'Advanced Communicator Bronze', 'rsvpmaker-for-toastmasters' ) . '</h4>';
 	$done = ( $advanced_completed >= 2 ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : (int) $advanced_completed;
-	echo '<p>' . esc_html__( 'Complete 2 advanced manuals', 'rsvpmaker-for-toastmasters' ) . ': ' . wp_kses_post($done) . '</p>';
+	echo '<p>' . esc_html__( 'Complete 2 advanced manuals', 'rsvpmaker-for-toastmasters' ) . ': ' . wp_kses($done, dcarr_kses_form()) . '</p>';
 	echo '<h4>' . esc_html__( 'Advanced Communicator Silver', 'rsvpmaker-for-toastmasters' ) . '</h4>';
 	$done = ( $advanced_completed >= 4 ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : (int) $advanced_completed;
-	echo '<p>' . esc_html__( 'Complete 2 more advanced manuals (total 4)', 'rsvpmaker-for-toastmasters' ) . ': ' . wp_kses_post($done) . '</p>';
+	echo '<p>' . esc_html__( 'Complete 2 more advanced manuals (total 4)', 'rsvpmaker-for-toastmasters' ) . ': ' . wp_kses($done, dcarr_kses_form()) . '</p>';
 	echo '<p>' . esc_html__( 'Deliver 2 educational presentations', 'rsvpmaker-for-toastmasters' ) . '</p>';
 	echo '<blockquote>';
 	$ms = array(
@@ -1936,17 +1936,17 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 		if ( strpos( $key, 'CS' ) ) {
 			$plus = '';// (current_user_can('edit_member_stats')) ? wp4t_increment_stat_button($user_id,$key) : '';
 			$done = ( ! empty( $counts[ $key ] ) ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : '<em>TO DO</em> ' . $plus;
-			printf( '<p>%s: %s</p>', esc_html($project), wp_kses_post($done) );
+			printf( '<p>%s: %s</p>', esc_html($project), wp_kses($done, dcarr_kses_form()) );
 		}
 	}
 	echo '<h4>' . esc_html__( 'Advanced Communicator Gold', 'rsvpmaker-for-toastmasters' ) . '</h4>';
 	$done = ( $advanced_completed >= 6 ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : (int) $advanced_completed;
-	echo '<p>' . esc_html__( 'Complete 2 more advanced manuals (6 total)', 'rsvpmaker-for-toastmasters' ) . ': ' . wp_kses_post($done) . '</p>';
+	echo '<p>' . esc_html__( 'Complete 2 more advanced manuals (6 total)', 'rsvpmaker-for-toastmasters' ) . ': ' . wp_kses($done, dcarr_kses_form()) . '</p>';
 	foreach ( $advanced_projects as $key => $project ) {
 		if ( strpos( $key, 'CG' ) ) {
 			$plus = '';// (current_user_can('edit_member_stats')) ? wp4t_increment_stat_button($user_id,$key) : '';
 			$done = ( ! empty( $counts[ $key ] ) ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : '<em>TO DO</em> ' . $plus;
-			printf( '<p>%s: %s</p>', esc_html($project), wp_kses_post($done) );
+			printf( '<p>%s: %s</p>', esc_html($project), wp_kses($done, dcarr_kses_form()) );
 		}
 	}
 	echo '<h4>' . esc_html__( 'Advanced Leader Bronze', 'rsvpmaker-for-toastmasters' ) . '</h4>';
@@ -1978,7 +1978,7 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 		if ( strpos( $key, 'LB' ) ) {
 			$plus = '';// (current_user_can('edit_member_stats')) ? wp4t_increment_stat_button($user_id,$key) : '';
 			$done = ( ! empty( $counts[ $key ] ) ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : '<em>TO DO</em> ' . $plus;
-			printf( '<p>%s: %s</p>', esc_html($project), wp_kses_post($done) );
+			printf( '<p>%s: %s</p>', esc_html($project), wp_kses($done, dcarr_kses_form()) );
 		}
 	}
 	echo '<h4>' . esc_html__( 'Advanced Leader Silver', 'rsvpmaker-for-toastmasters' ) . '</h4>';
@@ -1986,7 +1986,7 @@ function toastmasters_advanced_user( $userdata, $showempty = false ) {
 		if ( strpos( $key, 'LS' ) ) {
 			$plus = ''; // (current_user_can('edit_member_stats')) ? wp4t_increment_stat_button($user_id,$key) : '';
 			$done = ( ! empty( $counts[ $key ] ) ) ? '<span style="color: green; font-weight: bold;">&#10004; DONE</span>' : '<em>TO DO</em> ' . $plus;
-			printf( '<p>%s: %s</p>', esc_html($project), wp_kses_post($done) );
+			printf( '<p>%s: %s</p>', esc_html($project), wp_kses($done, dcarr_kses_form()) );
 		}
 	}
 }
@@ -2106,7 +2106,7 @@ function wp4t_get_advanced_projects() {
 }
 add_action( 'wp4t_wp_ajax_increment_stat', 'wp4t_wp_ajax_increment_stat' );
 function wp4t_wp_ajax_increment_stat() {
-	if(!wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')))
+	if(!wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION))
 		die('nonce security');	
 	$role    = 'tmstat:' . sanitize_text_field($_POST['role']);
 	$user_id = (int) $_POST['user_id'];
@@ -2137,7 +2137,7 @@ function wp4t_is_requirement_met( $user_id, $choices, $goal, $echo = true, $role
 				echo '<div><span style="color: green; font-weight: bold">(x)</span> ' . esc_html( $choice );
 			}
 			if ( ! empty( $roledates[ $choice ] ) ) {
-				echo wp_kses_post( wp4t_roledates_text( $roledates[ $choice ] ) );
+				echo wp_kses(wp4t_roledates_text( $roledates[ $choice ] ) , dcarr_kses_form());
 			}
 			echo "</div>\n";
 		} elseif ( $echo ) {
@@ -2145,7 +2145,7 @@ function wp4t_is_requirement_met( $user_id, $choices, $goal, $echo = true, $role
 			// if(current_user_can('edit_member_stats'))
 				// echo wp4t_increment_stat_button($user_id, $choice );
 			if ( ! empty( $roledates[ $choice ] ) ) {
-				echo wp_kses_post( wp4t_roledates_text( $roledates[ $choice ] ) );
+				echo wp_kses(wp4t_roledates_text( $roledates[ $choice ] ) , dcarr_kses_form());
 			}
 			echo "</div>\n";
 		}
@@ -2216,7 +2216,7 @@ width: 150px;
 	foreach ( $cl_leaders as $count => $users ) {
 		foreach ( $users as $user ) {
 			$output .= $text[ $user->ID ];
-			$table2 .= '<tr><td>' . esc_html( $count ) . '</td>' . wp_kses_post( $project_gaps[ $user->ID ] ) . '</tr>';
+			$table2 .= '<tr><td>' . esc_html( $count ) . '</td>' . wp_kses($project_gaps[ $user->ID ] , dcarr_kses_form()) . '</tr>';
 		}
 	}
 	echo '<table><tr><th>#</th><th class="name">Name</th><th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 1</th>
@@ -2230,11 +2230,11 @@ width: 150px;
 <th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 9</th>
 <th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . " 10</th>
 </tr>
-" . wp_kses_post($table2) . "
+" . wp_kses($table2, dcarr_kses_form()) . "
 </table>";
 	echo '<h3>None</h3>';
 echo '<div>' . wp_kses_post( implode( '<br />', array_map( 'esc_html', $nocl ) ) ) . '</div>';
-	echo wp_kses_post($output) . wp_kses_post(implode( $text2 ));
+	echo wp_kses($output, dcarr_kses_form()) . wp_kses(implode( $text2 ), dcarr_kses_form());
 	// wp4t_tm_admin_page_bottom($hook);
 }
 function wp4t_cl_progress( $userdata ) {
@@ -2500,7 +2500,7 @@ function wp4t_last_filled_role( $user_id, $role ) {
 }
 function toastmasters_mentors() {
 	$hook = wp4t_tm_admin_page_top( esc_html__( 'Mentors', 'rsvpmaker-for-toastmasters' ) );
-	if ( isset( $_POST['mentor'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['mentor'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['mentor'] as $user_id => $mentor ) {
 			if ( ! empty( $mentor ) ) {
 					update_user_meta( (int) $user_id, 'mentor', sanitize_text_field($mentor) );
@@ -2546,7 +2546,7 @@ function toastmasters_mentors() {
 		}
 	}
 	if ( isset( $_REQUEST['edit'] ) && current_user_can( 'edit_others_rsvpmakers' ) ) {
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		echo '<button>' . esc_html__( 'Save', 'rsvpmaker-for-toastmasters' ) . '</button></form>';
 	}
 	wp4t_tm_admin_page_bottom( $hook );
@@ -2576,7 +2576,7 @@ th.role {
 </style>
 	<?php
 	echo '<div class="wrap"><h2>' . esc_html__( 'Edit Member Stats', 'rsvpmaker-for-toastmasters' ) . '</h2>';
-	if ( isset( $_POST['newstat'] ) && $_POST['newstat'] && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['newstat'] ) && $_POST['newstat'] && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$wpdb->show_errors();
 		foreach ( $_POST['newstat'] as $user_id => $newroles ) {
 			foreach ( $newroles as $role => $count ) {
@@ -2593,7 +2593,7 @@ th.role {
 				}
 			}
 		}
-		if ( isset( $_POST['editcl'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['editcl'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			foreach ( $_POST['editcl'] as $user_id => $cl_updates ) {
 				foreach ( $cl_updates as $role ) {
 					$role = sanitize_text_field($role);
@@ -2636,7 +2636,7 @@ th.role {
 	foreach ( $members as $index => $userdata ) {
 		$myroles = $achievements[ $index ];
 		printf( '<h3 id="%d">%s %s - <a href="%s">' . esc_html__( 'View', 'rsvpmaker-for-toastmasters' ) . '</a></h3>', intval($userdata->ID), esc_html($userdata->first_name), esc_html($userdata->last_name), esc_url( admin_url( 'admin.php?page=toastmasters_reports&toastmaster=' ) . intval($userdata->ID) ) );
-		echo wp_kses_post( $l );
+		echo wp_kses($l , dcarr_kses_form());
 		echo '<tr><td>';
 			printf( '<input type="text" name="newstat[%d][%s]" value="%d" size="2" />', intval($userdata->ID), esc_attr( 'COMPETENT COMMUNICATION' ), intval( $myroles['COMPETENT COMMUNICATION'] ) );
 		if ( $myroles['COMPETENT COMMUNICATION'] ) {
@@ -2672,13 +2672,13 @@ th.role {
 					esc_html( $userdata->first_name ),
 					esc_html( $userdata->last_name ),
 					absint( $userdata->ID ),
-					wp_kses_post( $tasks ),
+					wp_kses($tasks , dcarr_kses_form()),
 					absint( $userdata->ID ),
-					wp_kses_post( $tasks ),
+					wp_kses($tasks , dcarr_kses_form()),
 					absint( $userdata->ID ),
-					wp_kses_post( $tasks ),
+					wp_kses($tasks , dcarr_kses_form()),
 					absint( $userdata->ID ),
-					wp_kses_post( $tasks )
+					wp_kses($tasks , dcarr_kses_form())
 				);
 	}
 	submit_button();
@@ -2691,7 +2691,7 @@ function wp4t_import_fth() {
 	global $wpdb;
 	global $toast_roles;
 	$action = esc_url( admin_url( 'admin.php?page=wp4t_import_fth' ) );
-	if ( isset( $_POST['speeches'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['speeches'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$fth_roles = array();
 		?>
 <form action="<?php echo esc_attr($action); ?>" method="post">
@@ -2712,7 +2712,7 @@ function wp4t_import_fth() {
 		foreach ( $members as $userdata ) {
 			$userlist .= sprintf( '<option value="%d">%s %s</option>', intval( $userdata->ID ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ) );
 		}
-		if ( isset( $_POST['speeches'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['speeches'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$lines = explode( "\n", sanitize_textarea_field($_POST['speeches'] ));
 			foreach ( $lines as $index => $line ) {
 				$cells = explode( "\t", $line );
@@ -2732,7 +2732,7 @@ function wp4t_import_fth() {
 				$speech['title'][ $nameindex ][]   = trim( $cells[2] . ' ' . $cells[4] );
 			}
 		}
-		if ( isset( $_POST['stats'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+		if ( isset( $_POST['stats'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 			$lines = explode( "\n", sanitize_textarea_field($_POST['stats']) );
 			foreach ( $lines as $index => $line ) {
 				$cells = explode( "\t", $line );
@@ -2754,7 +2754,7 @@ function wp4t_import_fth() {
 				foreach ( $results as $r ) {
 					$matching .= $users_id[ $r->user_id ];
 				}
-				printf( '<p><select name="user[%s]">%s</select> = %s</p>', esc_attr($nameindex), wp_kses_post( $matching . $userlist ), esc_html($name) );
+				printf( '<p><select name="user[%s]">%s</select> = %s</p>', esc_attr($nameindex), wp_kses($matching . $userlist , dcarr_kses_form()), esc_html($name) );
 			}
 			foreach ( $stats['date'] as $nameindex => $daterow ) {
 				// print_r($namerow);
@@ -2789,9 +2789,9 @@ function wp4t_import_fth() {
 				if ( ( $role == 'Table Topics Contestant' ) && ( $tracked == 'Table Topics' ) ) {
 					$s = selected( true, true, false );
 				}
-				$options .= sprintf( '<option value="%s" %s> %s</option>', esc_attr( $tracked ), wp_kses_post( $s ), esc_html( $tracked ) );
+				$options .= sprintf( '<option value="%s" %s> %s</option>', esc_attr( $tracked ), wp_kses($s , dcarr_kses_form()), esc_html( $tracked ) );
 			}
-			printf( '<p><select name="rolelist[%s]">%s</select> = %s</p>', esc_attr( $role ), wp_kses_post( $options ), esc_html( $role ) );
+			printf( '<p><select name="rolelist[%s]">%s</select> = %s</p>', esc_attr( $role ), wp_kses($options , dcarr_kses_form()), esc_html( $role ) );
 		}
 		echo '<h3>Speech Projects</h3>';
 		$project_options = get_toast_speech_options();
@@ -2813,7 +2813,7 @@ function wp4t_import_fth() {
 					esc_attr($nameindex),
 					esc_attr($project),
 					esc_html($project),
-					wp_kses_post($project_options),
+					wp_kses($project_options, dcarr_kses_form()),
 					intval($t),
 					esc_attr($nameindex),
 					esc_attr($title)
@@ -2822,11 +2822,11 @@ function wp4t_import_fth() {
 		}
 		printf( '<input type="hidden" name="dates" value="%s" />', esc_attr( implode( ',', $dates ) ) );
 		submit_button( esc_html__( 'Import Records (step 2)', 'rsvpmaker-for-toastmasters' ), 'primary' );
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		?>
 </form>
 		<?php
-	} elseif ( isset( $_POST['dates'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	} elseif ( isset( $_POST['dates'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		printf( '<h3>' . esc_html__( 'Recording data. Verify by checking', 'rsvpmaker-for-toastmasters' ) . ' <a href="%s">' . esc_html__( 'Toastmaster Reports', 'rsvpmaker-for-toastmasters' ) . '</a>.</h3>', esc_url( admin_url( 'admin.php?page=toastmasters_reports' ) ) );
 		foreach ( $_POST['user'] as $nameindex => $id ) {
 			if ( $id ) {
@@ -2896,7 +2896,7 @@ function wp4t_import_fth() {
 		<?php esc_html_e( 'Member Role Historical Report', 'rsvpmaker-for-toastmasters' ); ?>:<br />
 <textarea name="stats" cols="100" rows="10"></textarea>
 		<?php submit_button( esc_html__( 'Import Records (step 1)', 'rsvpmaker-for-toastmasters' ), 'primary' ); ?>
-		<?php rsvpmaker_nonce(); ?>
+		<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 <div style="max-width: 605px;">
 <h1>Directions</h1>
@@ -2945,11 +2945,11 @@ function toastmasters_activity_log() {
 	?>
 	" />
 <button>Filter</button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 	<?php
 	if ( ! empty( $output ) ) {
-		echo wp_kses_post( $output );
+		echo wp_kses($output , dcarr_kses_form());
 	}
 	wp4t_tm_admin_page_bottom( $hook );
 }
@@ -3004,7 +3004,7 @@ th.role {
 	$count = wp4t_cl_progress( $userdata );
 	global $project_gaps;
 	$cl_detail = ob_get_clean();
-	$table2   .= '<tr><td>' . esc_html( $count ) . '</td>' . wp_kses_post( $project_gaps[ $userdata->ID ] ) . '</tr>';
+	$table2   .= '<tr><td>' . esc_html( $count ) . '</td>' . wp_kses($project_gaps[ $userdata->ID ] , dcarr_kses_form()) . '</tr>';
 	echo '<style>
 td {vertical-align: text-top;}
 td.project, th.project, td.name, th.name {
@@ -3026,7 +3026,7 @@ width: 95%;
 <th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . ' 9</th>
 <th class="project">' . esc_html__( 'Project', 'rsvpmaker-for-toastmasters' ) . " 10</th>
 </tr>
-" . wp_kses_post($table2) . "
+" . wp_kses($table2, dcarr_kses_form()) . "
 </table>";
 	$l = '<h3>Role Statistics</h3><table><tr><th  class="role">' . esc_html__( 'COMPETENT COMMUNICATION', 'rsvpmaker-for-toastmasters' ) . '</th>';
 	foreach ( $toast_roles as $role ) {
@@ -3036,7 +3036,7 @@ width: 95%;
 		$l .= '<th class="role">' . esc_html( $role ) . '</th>';
 	}
 	$l .= '</tr>';
-	echo wp_kses_post( $l );
+	echo wp_kses($l , dcarr_kses_form());
 	$security = wp4t_get_tm_security();
 	if ( isset( $_REQUEST['edit'] ) && current_user_can( $security['edit_member_stats'] ) ) {
 		echo '<tr><td>';
@@ -3076,13 +3076,13 @@ width: 95%;
 					esc_html($userdata->first_name),
 					esc_html($userdata->last_name),
 					intval($userdata->ID),
-					wp_kses_post($tasks),
+					wp_kses($tasks, dcarr_kses_form()),
 					intval($userdata->ID),
-					wp_kses_post($tasks),
+					wp_kses($tasks, dcarr_kses_form()),
 					intval($userdata->ID),
-					wp_kses_post($tasks),
+					wp_kses($tasks, dcarr_kses_form()),
 					intval($userdata->ID),
-					wp_kses_post($tasks)
+					wp_kses($tasks, dcarr_kses_form())
 				);
 			echo '<p><b>' . esc_html__( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</b></p>';
 			$manuals = wp4t_get_manuals_array();
@@ -3102,7 +3102,7 @@ width: 95%;
 			'<select class="manual" name="add_speeches_manual[%d][]">
 %s</select>',
 				intval($userdata->ID),
-				wp_kses_post($manuals_options)
+				wp_kses($manuals_options, dcarr_kses_form())
 		);
 		submit_button();
 	} else {
@@ -3124,11 +3124,11 @@ width: 95%;
 				$adv .= sprintf( '<p>%s %s</p>', esc_html( $role ), esc_html( $myroles[ $role ] ) );
 		}
 		if ( ! empty( $adv ) ) {
-				echo '<h3>' . esc_html__( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</h3>' . wp_kses_post($adv);
+				echo '<h3>' . esc_html__( 'Advanced Manuals', 'rsvpmaker-for-toastmasters' ) . '</h3>' . wp_kses($adv, dcarr_kses_form());
 		}
 	}
 	echo '<h3>Competent Leader Detail</h3>';
-	echo wp_kses_post($cl_detail);
+	echo wp_kses($cl_detail, dcarr_kses_form());
 	return ob_get_clean();
 }
 function wp4t_speeches_by_manual( $user_id ) {
@@ -3138,12 +3138,12 @@ function wp4t_speeches_by_manual( $user_id ) {
 		echo wp_kses(wp4t_awe_user_dropdown( 'toastmaster', $user_id, true, esc_html__( 'Select Member', 'rsvpmaker-for-toastmasters' ) ),dcarr_kses_form());
 		echo '<button>' . esc_html__( 'Get', 'rsvpmaker-for-toastmasters' ) . '</button>';
 		echo '<input type="hidden" name="active" class="tab" value="speeches">';
-		rsvpmaker_nonce();
+		wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 		echo '</form>';
 		return ob_get_clean();
 	}
 	$stats = wp4t_get_tm_stats( $user_id );
-	echo wp_kses_post($stats['speech_list']);
+	echo wp_kses($stats['speech_list'], dcarr_kses_form());
 	echo '<h2>Speeches by Manual</h2>';
 	$manuals      = wp4t_get_manuals_array();
 	$speech_array = $stats['speeches'];
@@ -3153,7 +3153,7 @@ function wp4t_speeches_by_manual( $user_id ) {
 		}
 		if ( isset( $speech_array[ $mkey ] ) ) {
 			echo '<h3>' . esc_html( $mkey ) . '</h3>';
-			echo wp_kses_post( $speech_array[ $mkey ] );
+			echo wp_kses($speech_array[ $mkey ] , dcarr_kses_form());
 		}
 	}
 	return ob_get_clean();
@@ -3416,7 +3416,7 @@ function wp4t_tm_export() {
 		echo json_encode( $members );
 		exit();
 	}
-	if ( ! wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key'))  ) {
+	if ( ! wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION)  ) {
 		// This nonce is not valid.
 		die( 'Failed security check' );
 	} elseif ( isset( $_GET['json'] ) || isset( $_GET['jout'] ) ) {
@@ -3435,7 +3435,7 @@ function wp4t_tm_export() {
 		}
 		$json = json_encode( $members );
 		if ( isset( $_GET['jout'] ) ) {
-			echo wp_kses_post($json);
+			echo wp_kses($json, dcarr_kses_form());
 		} 
 		else {
 			header( 'Content-Type: text/json' );
@@ -3531,7 +3531,7 @@ function toastmasters_dues() {
 	}
 	$blogusers = get_users();
 	$paid      = '';
-	if ( isset( $_POST['paid'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['paid'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$t    = strtotime( $_POST['yearend'] . '-' . $_POST['monthend'] . '-1' );
 		$dues = sanitize_text_field($_POST['dues']);
 		if ( $dues != $standard_dues ) {
@@ -3601,7 +3601,7 @@ function toastmasters_dues() {
 		if ( empty( $userdata->paid_until ) || ( time() > $userdata->paid_until ) ) {
 			printf( '<p><input type="checkbox" name="paid[]" value="%d" /> %s <input type="checkbox" name="isnew[%d]" value="1"> %s<br />%s %s (%s) <a href="mailto:%s">%s</a></p>', intval( $user->ID ), esc_html__( 'Dues', 'rsvpmaker-for-toastmasters' ), intval( $user->ID ), esc_html__( 'New Member Fee', 'rsvpmaker-for-toastmasters' ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ), esc_attr( $user->user_login ), esc_attr( $user->user_email ), esc_html( $user->user_email ) );
 			if ( ! empty( $pay ) ) {
-				printf( '<p>Payment history: %s</p>', wp_kses_post( $pay ) );
+				printf( '<p>Payment history: %s</p>', wp_kses($pay , dcarr_kses_form()) );
 			}
 			$unpaid_email[] = $user->user_email;
 		} else {
@@ -3609,13 +3609,13 @@ function toastmasters_dues() {
 			$d     = date( 'F Y', (int) $userdata->paid_until );
 			$paid .= sprintf( '<p>%d: %s %s (%s) %s</p>', intval( $paidcount ), esc_html( $userdata->first_name ), esc_html( $userdata->last_name ), esc_attr( $user->user_login ), esc_html( $d ) );
 			if ( ! empty( $pay ) ) {
-				$paid .= sprintf( '<p>Payment history: %s</p>', wp_kses_post( $pay ) );
+				$paid .= sprintf( '<p>Payment history: %s</p>', wp_kses($pay , dcarr_kses_form()) );
 			}
 			$paid_email[] = $user->user_email;
 		}
 	}
 	submit_button();
-	rsvpmaker_nonce();
+	wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 	echo '</form>';
 	if ( ! empty( $unpaid_email ) ) {
 		printf( '<p><a href="mailto:%s">%s</a></p>', implode( ',', $unpaid_email ), esc_html__( 'Email all unpaid members', 'rsvpmaker-for-toastmasters' ) );
@@ -3634,7 +3634,7 @@ function toastmasters_import_export() {
 	$timelord = rsvpmaker_nonce('query');
 	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export Summary</a>', esc_url( admin_url( 'admin.php' ) ), 'import_export', esc_attr( $nonce ), esc_attr( $timelord ) );
 	$export_role = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s&role=1">Export Role Report</a>', esc_url( admin_url( 'admin.php' ) ), 'import_export', esc_attr( $nonce ), esc_attr( $timelord ) );
-	printf( '<p>Click %s for a listing of member contact info and a summary of their achievements or %s for a listing of all member roles and speeches.</p>', wp_kses_post( $export_link ), wp_kses_post( $export_role ) );
+	printf( '<p>Click %s for a listing of member contact info and a summary of their achievements or %s for a listing of all member roles and speeches.</p>', wp_kses($export_link , dcarr_kses_form()), wp_kses($export_role , dcarr_kses_form()) );
 	printf( '<p>%s <a href="%s">%s</a></p>', esc_html__( 'If you want to import or sync a member spreadsheet from toastmasters.org, see the', 'rsvpmaker-for-toastmasters' ), esc_url( admin_url( 'users.php?page=wp4t_add_awesome_member#import' ) ), esc_html__( 'Add Members page', 'rsvpmaker-for-toastmasters' ) );
 ?>
 <h2>Importing Data from Free Toast Host or easySpeak</h2>
@@ -3645,7 +3645,7 @@ return;//disabled for now
 <h2>Transfer Member Accounts Between WP4Toastmasters Websites</h2>		
 	<?php
 	// print_r($_REQUEST);
-	if ( isset( $_POST['importurl'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['importurl'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$message = file_get_contents( sanitize_url($_POST['importurl']) );
 		if ( empty( $message ) ) {
 			echo '<div style="color:red">error</div>';
@@ -3732,7 +3732,7 @@ return;//disabled for now
 	?>
 	" />
 <br /><button>Import</button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 <?php
 	?>
@@ -3746,9 +3746,9 @@ return;//disabled for now
 	$nonce       = wp_create_nonce( 'wp4t_tm_export' );
 	$timelord = rsvpmaker_nonce('query');
 	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export</a>', esc_url( admin_url( 'admin.php' ) ), 'import_export', esc_attr( $nonce ), esc_attr( $timelord ) );
-	printf( '<p>Click to %s a listing of member contact info and achievements. Use this for your own reference or make corrections to the spreadsheet and import your data into the website.</p>', wp_kses_post( $export_link ) );
+	printf( '<p>Click to %s a listing of member contact info and achievements. Use this for your own reference or make corrections to the spreadsheet and import your data into the website.</p>', wp_kses($export_link , dcarr_kses_form()) );
 	printf( '<p>%s <a href="%s">%s</a></p>', esc_html__( 'If you want to import or sync a member spreadsheet from toastmasters.org, see the', 'rsvpmaker-for-toastmasters' ), esc_url( admin_url( 'users.php?page=wp4t_add_awesome_member#import' ) ), esc_html__( 'Add Members page', 'rsvpmaker-for-toastmasters' ) );
-	if ( isset( $_POST['import_ss'] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key'))  ) {
+	if ( isset( $_POST['import_ss'] )  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION)  ) {
 		$manuals = wp4t_get_manuals_array();
 		global $toast_roles;
 		global $competent_leader;
@@ -3848,13 +3848,13 @@ return;//disabled for now
 <textarea rows="10" cols="80" name="import_ss"></textarea>
 <br /><input type="checkbox" name="add_members" value="1"> Add members (if not already in user database)
 <br /><button>Import</button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 		
 		<h2>Transfer Member Accounts Between Websites</h2>		
 	<?php
 	// print_r($_REQUEST);
-	if ( isset( $_POST['importurl'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['importurl'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$message = file_get_contents( sanitize_url($_POST['importurl']) );
 		if ( empty( $message ) ) {
 			echo '<div style="color:red">error</div>';
@@ -3941,7 +3941,7 @@ return;//disabled for now
 	?>
 	" />
 <br /><button>Import</button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 </section>
 <section class="rsvpmaker"  id="fth">
@@ -3952,7 +3952,7 @@ return;//disabled for now
 	wp4t_tm_admin_page_bottom( $hook );
 }
 function wp4t_tm_reports_disclaimer( $extra = '' ) {
-	echo '<p>These reports provide guidance on member activity but are not guaranteed to be complete. Site owners can make them more accurate by reconciling meeting signup data with who actually showed up and performed roles, by adding historical data, and by recording activities that happen outside of meetings. ' . wp_kses_post($extra) . '</p>';
+	echo '<p>These reports provide guidance on member activity but are not guaranteed to be complete. Site owners can make them more accurate by reconciling meeting signup data with who actually showed up and performed roles, by adding historical data, and by recording activities that happen outside of meetings. ' . wp_kses($extra, dcarr_kses_form()) . '</p>';
 }
 function wp4t_increment_stat_button( $user_id, $key ) {
 	global $increment_stat_count;
@@ -4052,9 +4052,9 @@ function wp4t_update_user_role_archive( $post_id, $timestamp = '' ) {
 function wp4t_wp_ajax_tm_edit_detail() {
 	global $rsvp_options;
 	global $wpdb;
-	if(! wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) )
+	if(! wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) )
 		die('nonce error');
-	$roledata = wp4t_make_tm_speechdata_array( wp4t_make_tm_roledata_array( 'wp4t_wp_ajax_tm_edit_detail' ), sanitize_text_field($_POST['manual']), sanitize_textarea_field($_POST['project']), sanitize_text_field( stripslashes( $_POST['title'] ) ), wp_kses_post(stripslashes( $_POST['intro'] )) );
+	$roledata = wp4t_make_tm_speechdata_array( wp4t_make_tm_roledata_array( 'wp4t_wp_ajax_tm_edit_detail' ), sanitize_text_field($_POST['manual']), sanitize_textarea_field($_POST['project']), sanitize_text_field( stripslashes( $_POST['title'] ) ), wp_kses(stripslashes( $_POST['intro'] ), dcarr_kses_form()) );
 	$user_id  = (int) $_POST['user_id'];
 	update_user_meta( $user_id, sanitize_text_field($_POST['tm_details_update_key']), $roledata );
 	$key_array  = explode( '|', sanitize_text_field($_POST['tm_details_update_key'] ));
@@ -4093,7 +4093,7 @@ function wp4t_wp_ajax_tm_edit_detail() {
 }
 add_action( 'wp4t_wp_ajax_tm_edit_detail', 'wp4t_wp_ajax_tm_edit_detail' );
 function wp4t_wp_ajax_delete_tm_detail() {
-	if( ! wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) )
+	if( ! wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) )
 		die('nonce error');
 	global $rsvp_options;
 	$key     = sanitize_text_field($_POST['key']);
@@ -4124,7 +4124,7 @@ function wp4t_wp_ajax_delete_tm_detail() {
 }
 add_action( 'wp4t_wp_ajax_delete_tm_detail', 'wp4t_wp_ajax_delete_tm_detail' );
 function wp4t_wp_ajax_editor_assign() {
-	if ( !  wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key'))  ) {
+	if ( !  wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION)  ) {
 		wp_die( 'security error' );
 	}
 	global $wpdb;
@@ -4464,7 +4464,7 @@ function wp4t_show_evaluation() {
 		global $current_user;
 		$user_id = ( isset( $_REQUEST['member_id'] ) ) ? (int) $_REQUEST['member_id'] : $current_user->ID;
 		$eval    = get_user_meta( $user_id, sanitize_text_field($_REQUEST['wp4t_show_evaluation']), true );
-		printf( '<html><title>Evaluation</title><body>%s</body></html>', wp_kses_post( $eval ) );
+		printf( '<html><title>Evaluation</title><body>%s</body></html>', wp_kses($eval , dcarr_kses_form()) );
 		exit();
 	}
 }
@@ -4538,7 +4538,7 @@ label {
 		<p><label>Club Credited in Base Camp</label> <input type="text" name="basecamp_record" value="%s"></p>
 		</div>
 		<p><button>Update</button></p>
-		</form>',esc_url( admin_url('admin.php?page=wp4t_pathways_checklist') ), intval( $speech_id ), wp_kses_post( $path_options ), esc_html( $row->project ), esc_html( $row->title ), esc_html( $row->basecamp_record ));
+		</form>',esc_url( admin_url('admin.php?page=wp4t_pathways_checklist') ), intval( $speech_id ), wp_kses($path_options , dcarr_kses_form()), esc_html( $row->project ), esc_html( $row->title ), esc_html( $row->basecamp_record ));
 	}
 	printf('<form method="post" action="%s">',esc_url( admin_url('admin.php?page=wp4t_pathways_checklist') ));
 	$startclubs = $clubs;
@@ -4569,7 +4569,7 @@ label {
 		$date = rsvpmaker_date($rsvp_options['long_date'],$t);
 		$speech_data = sprintf('<p>%s: %s <span class="pathways_title">%s</span> %s @ %s (<a href="%s">Edit</a>)</p>', esc_html( $row->manual ), esc_html( $row->project ), esc_html( $row->title ), esc_html( $date ), esc_html( $name ), esc_url( admin_url('admin.php?page=wp4t_pathways_checklist&speech_edit='.intval($row->speech_id)) ));
 		if($row->basecamp_record) {
-			$done .= wp_kses_post( $speech_data ) . sprintf('<p><span style="color: green;">&check; Recorded for </span>%s <input type="checkbox" name="reset[]" value="%d" > Reset</p>', esc_html( $row->basecamp_record ), intval( $row->speech_id ));
+			$done .= wp_kses($speech_data , dcarr_kses_form()) . sprintf('<p><span style="color: green;">&check; Recorded for </span>%s <input type="checkbox" name="reset[]" value="%d" > Reset</p>', esc_html( $row->basecamp_record ), intval( $row->speech_id ));
 			if(empty($manual_speeches[$row->manual]))
 				$manual_speeches[$row->manual] = 1;
 			else
@@ -4577,7 +4577,7 @@ label {
 		}
 		else 
 			{
-				echo wp_kses_post( $speech_data );
+				echo wp_kses($speech_data , dcarr_kses_form());
 				echo '<p>Record for ';
 				foreach($clubs as $club)
 				printf('<input type="checkbox" name="record[]" value="%d:%s" > %s ', intval( $row->speech_id ), esc_attr( $club ), esc_html( $club ));
@@ -4586,7 +4586,7 @@ label {
 	}
 echo '<button>Update</button></form>';
 if(!empty($done))
-echo '<h2>Previously Recorded</h2>' . wp_kses_post( $done );
+echo '<h2>Previously Recorded</h2>' . wp_kses($done , dcarr_kses_form());
 if(!empty($manual_speeches)) {
 	ksort($manual_speeches);
 	foreach($manual_speeches as $manual => $count)
@@ -4686,7 +4686,7 @@ function wp4t_pathways_report( $toastmaster = 0 ) {
 		if ( ! empty( $stats['speeches'][ $manual ] ) || ! empty( $notes ) ) {
 			printf( '<h2>%s</h2>', esc_html($label) );
 			if ( ! empty( $stats['speeches'][ $manual ] ) ) {
-				echo wp_kses_post( sanitize_text_field($stats['speeches'][ $manual ]) );
+				echo wp_kses(sanitize_text_field($stats['speeches'][ $manual ]) , dcarr_kses_form());
 			}
 			if ( ! empty( $notes ) ) {
 				echo '<p><strong>Notes</strong></p>';
@@ -4700,7 +4700,7 @@ function wp4t_pathways_report( $toastmaster = 0 ) {
 <div class="pathwaysnote_entry"><textarea name="pathwaysnote" rows="2" style="width: 100%"></textarea></div>
 <input type="hidden" name="tmnote" value="tmnote_<?php echo esc_attr($manual); ?>">
 <button target="<?php echo esc_attr($mslug); ?>">Add Note</button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 			<?php
 		}
@@ -4753,7 +4753,7 @@ function wp4t_wp_ajax_edit_member_stats() {
 			add_user_meta( $id, $projectslug, $pa );
 		}
 	}
-	if ( isset( $_POST['delete_meta'] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['delete_meta'] )  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['delete_meta'] as $deletethis ) {
 			$deletethis = str_replace( ' ', '_', sanitize_text_field($deletethis) );
 			delete_user_meta( $id, $deletethis );
@@ -4953,7 +4953,7 @@ function toastmasters_role_report() {
 			}
 		}
 	}
-	if ( isset($_POST['roles'])  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset($_POST['roles'])  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$report_roles = array_map('sanitize_text_field',$_POST['roles']);
 		update_option( 'roles_report_roles', $report_roles );
 	} else {
@@ -5017,7 +5017,7 @@ function toastmasters_role_report() {
 		echo esc_html($role) . '<br />';
 	}
 	submit_button( 'Set Roles List' );
-	rsvpmaker_nonce();
+	wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 	echo '</form>';
 	// wp4t_tm_admin_page_bottom($hook);
 }
@@ -5102,7 +5102,7 @@ function wp4t_speech_points_report() {
 		}
 	}
 	ksort( $userroles );
-	if ( isset($_POST['roles'])  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset($_POST['roles'])  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$report_roles = array_map('sanitize_text_field',$_POST['roles']);
 		update_option( 'roles_report_roles', $report_roles );
 	} else {
@@ -6038,19 +6038,19 @@ function wpt_dues_report() {
 	if(isset($_GET['tx']))
 	{
 		$tx = wpt_stripe_transactions();
-		echo wp_kses_post( $tx['content'] );
+		echo wp_kses($tx['content'] , dcarr_kses_form());
 		echo '<div><textarea style="width: 100%" rows="20">' . esc_textarea( $tx['export'] ) . '</textarea></div>';
 		return;	
 	}
 	if(isset($_GET['followup']))
 	{
-	echo wp_kses_post( wpt_dues_reminders() );
+	echo wp_kses(wpt_dues_reminders() , dcarr_kses_form());
 	return;
 	}
 	global $wpdb, $rsvp_options;
 	$nonce = wp_nonce_field( 'wpt_dues_report', 'tmn', true, false );
 	$stripetable    = $wpdb->prefix . 'rsvpmaker_money';
-	if ( isset( $_POST['manual_payment'] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['manual_payment'] )  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$amount = sanitize_text_field($_POST['manual_payment']);
 		$user_id = (isset($_POST['user_id'])) ? intval($_POST['user_id']) : -1;
 		if($user_id > 0) {
@@ -6119,7 +6119,7 @@ function wpt_dues_report() {
 		update_user_meta($row->user_id,'paid_until_' . get_current_blog_id(),$row->meta_value);
 	}
 	$wpdb->query( $wpdb->prepare( "delete from $wpdb->usermeta WHERE meta_key=%s", 'tm_renew_until_'.get_current_blog_id() ) );
-	if ( isset( $_POST['match'] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['match'] )  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['match'] as $row_id => $match ) {
 			$row_id = (int) $row_id;
 			$sql = $wpdb->prepare( "UPDATE $stripetable SET user_id=%d WHERE id=%d", $match, $row_id );
@@ -6133,14 +6133,14 @@ function wpt_dues_report() {
 	if ( isset( $_GET['check'] ) ) {
 		rsvpmaker_stripe_balance_history( 50, false );
 	}
-	if ( isset( $_POST['markpaid'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['markpaid'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['markpaid'] as $member_id => $value ) {
 			$member_id = (int) $member_id;
 			$until = sanitize_text_field($_POST['until'][ $member_id ]);
 			update_user_meta( $member_id, $paidkey, $until );
 		}
 	}
-	if ( isset( $_POST['no'] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST['no'] )  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST['no'] as $member_id => $until ) {
 			update_user_meta( (int) $member_id, $norenew, sanitize_text_field($until) );
 		}
@@ -6180,7 +6180,7 @@ function wpt_dues_report() {
 				if($paid_until)
 					$status = sprintf('<br>%s paid until %s <a href="%s">(Edit Dues Status)</a>',esc_html($member_name),date('F Y',strtotime($paid_until)), '#status'.intval($tx->user_id) );
 			}
-			printf('<p>%s %s %s payment date: %s %s %s</p>', esc_html($tx->amount), esc_html($tx->name), esc_html($tx->description), esc_html(rsvpmaker_date($rsvp_options['short_date'],rsvpmaker_strtotime($tx->date))), esc_html($tx->status), wp_kses_post($status) );
+			printf('<p>%s %s %s payment date: %s %s %s</p>', esc_html($tx->amount), esc_html($tx->name), esc_html($tx->description), esc_html(rsvpmaker_date($rsvp_options['short_date'],rsvpmaker_strtotime($tx->date))), esc_html($tx->status), wp_kses($status, dcarr_kses_form()) );
 		}
 	}
 		$orphans = rsvpmaker_stripe_transactions_no_user();
@@ -6202,9 +6202,9 @@ function wpt_dues_report() {
 					}
 				}
 				$appstatus = (preg_match('/Application [0-9]/',$orphan->description)) ? '<br><em>New member, account not yet created?</em>' : '';
-				printf( '<p><select name="match[%d]">%s</select> %s %s %s %s %s %s</p>', intval($orphan->id), wp_kses_post($possible_matches . $member_options), esc_html($orphan->name), esc_html($orphan->email), esc_html($orphan->amount), esc_html($orphan->date), esc_html($orphan->description), wp_kses_post($appstatus) );
+				printf( '<p><select name="match[%d]">%s</select> %s %s %s %s %s %s</p>', intval($orphan->id), wp_kses($possible_matches . $member_options, dcarr_kses_form()), esc_html($orphan->name), esc_html($orphan->email), esc_html($orphan->amount), esc_html($orphan->date), esc_html($orphan->description), wp_kses($appstatus, dcarr_kses_form()) );
 				submit_button( 'Update' );
-				rsvpmaker_nonce();
+				wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 				echo '</form>';
 			}
 		}
@@ -6222,11 +6222,11 @@ function wpt_dues_report() {
 		$renewal_start = date( 'Y' ) . '-07-01 00:00:00';
 	}
 	printf( '<input type="hidden" id="tipaymentkey" value="%s" />', esc_attr($ti_paid_key) );
-	if ( isset( $_POST[ $ti_paid_key ] )  && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_POST[ $ti_paid_key ] )  && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		foreach ( $_POST[ $ti_paid_key ] as $member_id => $amount ) {
 			update_user_meta( (int) $member_id, $ti_paid_key, sanitize_text_field($amount) );
 		}
-	if ( isset( $_GET['correct'] ) && wp_verify_nonce(rsvpmaker_nonce_data('data'),rsvpmaker_nonce_data('key')) ) {
+	if ( isset( $_GET['correct'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 		$member_id = (int) $_GET['correct'];
 		delete_user_meta( $member_id, $ti_paid_key );
 	}
@@ -6266,8 +6266,8 @@ function wpt_dues_report() {
 			$renew_options .= sprintf('<option value="%s" %s>%s</option>', esc_attr($r), $s, esc_html($r));
 		}
 		$log  .= '<form method="post" action="' . esc_url($action) . '" class="member_dues_update" id="member_dues_update_' . intval($member->ID) . '"><input type="hidden" name="norenew" value="' . esc_attr($norenew) . '" /><input type="hidden" name="blog_id" value="' . intval(get_current_blog_id()) . '" /><input type="hidden" name="member_id" value="' . intval($member->ID) . '"><input type="hidden" name="treasurer_note_key" value="' . esc_attr($treasurer_note) . '" />' . $nonce;
-		$log .= '<h3 id="status' . intval($member->ID) . '">' . esc_html($member->display_name) . ' ' . esc_html($member->user_email) . ' <span id="confirm' . intval($member->ID) . '"><button>Update</button> </span></h3>' . wp_kses_post($last_stripe);
-		$log .= sprintf( '<p id="data-entry-' . intval($member->ID) . '"><input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="1" ' . checked( true, true, false ) . ' /> Mark paid until <select name="until">' . wp_kses_post($renew_options) . '</select> <input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="0" /> Other update <span id="paidplan%d"><input type="checkbox" name="no[%d]" value="%s"> Not planning to renew</span></p>', intval($member->ID), intval($member->ID), intval($paid_until), intval($member->ID), esc_attr($paid_until) );
+		$log .= '<h3 id="status' . intval($member->ID) . '">' . esc_html($member->display_name) . ' ' . esc_html($member->user_email) . ' <span id="confirm' . intval($member->ID) . '"><button>Update</button> </span></h3>' . wp_kses($last_stripe, dcarr_kses_form());
+		$log .= sprintf( '<p id="data-entry-' . intval($member->ID) . '"><input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="1" ' . checked( true, true, false ) . ' /> Mark paid until <select name="until">' . wp_kses($renew_options, dcarr_kses_form()) . '</select> <input type="radio" name="markpaid" id="markpaid%d" class="markpaid" value="0" /> Other update <span id="paidplan%d"><input type="checkbox" name="no[%d]" value="%s"> Not planning to renew</span></p>', intval($member->ID), intval($member->ID), intval($paid_until), intval($member->ID), esc_attr($paid_until) );
 		//$paidnote = ($paid_to_ti) ? $paid_to_ti.' '.__('recorded as paid for the period ending','rsvpmaker-for-toastmasters').' '.$until : '';
 		//$log .= '<p id="paid-ti-'.$member->ID.'">'.__('Paid to TI','rsvpmaker-for-toastmasters').' <input type="text" name="paid_to_ti" value="'.$paid_to_ti.'"> '.$paidnote.'</p>';
 		$log  .= ( empty( $no ) ) ? '' : sprintf( '<p id="editline%d">Not planning to renew <input type="checkbox" name="updatevoid" member_id="%d" class="editvoid" value="edit" until="%s" paid_to_ti="%s" /> Edit </p>', intval($member->ID), intval($member->ID), esc_attr($paid_until), esc_attr($paid_to_ti), intval($member->ID) );
@@ -6315,19 +6315,19 @@ function wpt_dues_report() {
 	if ( ! empty( $logs ) ) {
 		ksort( $logs );
 		echo '<div style="padding: 5px; border: medium solid red">';
-		printf( '<h3>Not Renewed (%d)</h3>%s', intval(sizeof( $logs )), wp_kses_post(implode( "\n", $logs )) );
+		printf( '<h3>Not Renewed (%d)</h3>%s', intval(sizeof( $logs )), wp_kses(implode( "\n", $logs ), dcarr_kses_form()) );
 		echo '</div>';// end colored border
 	}
 	if ( ! empty( $logs2 ) ) {
 		ksort( $logs2 );
 		echo '<div style="padding: 5px; border: medium solid green; margin-top: 20px;">';
-		printf( '<h3>Members Who Have Renewed (%d)</h3>%s', intval(sizeof( $logs2 )), wp_kses_post(implode( "\n", $logs2 )) );
+		printf( '<h3>Members Who Have Renewed (%d)</h3>%s', intval(sizeof( $logs2 )), wp_kses(implode( "\n", $logs2 ), dcarr_kses_form()) );
 		echo '</div>';// end colored border
 	}
 	if ( ! empty( $notrenewing ) ) {
 		ksort( $notrenewing );
 		echo '<div style="padding: 5px; border: medium solid gray; margin-top: 20px;">';
-		printf( '<h3>Not Planning to Renew (%d)</h3>%s', intval(sizeof( $notrenewing )), wp_kses_post(implode( "\n", $notrenewing )) );
+		printf( '<h3>Not Planning to Renew (%d)</h3>%s', intval(sizeof( $notrenewing )), wp_kses(implode( "\n", $notrenewing ), dcarr_kses_form()) );
 		echo '</div>';
 	}
 ?>
@@ -6340,8 +6340,8 @@ $renew_options = '';
 foreach($renewal_dates as $r) {
 	$renew_options .= sprintf('<option value="%s">%s</option>', esc_attr($r), esc_html($r));
 }
-printf('until <select name="until">%s</select>', wp_kses_post($renew_options));
-rsvpmaker_nonce();
+printf('until <select name="until">%s</select>', wp_kses($renew_options, dcarr_kses_form()));
+wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 submit_button(); ?>
 </form>
 <h3 id="manual_payment_other">Other Payment</h3>
@@ -6349,7 +6349,7 @@ submit_button(); ?>
 <p>Amount <input type="text" name="manual_payment"> Description <input type="text" name="description" value="">
 <?php 
 echo esc_html__('from','rsvpmaker-for-toastmasters').' '.'<input type="text" name="name" >';
-rsvpmaker_nonce();
+wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD );
 submit_button(); ?>
 </form>
 <?php
@@ -6419,7 +6419,7 @@ function wpt_dues_reminders() {
 		ksort($reminder_emails);
 		foreach($reminders as $until => $reminder) {
 			$remindernote = ($until == '0000-00-00') ? '' : ' (Paid until ' . esc_html($until) . ')';
-			$output .= '<h2>Reminders ' . esc_html($remindernote) . '</h2>' . wp_kses_post($reminder);
+			$output .= '<h2>Reminders ' . esc_html($remindernote) . '</h2>' . wp_kses($reminder, dcarr_kses_form());
 			$output .= sprintf( '<p><a target="_blank" href="mailto:%s?bcc=%s&subject=%s&body=%s">Email All</a></p> ', esc_attr($current_user->user_email), esc_attr(implode( ',', $reminder_emails[$until] )), esc_attr($reminder_subject), esc_attr($reminder_body) );
 		}
 	}
@@ -6507,7 +6507,7 @@ Show <input type="checkbox" name="speeches" value="1"
 	?>
  > Everything 
 <button>Show Report</button>
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 </form>
 	<?php
 	if ( isset( $_GET['speeches'] ) || isset( $_GET['everything'] ) ) {
@@ -6520,7 +6520,7 @@ Show <input type="checkbox" name="speeches" value="1"
 		$links[] = '<a href="#my_data_other">Other Roles</a>';
 	}
 	if ( ! empty( $links ) ) {
-		printf( '<p><strong>Showing</strong> %s</p>', wp_kses_post(implode( ' | ', $links )) );
+		printf( '<p><strong>Showing</strong> %s</p>', wp_kses(implode( ' | ', $links ), dcarr_kses_form()) );
 	}
 	$contact                = wp_get_user_contact_methods( $current_user );
 	$contact['description'] = 'Description';
@@ -6534,7 +6534,7 @@ Show <input type="checkbox" name="speeches" value="1"
 	}
 	if ( isset( $_GET['speeches'] ) || isset( $_GET['everything'] ) ) {
 		echo '<h2 id="my_data_speeches">Speeches</h2>';
-		echo wp_kses_post( wp4t_speeches_by_manual( $current_user->ID ) );
+		echo wp_kses(wp4t_speeches_by_manual( $current_user->ID ) , dcarr_kses_form());
 	}
 	if ( isset( $_GET['evaluations'] ) || isset( $_GET['everything'] ) ) {
 		echo '<h3 id="my_data_evaluations">Evaluations</h3>';
@@ -6689,7 +6689,7 @@ function wpt_suggest_all_roles() {
 	$history_table = $wpdb->base_prefix.'tm_history';
 	if(isset($_POST['suggest_all_subject'])) {
 		$suggest_all_subject = sanitize_text_field(stripslashes($_POST['suggest_all_subject']));
-		$suggest_all_message = wp_kses_post(stripslashes($_POST['suggest_all_message']));
+		$suggest_all_message = wp_kses(stripslashes($_POST['suggest_all_message']), dcarr_kses_form());
 		$suggest_all_weeks = intval($_POST['suggest_all_weeks']);
 		$suggest_all_active = intval($_POST['suggest_all_active']);
 		update_option('tm_suggest_all_subject',$suggest_all_subject);
@@ -6771,7 +6771,7 @@ function wpt_suggest_all_roles() {
 			$inactive_list .= sprintf('<option value="%d">%s</option>', intval( $member->ID ), esc_html( $member->display_name ) );
 	}
 	if($inactive_list)
-		$inactive_list = '<optgroup label="Has not taken a role in ' . intval($suggest_all_active) . ' weeks">' . wp_kses_post($inactive_list) . '</optgroup>';
+		$inactive_list = '<optgroup label="Has not taken a role in ' . intval($suggest_all_active) . ' weeks">' . wp_kses($inactive_list, dcarr_kses_form()) . '</optgroup>';
 	if(isset($_POST['send'])) {
 		$message_log = '';
 		$blogname = get_option('blogname');
@@ -6781,7 +6781,7 @@ function wpt_suggest_all_roles() {
 			$email = $member_email[$suggested];
 			$role = stripslashes($_POST['role'][$index]);
 			$message = str_replace('*|EMAIL|*',$email,stripslashes($_POST['message'][$index]));
-			$message_log .= sprintf('<h3>To %s %s</h3>', esc_html($email), esc_html($subject) )."\n". wp_kses_post($message);
+			$message_log .= sprintf('<h3>To %s %s</h3>', esc_html($email), esc_html($subject) )."\n". wp_kses($message, dcarr_kses_form());
 			$mail['to'] = $email;
 			$mail['subject'] = $subject;
 			$mail['html'] = $message;
@@ -6860,9 +6860,9 @@ function wpt_suggest_all_roles() {
 	printf('<form action="%s" method="get"><input type="hidden" name="page" value="wpt_suggest_all_roles"><p>Meeting <select name="meeting">%s</select> <button>Change</button></p></form>',esc_url(admin_url('admin.php')),wp_kses($o,dcarr_kses_form()));
 	printf('<p>The VP Education, Toastmaster of the Day, or other leader can use this form to quickly suggest roles to members who do not currently have one, with suggestions favoring members who have not held a given role recently.</p><p>Current settings: try to recommend members who have not held a given role in <strong>%d weeks</strong> but who have been active participants within <strong>%d weeks</strong> (<a href="#configure">configure</a>). If messages were sent previously for this meeting, a log will be shown to the right.</p>',intval($suggest_all_weeks),intval($suggest_all_active));
 	if(!empty($filled_roles))
-	echo '<p>Filled roles: ' . wp_kses_post( implode( ' ', $filled_roles ) ) . '</p>';
+	echo '<p>Filled roles: ' . wp_kses(implode( ' ', $filled_roles ) , dcarr_kses_form()) . '</p>';
 	if(!empty($absent_members))
-	echo '<p>Planned absences: ' . wp_kses_post( implode( ' ', $absent_members ) ) . '</p>';
+	echo '<p>Planned absences: ' . wp_kses(implode( ' ', $absent_members ) , dcarr_kses_form()) . '</p>';
 	printf('<form method="post" action="%s"><input type="hidden" name="post_id" value="%d">',esc_url(admin_url('admin.php?page=wpt_suggest_all_roles&meeting='.intval($meeting_id))),intval($meeting->ID));
 	$count = 0;
 	$priority_roles = ['Toastmaster of the Day','Speaker','Evaluator'];
@@ -6922,13 +6922,13 @@ function wpt_suggest_all_roles() {
 			$held = wp4t_last_held_role($key, $role);
 			if($held)
 				$held = '<em>Last held role: ' . esc_html( $held ) . '</em>';
-			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>', intval( $key ), esc_html( $wp4t_member_list[$key] ), wp_kses_post( $held ) );
+			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>', intval( $key ), esc_html( $wp4t_member_list[$key] ), wp_kses($held , dcarr_kses_form()) );
 		}
 		foreach($other_keys as $key) {
 			$held = wp4t_last_held_role($key, $role);
 			if($held)
 				$held = '<em>Last held role: '.esc_html($held).'</em>';
-			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>',intval($key),esc_html($wp4t_member_list[$key]),wp_kses_post($held));
+			$nominee_dropdown .= sprintf('<option value="%d">%s %s</option>',intval($key),esc_html($wp4t_member_list[$key]),wp_kses($held, dcarr_kses_form()));
 		}
 		$dropdown = $previous_suggestion.$nominee_dropdown.$inactive_list.$hasrole_options;
 		printf('<p><input type="checkbox" ' . checked( true, true, false ) . ' name="send[]" value="%d"> #%d %s<br><select name="suggested[%d]">%s</select></p>',intval($count),intval($count),esc_html($role),intval($count),wp_kses($dropdown,dcarr_kses_form()));
@@ -6936,7 +6936,7 @@ function wpt_suggest_all_roles() {
 		printf('<input type="hidden" name="role[%d]" value="%s">',intval($count),esc_attr($role));
 		printf('<div><input type="text" name="subject[%d]" value="%s" style="width: 450px"></div>',intval($count),esc_attr($subject));
 		$message = wp4t_tm_oneclick_message($meeting->ID,$role,$nonce,$shortdate,$suggest_all_message);
-		printf('<div><textarea name="message[%d]" class="mce" style="width: 450px" rows="10">%s</textarea></div>',intval($count),wp_kses_post($message));
+		printf('<div><textarea name="message[%d]" class="mce" style="width: 450px" rows="10">%s</textarea></div>',intval($count),wp_kses($message, dcarr_kses_form()));
 	}
 	submit_button('Send Suggestions');
 	echo '</form></div>';
@@ -6953,7 +6953,7 @@ function wpt_suggest_all_roles() {
 	printf('<form method="post" action="%s">',esc_url(admin_url('admin.php?page=wpt_suggest_all_roles')));
 	echo '<p>You can change the default message and recommencation criteria.</p>';
 	printf('<div><input type="text" name="suggest_all_subject" style="width: 600px" value="%s"></div>',esc_attr($suggest_all_subject));
-	printf('<div><textarea name="suggest_all_message" class="mce" style="width: 600px" rows="10">%s</textarea></div>',wp_kses_post($suggest_all_message));
+	printf('<div><textarea name="suggest_all_message" class="mce" style="width: 600px" rows="10">%s</textarea></div>',wp_kses($suggest_all_message, dcarr_kses_form()));
 	echo '<p>Placeholder codes [role] [shortdate] [yesbutton] [absencebutton]</p>';
 	printf('<div>Favor recommending members who have not attended for <input type="number" name="suggest_all_weeks" value="%s"> weeks</div>',intval($suggest_all_weeks));
 	printf('<div>Consider members active if they have attended / held a role within <input type="number" name="suggest_all_active" value="%s"> weeks</div>',intval($suggest_all_active));
@@ -7526,7 +7526,7 @@ function wpt_vote_by_email($content) {
 			}
 		}
 		if(!empty($email_vote)) {
-			$content .= '<hr><h2>Other Open Ballots</h2>' . wp_kses_post($email_vote);
+			$content .= '<hr><h2>Other Open Ballots</h2>' . wp_kses($email_vote, dcarr_kses_form());
 		}
 
 			if(user_can($user->ID,'edit_others_posts')) {

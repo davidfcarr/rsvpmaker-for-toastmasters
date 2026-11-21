@@ -404,7 +404,7 @@ export default function RoleBlock(props) {
                                     });
                                 }
                             }} ><span className="agenda-tooltip-text">{mytranslate('Take Role', data)}</span><Icon icon={plusCircle} /></button>}
-                            {isMe && <button onClick={function (event) {
+                            {!isOpen && <button onClick={function (event) {
                                 let a = ('Speaker' == role) ? {
                                     'ID': 0, 'name': '', 'role': role, 'blockindex': blockindex, 'roleindex': roleindex, 'start': start, 'count': count, 'intro': '', 'title': '', 'manual': '', 'project': '', 'maxtime': 7, 'display_time': '5 - 7 minutes'
                                 } : {

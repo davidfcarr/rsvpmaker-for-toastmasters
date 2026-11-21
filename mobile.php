@@ -41,7 +41,7 @@ if(is_admin()) {
 <p><?php esc_html_e('Once you have installed the app, use the camera on your iOS or Android device to scan the QR code shown below. This will authorize the app to access this website.','rsvpmaker-for-toastmasters'); ?></p>
 <?php
 $deeplink = 'toastmost:///Settings/?domain=' . sanitize_text_field( wp_unslash( $_SERVER['SERVER_NAME'] ) ) . '&code=' . $code;
-echo '<h3>' . esc_html__( 'Authorize the app for', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $user->display_name ) . '</h3>' . wp_kses_post( rsvpmaker_qr(['url' => $deeplink]) );
+echo '<h3>' . esc_html__( 'Authorize the app for', 'rsvpmaker-for-toastmasters' ) . ' ' . esc_html( $user->display_name ) . '</h3>' . wp_kses(rsvpmaker_qr(['url' => $deeplink]) , dcarr_kses_form());
 printf('<p><a href="%s">%s</a></p>', esc_url( $deeplink ), esc_html( $deeplink ) );
     printf('<p>%s</p><code>%s|%s</code>', esc_html__( 'Domain/code string:', 'rsvpmaker-for-toastmasters' ), esc_html( wp_unslash( $_SERVER['SERVER_NAME'] ) ), esc_html( $code ) );
     if(current_user_can('manage_options')) {
@@ -53,10 +53,10 @@ printf('<p><a href="%s">%s</a></p>', esc_url( $deeplink ), esc_html( $deeplink )
         }
     }
 $store = 'https://apps.apple.com/us/app/toastmost/id6741133200';
-echo '<h3 id="iosdownload" style="margin-top: 500px;">iOS App Store</h3>'.wp_kses_post( rsvpmaker_qr(['url' => $store]) );
+echo '<h3 id="iosdownload" style="margin-top: 500px;">iOS App Store</h3>'.wp_kses(rsvpmaker_qr(['url' => $store]) , dcarr_kses_form());
 printf('<p><a href="%s">%s</a></p>', esc_url( $store ), esc_html( $store ) );
 $store = 'https://play.google.com/store/apps/details?id=com.toastmost.mobileagenda';
-echo '<h3 id="androiddownload" style="margin-top: 500px;">Android Play Store</h3>'.wp_kses_post( rsvpmaker_qr(['url' => $store]) );
+echo '<h3 id="androiddownload" style="margin-top: 500px;">Android Play Store</h3>'.wp_kses(rsvpmaker_qr(['url' => $store]) , dcarr_kses_form());
 printf('<p><a href="%s">%s</a></p>', esc_url( $store ), esc_html( $store ) );
 
 }

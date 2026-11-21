@@ -1693,7 +1693,7 @@ function wp4t_tm_admin_page_top( $headline, $sidebar = '' ) {
 
 
 
-	printf( '<div id="wrap" class="%s toastmasters">%s<h1>%s</h1>', esc_attr( $hook ), wp_kses_post( $print ), esc_html( $headline ) );
+	printf( '<div id="wrap" class="%s toastmasters">%s<h1>%s</h1>', esc_attr( $hook ), wp_kses($print , dcarr_kses_form()), esc_html( $headline ) );
 
 
 
@@ -4429,7 +4429,7 @@ $preview = (empty($thumbnail)) ? '' : sprintf('<br>Suggestion <img src="%s" styl
 
 
 
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 
 
 
@@ -4437,7 +4437,7 @@ $preview = (empty($thumbnail)) ? '' : sprintf('<br>Suggestion <img src="%s" styl
 
 
 
-<p>Featured image (optional, include complete url)<br><input  style="width: 80%" type="text" name="image" value="<?php echo esc_url( $thumbnail ); ?>"><?php echo wp_kses_post( $preview ); ?></p><p><button>Add</button></p></form>	
+<p>Featured image (optional, include complete url)<br><input  style="width: 80%" type="text" name="image" value="<?php echo esc_url( $thumbnail ); ?>"><?php echo wp_kses($preview , dcarr_kses_form()); ?></p><p><button>Add</button></p></form>	
 
 
 
@@ -4449,7 +4449,7 @@ $preview = (empty($thumbnail)) ? '' : sprintf('<br>Suggestion <img src="%s" styl
 
 
 
-<?php rsvpmaker_nonce(); ?>
+<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 
 
 
@@ -4813,7 +4813,7 @@ function wp4t_jsonBlockDataOutput($block, $post_id) {
 			$block->innerHTML = sprintf(
 				'<p class="%s">%s</p>',
 				esc_attr( $class_name ),
-				wp_kses_post( (string) $block->attrs->content )
+				wp_kses( (string) $block->attrs->content , dcarr_kses_form())
 			);
 		}
 	}
@@ -6828,7 +6828,7 @@ function wp4t_tm_member_profile_display($attributes) {
 
 		if($showBio &&!empty($profile['description']))
 
-			echo wp_kses_post(wpautop($profile['description']));;
+			echo wp_kses(wpautop($profile['description']), dcarr_kses_form());;
 
 		foreach($profileMap as $key => $label) {
 

@@ -130,7 +130,7 @@ function wp4toastmasters_history() {
 	$timelord = rsvpmaker_nonce('query');
 	$export_link = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s">Export Summary</a>', esc_url( admin_url( 'admin.php' ) ), 'import_export', esc_attr( $nonce ), esc_attr( $timelord ) );
 	$export_role = sprintf( '<a href="%s?page=%s&wp4t_tm_export=%s&%s&role=1">Export Role Report</a>', esc_url( admin_url( 'admin.php' ) ), 'import_export', esc_attr( $nonce ), esc_attr( $timelord ) );
-    $sidebar = sprintf('<div>Export Options (Spreadsheet/CSV)<br>%s<br>%s</div>', wp_kses_post( $export_link ), wp_kses_post( $export_role ) );
+    $sidebar = sprintf('<div>Export Options (Spreadsheet/CSV)<br>%s<br>%s</div>', wp_kses($export_link , dcarr_kses_form()), wp_kses($export_role , dcarr_kses_form()) );
     wpt_rsvpmaker_admin_heading(__('Reports','rsvpmaker-for-toastmasters'),__FUNCTION__,'',$sidebar);
     $last_update_all = get_transient('tm_history_update_all');
     if(empty($_GET['rsvp_print']) && (empty($last_update_all) || isset($_GET['refresh_cache']))) {
@@ -371,7 +371,7 @@ function wp4toastmasters_history_edit() {
                 $project_key = sanitize_text_field($_POST['_project'][$key]);
                 $project = wp4t_get_project_text($project_key);
                 $title = sanitize_text_field(stripslashes($_POST['_title'][$key]));
-                $intro = wp_kses_post(stripslashes($_POST['_intro'][$key]));
+                $intro = wp_kses(stripslashes($_POST['_intro'][$key]), dcarr_kses_form());
                 $sql = $wpdb->prepare("UPDATE %i SET manual=%s, project_key=%s, project=%s, title=%s, intro=%s WHERE history_id=%d", $speech_history_table, $manual,$project_key,$project,$title,$intro,$id);
                 $wpdb->query($sql);
             }
@@ -401,7 +401,7 @@ function wp4toastmasters_history_edit() {
                     $detailsform = wp4t_speaker_details_history($row->post_id, $field, $row, $row->id );
                 }
                 $wp4t_awe_user_dropdown = wp4t_awe_user_dropdown( $field, $row->user_id );
-                printf('<div><h3>%s</h3><div> %s %s </div></div>', esc_html( $role ), wp_kses_post( $wp4t_awe_user_dropdown ), wp_kses_post( $detailsform ) );
+                printf('<div><h3>%s</h3><div> %s %s </div></div>', esc_html( $role ), wp_kses($wp4t_awe_user_dropdown , dcarr_kses_form()), wp_kses($detailsform , dcarr_kses_form()) );
             }
         }
         if(!empty($delete)) {
@@ -493,8 +493,8 @@ function wp4toastmasters_history_edit() {
     <option value="all">%s</option>
     </select><br>
     <button>Filter</button>
-    </form>', esc_url( admin_url('admin.php') ), wp_kses_post( wp4t_awe_user_dropdown('user_id',$user_id, true, 'Overview') ), wp_kses_post( $latestchecked ), wp_kses_post( $speakerchecked ), wp_kses_post( $notallchecked ), wp_kses_post( $allchecked ), wp_kses_post( $nodatechecked ), wp_kses_post( $datechecked ), esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
-    echo wp_kses_post( $output );
+    </form>', esc_url( admin_url('admin.php') ), wp_kses(wp4t_awe_user_dropdown('user_id',$user_id, true, 'Overview') , dcarr_kses_form()), wp_kses($latestchecked , dcarr_kses_form()), wp_kses($speakerchecked , dcarr_kses_form()), wp_kses($notallchecked , dcarr_kses_form()), wp_kses($allchecked , dcarr_kses_form()), wp_kses($nodatechecked , dcarr_kses_form()), wp_kses($datechecked , dcarr_kses_form()), esc_attr( $since ), esc_attr( $limit ), esc_html( $limit ), esc_html__('No limit','rsvpmaker-for-toastmasters') );
+    echo wp_kses($output , dcarr_kses_form());
 }
 function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $function, $manual = '',$project_key='',$title='',$intro='', $domain='', $role_count = 0, $was = 0) {
     //echo "<p> $user_id, $role, $timestamp, $post_id, $function, $manual, $project_key, $title, $intro, $domain, role count $role_count, $was </p>";	
@@ -558,7 +558,7 @@ function wp4t_record_history_to_table($user_id, $role, $timestamp, $post_id, $fu
         $manual = sanitize_text_field($manual);
         $project_key = sanitize_text_field($project_key);
         $title = sanitize_text_field(stripslashes($title));
-        $intro = wp_kses_post(stripslashes($intro));
+        $intro = wp_kses(stripslashes($intro), dcarr_kses_form());
         // Check if there is already a speech record for this history_id
 		$speech_id = $wpdb->get_var( $wpdb->prepare( "SELECT speech_id from $speech_history_table WHERE history_id=%d", absint( $id ) ) );
 		if($speech_id) {
@@ -927,25 +927,25 @@ function wp4t_add_history_to_table_log($user_id, $role, $timestamp, $post_id, $f
     //echo '<div class="notice notice-success"><p>'.$message.'</p></div>';
     $short_message = '<strong>' . esc_html( $name ) . '</strong>: ' . esc_html( $role ) . ' ' . esc_html( (string) $role_count );
     if('toastmasters_reconcile' == $function)
-        echo '<div class="notice notice-success"><p>' . wp_kses_post( $short_message ) . '</p></div>';
+        echo '<div class="notice notice-success"><p>' . wp_kses($short_message , dcarr_kses_form()) . '</p></div>';
 }
 function wpt_update_speech_history_by_id_log($manual,$project_key,$project,$title,$post_id,$user_id) {
     $name = wp4t_get_member_name($user_id);
     $message = '<strong>' . esc_html( sprintf( 'Updated speech for %s', $name ) ) . '</strong>: ' . esc_html( $manual ) . ', ' . esc_html( $project ) . ', ' . esc_html( $title );
-    echo '<div class="notice notice-success"><p>' . wp_kses_post( $message ) . '</p></div>';
+    echo '<div class="notice notice-success"><p>' . wp_kses($message , dcarr_kses_form()) . '</p></div>';
 }
 //changed from assigned to Open
 function wpt_remove_history_by_id_log($was, $role, $post_id) {
     $name = wp4t_get_member_name($was);
     $message = '<strong>' . esc_html( sprintf( 'Removed %s', $name ) ) . '</strong>: ' . esc_html( $role );
-    echo '<div class="notice notice-success"><p>' . wp_kses_post( $message ) . '</p></div>';
+    echo '<div class="notice notice-success"><p>' . wp_kses($message , dcarr_kses_form()) . '</p></div>';
 }
 //changed from one member to another
 function wpt_update_history_by_id_log($user_id, $role, $post_id, $was) {
     $name = wp4t_get_member_name($user_id);
     $wasname = wp4t_get_member_name($was);
     $message = '<strong>' . esc_html( sprintf( 'Changed %s to %s', $wasname, $name ) ) . '</strong>: ' . esc_html( $role );
-    echo '<div class="notice notice-success"><p>' . wp_kses_post( $message ) . '</p></div>';
+    echo '<div class="notice notice-success"><p>' . wp_kses($message , dcarr_kses_form()) . '</p></div>';
 }
 function wp4t_tm_history_lastdid() {
     global $wpdb;
