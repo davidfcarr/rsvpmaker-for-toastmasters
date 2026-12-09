@@ -1136,7 +1136,7 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 		$votingdata['vote_counter'] = get_post_meta($vote_counter_post_id,'_role_Vote_Counter_1',true);
 		$votecounter = ($votingdata['vote_counter']) ? get_userdata($votingdata['vote_counter']) : null;
 		$votingdata['vote_counter_name'] = ($votecounter) ? $votecounter->display_name : '';
-		$votingdata['is_vote_counter'] = $votingdata['vote_counter'] == $authorized;
+		$votingdata['is_vote_counter'] = $is_vote_counter = $votingdata['vote_counter'] == $authorized;
 		if($votingdata['is_vote_counter']) {
 			$votingdata['vote_counter_logged_in'] = true;
 			add_post_meta($vote_counter_post_id,'vote_counter_logged_in',$authorized);
@@ -1192,6 +1192,7 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 			update_post_meta($vote_counter_post_id,'_role_Vote_Counter_1',$authorized);
 			$votingdata['vote_counter'] = $authorized;
 			$votingdata['is_vote_counter'] = true;
+			$is_vote_counter = true;
 		}
 		if(isset($data) && isset($data->close_ballot) && !empty($votingdata['can_close_signed_ballots'])) {
 			toastmasters_close_ballot( (int) $data->close_ballot );
@@ -1264,6 +1265,7 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 				delete_post_meta($post_id,'tm_ballot');
 				$sql = $wpdb->prepare("DELETE FROM $wpdb->postmeta WHERE post_id=%d AND (meta_key LIKE %s or meta_key = %s or meta_key LIKE %s)", $post_id, 'myvote%', 'added_votes', '%ballot%');
 				$wpdb->query($sql);	
+				wptm_delete_votes_for_post($post_id);
 				$votingdata['reset'] = $sql;
 			}
 			else {
@@ -1456,14 +1458,19 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 			$key = sanitize_text_field($data->key);
 			$ballot_post_id = isset($votingdata['ballot'][$key]->ballot_post_id) ? $votingdata['ballot'][$key]->ballot_post_id : $post_id;
 			$metakey = 'myvote_'.$key.'_'.$identifier;
-			if(!empty($data->signature))
-				update_post_meta($ballot_post_id,'_signedvote_'.$key.'_'.$identifier,sanitize_text_field($data->signature));
+			$signature = !empty($data->signature) ? sanitize_text_field($data->signature) : '';
 			add_post_meta($ballot_post_id,'audit_'.$metakey,$vote.' '.$_SERVER['REMOTE_ADDR'].' api '.date('r'));
-			$votingdata['voterecorded'] = $metakey;
-			update_post_meta($ballot_post_id,$metakey,$vote);
+			$vote_recorded = wptm_store_vote($ballot_post_id, $key, $identifier, $vote, $signature);
+			if($vote_recorded) {
+				$votingdata['voterecorded'] = $metakey;
+			}
+			else {
+				$votingdata['vote_record_error'] = 'vote_not_saved';
+			}
 		}
 
 		$votingdata['myvotes'] = [];
+		$votingdata['votes'] = array();
 
 		foreach($votingdata['ballot'] as $bkey => $bdata) {
 			if ( is_array( $bdata ) ) {
@@ -1471,64 +1478,75 @@ class WPTM_Regular_Voting extends WP_REST_Controller {
 				$votingdata['ballot'][$bkey] = $bdata;
 			}
 			$ballot_post_id = isset($bdata->ballot_post_id) ? (int) $bdata->ballot_post_id : $post_id;
-			$myvote_key = 'myvote_'.$bkey.'_'.$identifier;
-			$myvote_test = get_post_meta($ballot_post_id,$myvote_key,true);
+			$myvote_test = wptm_get_vote($ballot_post_id, $bkey, $identifier);
 			if($myvote_test)
 				$votingdata['myvotes'][] = $bkey;
-			$contestants = isset($bdata->contestants) && is_array($bdata->contestants) ? $bdata->contestants : array();
-			foreach($contestants as $contestant) {
-				$votingdata['votes'][$bkey][$contestant]['count'] = 0;
-				$votingdata['votes'][$bkey][$contestant]['voters'] = [];
+			if($is_vote_counter) {
+				$contestants = isset($bdata->contestants) && is_array($bdata->contestants) ? $bdata->contestants : array();
+				foreach($contestants as $contestant) {
+					$votingdata['votes'][$bkey][$contestant]['count'] = 0;
+					$votingdata['votes'][$bkey][$contestant]['voters'] = [];
+				}
 			}
 		}
 
-		$votingdata['added_votes'] = get_post_meta($post_id,'added_votes',true);
-		if(empty($votingdata['added_votes']))
-			$votingdata['added_votes'] = array();
-		$agenda_memberlist = get_transient('wp4t_memberlist');
-		$votingdata['agenda_memberlist'] = $agenda_memberlist;
-		if($agenda_memberlist && is_array($agenda_memberlist)) {
-			//normally will be set by previous agenda screen lookup
-			$votingdata['cached_memberlist'] = true;
-			foreach($agenda_memberlist as $member) {
-				$memberlist[] = array('label'=>$member['name'],'value'=>$member['name']);
-			}
-		}
-		else {
-			$votingdata['cached_memberlist'] = false;
-			$memberlist = [];
-			$members = wp4t_get_club_members();
-			foreach($members as $member) {
-				$memberlist[] = array('label'=>$member->display_name,'value'=>$member->display_name);
-			}
-			if(!empty($post_id)) {
-				$names = [];
-				$sql = $wpdb->prepare("SELECT first, last from ".$wpdb->prefix."rsvpmaker WHERE event=%d ORDER BY first, last", $post_id);
-				$rsvps = $wpdb->get_results($sql);
-				if($rsvps) {
-					foreach($rsvps as $rsvp) {
-						$display_name = $rsvp->first.' '.$rsvp->last;
-						if(!in_array($display_name,$memberlist))
-							$memberlist[] = array('label'=>$display_name,'value'=>$display_name.' (guest)');
-					}
+		if($is_vote_counter) {
+			$votingdata['added_votes'] = get_post_meta($post_id,'added_votes',true);
+			if(empty($votingdata['added_votes']))
+				$votingdata['added_votes'] = array();
+			$agenda_memberlist = get_transient('wp4t_memberlist');
+			$votingdata['agenda_memberlist'] = $agenda_memberlist;
+			if($agenda_memberlist && is_array($agenda_memberlist)) {
+				//normally will be set by previous agenda screen lookup
+				$votingdata['cached_memberlist'] = true;
+				foreach($agenda_memberlist as $member) {
+					$memberlist[] = array('label'=>$member['name'],'value'=>$member['name']);
 				}
-				$sql = $wpdb->prepare("SELECT meta_value as display_name from $wpdb->postmeta WHERE post_id=%d and meta_key LIKE %s", $post_id, '_role_%');
-				$guestroles = $wpdb->get_results( $sql );
-				if($guestroles) {
-					foreach($guestroles as $row) {
-						if(!is_numeric($row->display_name))
-						{
-							if(!in_array($row->display_name,$memberlist) || !in_array($row->display_name,$memberlist))
-								$memberlist[] = array('label'=>$row->display_name,'value'=>$row->display_name);
+			}
+			else {
+				$votingdata['cached_memberlist'] = false;
+				$memberlist = [];
+				$members = wp4t_get_club_members();
+				foreach($members as $member) {
+					$memberlist[] = array('label'=>$member->display_name,'value'=>$member->display_name);
+				}
+				if(!empty($post_id)) {
+					$names = [];
+					$sql = $wpdb->prepare("SELECT first, last from ".$wpdb->prefix."rsvpmaker WHERE event=%d ORDER BY first, last", $post_id);
+					$rsvps = $wpdb->get_results($sql);
+					if($rsvps) {
+						foreach($rsvps as $rsvp) {
+							$display_name = $rsvp->first.' '.$rsvp->last;
+							if(!in_array($display_name,$memberlist))
+								$memberlist[] = array('label'=>$display_name,'value'=>$display_name.' (guest)');
+						}
+					}
+					$sql = $wpdb->prepare("SELECT meta_value as display_name from $wpdb->postmeta WHERE post_id=%d and meta_key LIKE %s", $post_id, '_role_%');
+					$guestroles = $wpdb->get_results( $sql );
+					if($guestroles) {
+						foreach($guestroles as $row) {
+							if(!is_numeric($row->display_name))
+							{
+								if(!in_array($row->display_name,$memberlist) || !in_array($row->display_name,$memberlist))
+									$memberlist[] = array('label'=>$row->display_name,'value'=>$row->display_name);
+							}
 						}
 					}
 				}
 			}
+			$voteresult = wptm_count_votes($post_id, $votingdata);
+			$votingdata['votecount'] = $voteresult['output'];
+			$votingdata['winners'] = $voteresult['winners'];
+			$votingdata['memberlist'] = $memberlist;
 		}
-		$voteresult = wptm_count_votes($post_id, $votingdata);
-		$votingdata['votecount'] = $voteresult['output'];
-		$votingdata['winners'] = $voteresult['winners'];
-		$votingdata['memberlist'] = $memberlist;
+		else {
+			$votingdata['added_votes'] = array();
+			$votingdata['agenda_memberlist'] = array();
+			$votingdata['cached_memberlist'] = false;
+			$votingdata['votecount'] = '';
+			$votingdata['winners'] = '';
+			$votingdata['memberlist'] = array();
+		}
 		$encode_probe = wp_json_encode( $votingdata );
 		if ( false === $encode_probe ) {
 			return new WP_REST_Response(

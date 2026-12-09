@@ -2919,40 +2919,96 @@ function wp4t_import_fth() {
 		wp4t_tm_admin_page_bottom( $hook );
 	}
 }
+
+function toastmasters_activity_log_format($row) {
+	global $rsvp_options;
+	$varr = maybe_unserialize($row->meta_value);
+	if(!is_array($varr))
+		return;
+	$base_key = str_replace('_changed','',$row->meta_key);
+	$assigned_to = $varr['assigned_to'] ? $varr['assigned_to'] : 0;
+	$by_id = $varr['by'] ? $varr['by'] : 0;
+	$by = wp4t_get_member_name($by_id);
+	$was = $varr['was'] ? $varr['was'] : 0;
+	$name = wp4t_get_member_name($assigned_to);
+	$role = wp4t_clean_role($base_key, true);
+	$previously = ($was) ? ', previously '.wp4t_get_member_name($was) : '';
+	if($assigned_to == $by_id)
+		$action = sprintf('<strong>%s</strong> signed up for %s', $name, $role);
+	elseif($assigned_to == 0 && $was != 0) {
+		if($by_id == $was) {
+			$action = sprintf('<strong>%s</strong> <em>withdrew from %s</em>', wp4t_get_member_name($was), $role);
+		}
+		else {
+			$action = sprintf('<strong>%s</strong> <em>removed from %s by %s</em>', wp4t_get_member_name($was), $role, $by);
+		}
+	}
+	else
+		$action = sprintf('<strong>%s</strong> assigned to %s%s, changed by %s', $name, $role, $previously, $by);
+	if($row->post_id) {
+		$event = get_rsvpmaker_event( $row->post_id );
+		$action .= ' for <a href="'.get_permalink($row->post_id).'">'.$event->post_title.' '.rsvpmaker_date($rsvp_options['long_date'],$event->ts_start).'</a>';
+	}
+	$action .= ' <small>(changed '.rsvpmaker_date($rsvp_options['long_date'].' '.$rsvp_options['time_format'],intval($varr['time'])).')</small>';
+	return '<div>'.$action.'</div>'."\n";
+}
+
 function toastmasters_activity_log() {
 	$hook = wp4t_tm_admin_page_top( esc_html__( 'Activity Log', 'rsvpmaker-for-toastmasters' ) );
-	global $wpdb;
-	$log = '';
-	if ( isset( $_REQUEST['filter'] ) ) {
-		$filter    = preg_replace( '[^a-zA-Z0-9 ]', '', sanitize_text_field($_REQUEST['filter']) );
-		$activity_sql = $wpdb->prepare("SELECT meta_value from $wpdb->postmeta WHERE (meta_key='_activity' OR meta_key='_activity_editor') AND meta_value LIKE %s ORDER BY meta_id DESC LIMIT 0,1000", '%' . $wpdb->esc_like( $filter ) . '%');
-	} else {
-		$activity_sql = "SELECT meta_value from $wpdb->postmeta WHERE (meta_key='_activity' OR meta_key='_activity_editor') ORDER BY meta_id DESC LIMIT 0,1000";
+	if(isset($_REQUEST['notification_test'])) {
+		$future = rsvpmaker_get_future_events(1);
+		wp_unschedule_hook( 'wp4t_log_notify'); //clear any that might be waiting
+		wp_schedule_single_event( time()+15, 'wp4t_log_notify', array($future[0]->ID));
+		printf('<p>Notification test scheduled for event ID %d, 15 second delay</p>', $future[0]->ID);
 	}
-	$log          = $wpdb->get_results( $activity_sql );
-	$output       = '';
-	foreach ( $log as $row ) {
-		$output .= '<p>' . esc_html( $row->meta_value ) . '</p>';
+
+	global $wpdb, $rsvp_options;
+	$output = '';
+
+	$sql = "SELECT * FROM $wpdb->postmeta WHERE meta_key LIKE '_changed_role_%' ORDER BY `meta_id` DESC LIMIT 100;";
+	$results = $wpdb->get_results($sql);
+
+	foreach($results as $row) {
+		$output .= toastmasters_activity_log_format($row);
 	}
-	?>
-<p><em><?php esc_html_e( 'Optionally, you can filter by the name of a member or by a keyword such as "edited" or "withdrawn."', 'rsvpmaker-for-toastmasters' ); ?></em></p>
-<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
-<input type="hidden" name="page" value="toastmasters_activity_log" />
-<input type="text" name="filter" value="
-	<?php
-	if ( isset( $_REQUEST['filter'] ) ) {
-		echo esc_html($_REQUEST['filter']);}
-	?>
-	" />
-<button>Filter</button>
-<?php wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
-</form>
-	<?php
 	if ( ! empty( $output ) ) {
 		echo wp_kses($output , dcarr_kses_form());
 	}
+	printf('<p><a href="%s">Test Email Notification</a></p>', add_query_arg('notification_test', 1));
+
+	echo wp4t_metadata_cleanup();
+
 	wp4t_tm_admin_page_bottom( $hook );
 }
+//triggered from cron
+add_action( 'wp4t_metadata_cleanup', 'wp4t_metadata_cleanup' );
+function wp4t_metadata_cleanup() {
+	global $wpdb, $rsvp_options;
+	$output = '<p>running metadata cleanup...</p>';
+	$past = rsvpmaker_get_past_events( '', 50 );
+	array_splice($past, 0, 2); // remove the most recent past event from deletion consideration
+	$todelete = array('vote_counter_logged_in','_changed','_activity','_blocksdata','reminder','suggest','myvote','oneclick');
+	foreach($past as $pastindex => $p) {
+		$sql = "SELECT * FROM $wpdb->postmeta WHERE post_id = $p->ID ORDER BY `meta_id` DESC";
+		$results = $wpdb->get_results($sql);
+		$found = '';
+		foreach($results as $index => $row) {
+				foreach($todelete as $key) {
+					if(strpos($row->meta_key,$key) !== false) {
+						delete_post_meta($row->post_id, $row->meta_key);
+						$found .= sprintf('<div>Deleted meta: %s</div>', $row->meta_key);
+					}
+			}
+		}
+		if(!empty($found)) {
+			$output .= sprintf('<h3>%s %s</h3>', $p->post_title, rsvpmaker_date($rsvp_options['long_date'],$p->ts_start));
+			$output .= $found;
+		}
+	}
+	error_log('wp4t_metadata_cleanup: '.$output);
+	return $output;
+}
+
 function toastmasters_progress_report( $user_id ) {
 	ob_start();
 	if ( ! $user_id ) {
@@ -7070,16 +7126,10 @@ function wptm_collect_signed_ballot_votes( $ballot_post_id, $ballot_key, $contes
 		);
 	}
 
-	$like_key = $wpdb->esc_like( 'myvote_' . $ballot_key . '_' ) . '%';
-	$sql = $wpdb->prepare(
-		"SELECT meta_key, meta_value FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s ORDER BY meta_key, meta_value",
-		(int) $ballot_post_id,
-		$like_key
-	);
-	$rows = $wpdb->get_results( $sql );
+	$rows = wptm_get_votes_for_ballot( (int) $ballot_post_id, $ballot_key );
 	if ( $rows ) {
 		foreach ( $rows as $row ) {
-			$choice = sanitize_text_field( $row->meta_value );
+			$choice = sanitize_text_field( (string) ( $row['vote_value'] ?? '' ) );
 			if ( '' === $choice ) {
 				continue;
 			}
@@ -7091,15 +7141,15 @@ function wptm_collect_signed_ballot_votes( $ballot_post_id, $ballot_key, $contes
 				);
 			}
 
-			$identifier = substr( $row->meta_key, strlen( 'myvote_' . $ballot_key . '_' ) );
+			$identifier = sanitize_text_field( (string) ( $row['identifier'] ?? '' ) );
 			$voter_name = '';
 			if ( is_numeric( $identifier ) && (int) $identifier > 0 ) {
 				$voter_name = wp4t_get_member_name( (int) $identifier );
 			}
 			if ( empty( $voter_name ) ) {
-				$stored_signature = get_post_meta( $ballot_post_id, '_signedvote_' . $ballot_key . '_' . $identifier, true );
+				$stored_signature = sanitize_text_field( (string) ( $row['signature'] ?? '' ) );
 				if ( ! empty( $stored_signature ) ) {
-					$voter_name = sanitize_text_field( $stored_signature );
+					$voter_name = $stored_signature;
 				}
 			}
 
@@ -7392,6 +7442,49 @@ function toastmasters_member_votes ($args=[]) {
 			$closed_rows[] = $row;
 		}
 	}
+	$vote_table_stats = wptm_votes_table_stats();
+
+	echo '<h2>' . esc_html__( 'Vote Storage Diagnostics', 'rsvpmaker-for-toastmasters' ) . '</h2>';
+	echo '<div style="padding:10px;border:1px solid #ccd0d4;margin:10px 0;background:#f6f7f7;">';
+	echo '<p><strong>' . esc_html__( 'Votes table', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( $vote_table_stats['table_name'] ) . '</p>';
+	echo '<p><strong>' . esc_html__( 'Schema version', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( (string) $vote_table_stats['schema_version'] ) . '</p>';
+	echo '<p><strong>' . esc_html__( 'Table status', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( $vote_table_stats['table_exists'] ? 'ready' : 'missing' ) . '</p>';
+	if ( $vote_table_stats['table_exists'] ) {
+		echo '<p><strong>' . esc_html__( 'Vote rows', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( (string) $vote_table_stats['rows'] ) . '</p>';
+		echo '<p><strong>' . esc_html__( 'Ballot posts with votes', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( (string) $vote_table_stats['ballot_post_count'] ) . '</p>';
+		echo '<p><strong>' . esc_html__( 'Legacy postmeta vote rows', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( (string) $vote_table_stats['legacy_postmeta_rows'] ) . '</p>';
+	} else {
+		echo '<p style="color:#b32d2e;">' . esc_html__( 'Votes table is missing. Votes are falling back to legacy postmeta reads.', 'rsvpmaker-for-toastmasters' ) . '</p>';
+	}
+
+	if ( ! empty( $all_rows ) ) {
+		echo '<h3>' . esc_html__( 'Per-ballot stored vote rows', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Ballot', 'rsvpmaker-for-toastmasters' ) . '</th><th>' . esc_html__( 'Status', 'rsvpmaker-for-toastmasters' ) . '</th><th>' . esc_html__( 'Stored rows', 'rsvpmaker-for-toastmasters' ) . '</th></tr></thead><tbody>';
+		foreach ( $all_rows as $diag_row ) {
+			$diag_post = $diag_row['post'];
+			$diag_ballot_key = $diag_row['ballot_key'];
+			$diag_ballot = $diag_row['ballot'];
+			$stored_rows = wptm_get_votes_for_ballot( (int) $diag_post->ID, $diag_ballot_key );
+			echo '<tr>';
+			echo '<td>' . esc_html( get_the_title( $diag_post->ID ) . ' — ' . $diag_ballot_key ) . '</td>';
+			echo '<td>' . esc_html( $diag_ballot->status ) . '</td>';
+			echo '<td>' . esc_html( (string) count( $stored_rows ) ) . '</td>';
+			echo '</tr>';
+		}
+		echo '</tbody></table>';
+
+		$plan_row = wptm_votes_table_explain_lookup( (int) $all_rows[0]['post']->ID, $all_rows[0]['ballot_key'] );
+		if ( ! empty( $plan_row ) ) {
+			$used_key = empty( $plan_row['key'] ) ? '' : $plan_row['key'];
+			echo '<h3>' . esc_html__( 'Index usage check', 'rsvpmaker-for-toastmasters' ) . '</h3>';
+			echo '<p><strong>' . esc_html__( 'EXPLAIN key', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( $used_key ? $used_key : '(none)' ) . '</p>';
+			echo '<p><strong>' . esc_html__( 'EXPLAIN type', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( empty( $plan_row['type'] ) ? '' : $plan_row['type'] ) . ' | <strong>' . esc_html__( 'rows', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html( empty( $plan_row['rows'] ) ? '' : (string) $plan_row['rows'] ) . '</p>';
+			if ( ! in_array( $used_key, array( 'ballot_contest', 'ballot_identifier' ), true ) ) {
+				echo '<p style="color:#b32d2e;"><strong>' . esc_html__( 'Warning', 'rsvpmaker-for-toastmasters' ) . ':</strong> ' . esc_html__( 'Expected vote index not selected for lookup query.', 'rsvpmaker-for-toastmasters' ) . '</p>';
+			}
+		}
+	}
+	echo '</div>';
 
 	echo '<h2>' . esc_html__( 'Open Signed Ballots', 'rsvpmaker-for-toastmasters' ) . '</h2>';
 	if ( empty( $open_rows ) ) {
@@ -7499,13 +7592,17 @@ function wpt_vote_by_email($content) {
 				return '<p>Voting is closed.</p>';
 			$bkey = wp_unslash(sanitize_text_field($_GET['ballot']));
 			$choice = wp_unslash(sanitize_text_field($_GET['choice']));
-			$metakey = 'myvote_'.$bkey.'_'.$user->ID;
-			if(get_post_meta($post->ID,$metakey,true)) {
+			$existing_vote = wptm_get_vote( $post->ID, $bkey, $user->ID );
+			if($existing_vote) {
 				$content .= '<p>You have already voted.</p>';
 			}
 			else {
-				update_post_meta($post->ID,$metakey,$choice);
-				$content .= sprintf('<p>Recorded your vote for %s: %s</p>', esc_html($bkey), esc_html($choice) );
+				$stored = wptm_store_vote( $post->ID, $bkey, $user->ID, $choice );
+				if ( $stored ) {
+					$content .= sprintf('<p>Recorded your vote for %s: %s</p>', esc_html($bkey), esc_html($choice) );
+				} else {
+					$content .= '<p>Could not record your vote.</p>';
+				}
 			}
 		$email_vote = '';
 		$sql = $wpdb->prepare( "SELECT post_id, meta_key, meta_value FROM $wpdb->posts p JOIN $wpdb->postmeta m ON p.ID = m.post_id WHERE p.post_type=%s AND m.`meta_key` = %s ORDER BY `meta_id` DESC", 'tmminutes', 'tm_ballot' );
@@ -7514,8 +7611,7 @@ function wpt_vote_by_email($content) {
 			$ballot = unserialize($row->meta_value);
 				if(is_array($ballot)) {
 					foreach($ballot as $bkey => $bdata) {
-						$metakey = 'myvote_'.$bkey.'_'.$user->ID;
-						if(get_post_meta($row->post_id,$metakey,true)) {
+						if(wptm_get_vote( $row->post_id, $bkey, $user->ID )) {
 							continue;
 						}
 						$email_vote .= sprintf('<h3>%s</h3>'."\n",$bkey);

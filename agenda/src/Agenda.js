@@ -91,7 +91,8 @@ export default function Agenda(props) {
         if ('react-agenda' != scrollTo) setScrollTo('react-agenda');
     }, [mode]);
 
-    const { isLoading, isFetching, isSuccess, isError, data: axiosdata, error, refetch } = useBlocks(post_id);
+    const blocksRefetchInterval = ('voting' === mode) ? false : 60000;
+    const { isLoading, isFetching, isSuccess, isError, data: axiosdata, error, refetch } = useBlocks(post_id, '', false, blocksRefetchInterval);
     const data = axiosdata?.data;
 
         useEffect(() => {

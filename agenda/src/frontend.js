@@ -62,7 +62,7 @@ window.addEventListener('load', async function(event) {
     const evalme = currentdoc.getAttribute('evalme');
     console.log('mode_init',mode_init);
 
-    if('meeting_vote' == mode_init) {
+    if(('meeting_vote' == mode_init) || ('voting' == mode_init)) {
         console.log('load voting tool');
         const rsvpsection = document.getElementById('rsvpsection');
         if(rsvpsection) {

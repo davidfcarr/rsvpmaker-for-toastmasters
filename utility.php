@@ -402,9 +402,10 @@ function wp4t_awe_rest_user_options( $role, $post_id ) {
 	}
 	
 	if ( ! wp_next_scheduled( 'wp4t_refresh_tm_history' ) ) {
-
 		wp_schedule_event( rsvpmaker_strtotime( 'tomorrow 02:00' ), 'daily', 'wp4t_refresh_tm_history' );
-
+	}
+	if ( ! wp_next_scheduled( 'wp4t_metadata_cleanup' ) ) {
+		wp_schedule_event( rsvpmaker_strtotime( 'tomorrow 03:00' ), 'daily', 'wp4t_metadata_cleanup' );
 	}
 
 	$options[] = array('label' => 'Open', 'name' => 'Open', 'value' => 0);
@@ -562,29 +563,21 @@ function wp4t_awe_assign_dropdown( $role, $random_assigned ) {
 
 
 
-function wp4t_clean_role( $role ) {
-
-
+function wp4t_clean_role( $role, $preserve_numbers = false ) {
 
 	$role = str_replace('_role_','',$role);
 
-
-
 	$role = str_replace('_suggest_','',$role);
 
-
-
-	$role = preg_replace( '/[0-9]/', '', $role );
-
-
+	if ( ! $preserve_numbers ) {
+		$role = preg_replace( '/[0-9]/', '', $role );
+	}
 
 	$role = str_replace( '_', ' ', $role );
 
 	return trim( $role );
 
 }
-
-
 
 function future_toastmaster_meetings( $limit = 10 ) {
 
@@ -3768,6 +3761,268 @@ function wptm_sort_contests_by_count_desc(array &$data): void {
 
 }
 
+function wptm_votes_table_name() {
+	global $wpdb;
+	return $wpdb->prefix . 'wptm_votes';
+}
+
+function wptm_votes_table_exists( $refresh = false ) {
+	static $exists = null;
+	if ( $refresh ) {
+		$exists = null;
+	}
+	if ( null !== $exists ) {
+		return $exists;
+	}
+	global $wpdb;
+	$table = wptm_votes_table_name();
+	$exists = ( $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) );
+	return $exists;
+}
+
+function wptm_migrate_legacy_postmeta_votes_to_table() {
+	if ( ! wptm_votes_table_exists( true ) ) {
+		return;
+	}
+
+	global $wpdb;
+	$table = wptm_votes_table_name();
+	$rows = $wpdb->get_results(
+		"SELECT post_id, meta_key, meta_value FROM $wpdb->postmeta WHERE meta_key LIKE 'myvote_%'"
+	);
+	if ( empty( $rows ) || ! is_array( $rows ) ) {
+		return;
+	}
+
+	$now = current_time( 'mysql' );
+	foreach ( $rows as $row ) {
+		if ( empty( $row->meta_key ) || 0 !== strpos( $row->meta_key, 'myvote_' ) ) {
+			continue;
+		}
+		$payload = substr( (string) $row->meta_key, 7 );
+		$last_separator = strrpos( $payload, '_' );
+		if ( false === $last_separator ) {
+			continue;
+		}
+		$contest_key = sanitize_text_field( substr( $payload, 0, $last_separator ) );
+		$identifier = sanitize_text_field( substr( $payload, $last_separator + 1 ) );
+		if ( '' === $contest_key || '' === $identifier ) {
+			continue;
+		}
+		$vote_value = sanitize_text_field( (string) $row->meta_value );
+		$signature = get_post_meta( (int) $row->post_id, '_signedvote_' . $contest_key . '_' . $identifier, true );
+		$signature = '' === $signature ? null : sanitize_text_field( (string) $signature );
+
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO $table (ballot_post_id, contest_key, identifier, vote_value, signature, created_at, updated_at)
+				VALUES (%d, %s, %s, %s, %s, %s, %s)
+				ON DUPLICATE KEY UPDATE vote_value = VALUES(vote_value), signature = VALUES(signature), updated_at = VALUES(updated_at)",
+				(int) $row->post_id,
+				$contest_key,
+				$identifier,
+				$vote_value,
+				$signature,
+				$now,
+				$now
+			)
+		);
+	}
+}
+
+function wptm_votes_table_maybe_upgrade() {
+	$schema_version = (int) get_option( 'wptm_votes_table_schema_version', 0 );
+	if ( $schema_version >= 1 ) {
+		return;
+	}
+
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$table = wptm_votes_table_name();
+	$charset_collate = $wpdb->get_charset_collate();
+	$sql = "CREATE TABLE $table (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		ballot_post_id bigint(20) unsigned NOT NULL,
+		contest_key varchar(190) NOT NULL,
+		identifier varchar(190) NOT NULL,
+		vote_value text NOT NULL,
+		signature text NULL,
+		created_at datetime NOT NULL,
+		updated_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY ballot_identifier (ballot_post_id,contest_key,identifier),
+		KEY ballot_contest (ballot_post_id,contest_key)
+	) $charset_collate;";
+	dbDelta( $sql );
+
+	if ( ! wptm_votes_table_exists() ) {
+		return;
+	}
+
+	wptm_migrate_legacy_postmeta_votes_to_table();
+	update_option( 'wptm_votes_table_schema_version', 1 );
+}
+add_action( 'init', 'wptm_votes_table_maybe_upgrade', 5 );
+
+function wptm_store_vote( $ballot_post_id, $contest_key, $identifier, $vote_value, $signature = '' ) {
+	if ( ! wptm_votes_table_exists() ) {
+		return false;
+	}
+
+	global $wpdb;
+	$table = wptm_votes_table_name();
+	$ballot_post_id = (int) $ballot_post_id;
+	$contest_key = sanitize_text_field( (string) $contest_key );
+	$identifier = sanitize_text_field( (string) $identifier );
+	$vote_value = sanitize_text_field( (string) $vote_value );
+	$signature = '' === $signature ? null : sanitize_text_field( (string) $signature );
+	if ( ! $ballot_post_id || '' === $contest_key || '' === $identifier || '' === $vote_value ) {
+		return false;
+	}
+
+	$now = current_time( 'mysql' );
+	$result = $wpdb->query(
+		$wpdb->prepare(
+			"INSERT INTO $table (ballot_post_id, contest_key, identifier, vote_value, signature, created_at, updated_at)
+			VALUES (%d, %s, %s, %s, %s, %s, %s)
+			ON DUPLICATE KEY UPDATE vote_value = VALUES(vote_value), signature = VALUES(signature), updated_at = VALUES(updated_at)",
+			$ballot_post_id,
+			$contest_key,
+			$identifier,
+			$vote_value,
+			$signature,
+			$now,
+			$now
+		)
+	);
+	return ( false !== $result );
+}
+
+function wptm_get_vote( $ballot_post_id, $contest_key, $identifier ) {
+	if ( ! wptm_votes_table_exists() ) {
+		return '';
+	}
+
+	global $wpdb;
+	$table = wptm_votes_table_name();
+	$ballot_post_id = (int) $ballot_post_id;
+	$contest_key = sanitize_text_field( (string) $contest_key );
+	$identifier = sanitize_text_field( (string) $identifier );
+	if ( ! $ballot_post_id || '' === $contest_key || '' === $identifier ) {
+		return '';
+	}
+
+	$value = $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT vote_value FROM $table WHERE ballot_post_id = %d AND contest_key = %s AND identifier = %s LIMIT 1",
+			$ballot_post_id,
+			$contest_key,
+			$identifier
+		)
+	);
+	return empty( $value ) ? '' : sanitize_text_field( (string) $value );
+}
+
+function wptm_get_votes_for_ballot( $ballot_post_id, $contest_key ) {
+	global $wpdb;
+	$rows = array();
+
+	if ( wptm_votes_table_exists() ) {
+		$table = wptm_votes_table_name();
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT identifier, vote_value, signature FROM $table WHERE ballot_post_id = %d AND contest_key = %s ORDER BY vote_value",
+				(int) $ballot_post_id,
+				sanitize_text_field( (string) $contest_key )
+			),
+			ARRAY_A
+		);
+	}
+
+	if ( ! empty( $rows ) ) {
+		return $rows;
+	}
+
+	$contest_key = sanitize_text_field( (string) $contest_key );
+	$vote_like = $wpdb->esc_like( 'myvote_' . $contest_key . '_' ) . '%';
+	$sql = $wpdb->prepare(
+		"SELECT meta_key, meta_value FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s ORDER BY meta_key, meta_value",
+		(int) $ballot_post_id,
+		$vote_like
+	);
+	$legacy_rows = $wpdb->get_results( $sql );
+	$fallback = array();
+	if ( ! empty( $legacy_rows ) ) {
+		foreach ( $legacy_rows as $row ) {
+			$identifier = substr( (string) $row->meta_key, strlen( 'myvote_' . $contest_key . '_' ) );
+			$fallback[] = array(
+				'identifier' => sanitize_text_field( (string) $identifier ),
+				'vote_value' => sanitize_text_field( (string) $row->meta_value ),
+				'signature' => sanitize_text_field( (string) get_post_meta( (int) $ballot_post_id, '_signedvote_' . $contest_key . '_' . $identifier, true ) ),
+			);
+		}
+	}
+
+	return $fallback;
+}
+
+function wptm_delete_votes_for_post( $ballot_post_id ) {
+	if ( ! wptm_votes_table_exists() ) {
+		return false;
+	}
+	global $wpdb;
+	$table = wptm_votes_table_name();
+	$result = $wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM $table WHERE ballot_post_id = %d",
+			(int) $ballot_post_id
+		)
+	);
+	return ( false !== $result );
+}
+
+function wptm_votes_table_stats() {
+	global $wpdb;
+	$stats = array(
+		'table_exists' => wptm_votes_table_exists(),
+		'table_name' => wptm_votes_table_name(),
+		'schema_version' => (int) get_option( 'wptm_votes_table_schema_version', 0 ),
+		'rows' => 0,
+		'ballot_post_count' => 0,
+		'legacy_postmeta_rows' => 0,
+	);
+	if ( ! $stats['table_exists'] ) {
+		return $stats;
+	}
+
+	$table = $stats['table_name'];
+	$stats['rows'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table" );
+	$stats['ballot_post_count'] = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT ballot_post_id) FROM $table" );
+	$stats['legacy_postmeta_rows'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->postmeta WHERE meta_key LIKE 'myvote_%'" );
+	return $stats;
+}
+
+function wptm_votes_table_explain_lookup( $ballot_post_id, $contest_key ) {
+	if ( ! wptm_votes_table_exists() ) {
+		return array();
+	}
+	global $wpdb;
+	$table = wptm_votes_table_name();
+	$ballot_post_id = (int) $ballot_post_id;
+	$contest_key = sanitize_text_field( (string) $contest_key );
+	if ( ! $ballot_post_id || '' === $contest_key ) {
+		return array();
+	}
+
+	$sql = $wpdb->prepare(
+		"EXPLAIN SELECT identifier, vote_value, signature FROM $table WHERE ballot_post_id = %d AND contest_key = %s",
+		$ballot_post_id,
+		$contest_key
+	);
+	$plan = $wpdb->get_row( $sql, ARRAY_A );
+	return is_array( $plan ) ? $plan : array();
+}
+
 function wptm_count_votes($post_id, $votingdata) {
 
 	$added_votes = empty($votingdata['added_votes']) ? array() : $votingdata['added_votes'];
@@ -3816,19 +4071,8 @@ function wptm_count_votes($post_id, $votingdata) {
 	foreach($ballot_targets as $target) {
 		$bkey = $target['contest_key'];
 		$pid = (int) $target['ballot_post_id'];
-		$vote_like = $wpdb->esc_like( 'myvote_' . $bkey . '_' ) . '%';
-		$sql = $wpdb->prepare(
-			"SELECT * FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s ORDER BY meta_key, meta_value",
-			(int) $pid,
-			$vote_like
-		);
-
-		$results = $wpdb->get_results($sql);
-
+		$results = wptm_get_votes_for_ballot( $pid, $bkey );
 		foreach($results as $row) {
-
-			$p = explode('_',$row->meta_key);
-
 			$contest = $bkey; //$p[1];
 
 			if(('Template' == $contest) || ('c' == $contest))
@@ -3839,15 +4083,19 @@ function wptm_count_votes($post_id, $votingdata) {
 
 
 
-			$identifier = $p[2];
+			$identifier = sanitize_text_field( (string) ( $row['identifier'] ?? '' ) );
+			$vote_value = sanitize_text_field( (string) ( $row['vote_value'] ?? '' ) );
+			if ( '' === $vote_value ) {
+				continue;
+			}
 
 
 
-			if(!isset($votingdata['votes'][$contest][$row->meta_value])) {
+			if(!isset($votingdata['votes'][$contest][$vote_value])) {
 
 
 
-				$votingdata['votes'][$contest][$row->meta_value] = array('count' => 0, 'voters' => array());
+				$votingdata['votes'][$contest][$vote_value] = array('count' => 0, 'voters' => array());
 
 
 
@@ -3855,11 +4103,11 @@ function wptm_count_votes($post_id, $votingdata) {
 
 
 
-			$votingdata['votes'][$contest][$row->meta_value]['count']++;
+			$votingdata['votes'][$contest][$vote_value]['count']++;
 
 
 
-			$votingdata['votes'][$contest][$row->meta_value]['voters'][] = (string) $identifier;
+			$votingdata['votes'][$contest][$vote_value]['voters'][] = (string) $identifier;
 
 
 
@@ -5162,179 +5410,38 @@ update_option("wp4t_data_model",$version);
 
 }
 
-
-
 //before recorded
-
-
-
 add_action('update_postmeta','wpt_updated_postmeta',10,4);
 
-
-
 function wpt_updated_postmeta($meta_id, $post_id, $meta_key, $meta_value) {
-
-
-
-	//wp_mail('dev-email@wpengine.local','wpt_updated_postmeta',"$meta_id, $post_id, $meta_key, $meta_value");
-
-
-
 	global $current_user;
+	//add_post_meta( $post_id, 'maybe_activity', $meta_key.' = '.$meta_value.' current_user='.$current_user->ID );
 
-
-
-	if(strpos($meta_key,'_role_') === false )
-
-
-
+	if(strpos($meta_key,'_role_') === false) {
 		return;
-
-
-
-	update_option('wpt_updated_postmeta',"$meta_id, $post_id, $meta_key, $meta_value");
-
-
-
-		$was = get_post_meta($post_id,$meta_key,true);
-
-
-
-	if($meta_value == $was)
-
-
-
-		return;// no change
-
-
-
-		if(empty($current_user->ID)) {
-
-
-
-			$member = wp4t_get_member_name($meta_value);
-
-
-
-			if($member) {
-
-
-
-				if(isset($_GET['oneclick']))
-
-
-
-					$actiontext = 'one-click signup: <strong>'.$member.'</strong>, '.wp4t_clean_role($meta_key);
-
-
-
-				else
-
-
-
-					$actiontext = $member.' assigned to '.wp4t_clean_role($meta_key) .' (unauthenticated)';
-
-
-
-			}
-
-
-
-		}
-
-
-
-		elseif($current_user->ID == $meta_value) {
-
-
-
-			$actiontext = '<strong>'.wp4t_get_member_name($current_user->ID).'</strong> signed up for '.wp4t_clean_role($meta_key);
-
-
-
-		}
-
-
-
-		else {
-
-
-
-			if($was == $current_user->ID && (0 == $meta_value))
-
-
-
-				$actiontext = wp4t_get_member_name($current_user->ID).' withdrew from '.wp4t_clean_role($meta_key);
-
-
-
-			else
-
-
-
-				$actiontext = wp4t_get_member_name($current_user->ID).' assigned <strong>'.wp4t_get_member_name($meta_value).'</strong> to '.wp4t_clean_role($meta_key);
-
-
-
-		}
-
-
-
-	if(!empty($was) && $was != 'Open' && !strpos($actiontext,'withdrew'))
-
-
-
-		$actiontext .= ' (was '.wp4t_get_member_name($was).')';
-
-
-
-	$stamp            = '<small><em>Posted: ' . rsvpmaker_date( 'm/d/y H:i' ) . '</em></small>';
-
-
-
-	$ts               = get_rsvpmaker_timestamp( $post_id );
-
-
-
-	$comment_content = $actiontext . ' for ' . rsvpmaker_date( 'F jS, Y', $ts ) . ' ' . $stamp;
-
-
-
-	mail('dev-email@wpengine.local','update',$comment_content);
-
-
-
-	$soon = ($ts < time() + 2 * DAY_IN_SECONDS);
-
-
-
-	add_post_meta( $post_id, '_activity', $comment_content, false );
-
-
-
-	if($soon && empty($didthis) && !wpt_exclude_agenda_functions()) {
-
-
-
-		wp_unschedule_hook( 'wp4t_log_notify'); //clear any that might be waiting
-
-
-
-		wp_schedule_single_event( time() + 1800, 'wp4t_log_notify', array($post_id));
-
-
-
-		$didthis = true;
-
-
-
 	}
-
-
-
+	// Exclude metadata about changes, not the role assignments themselves
+	if(strpos($meta_key,'_changed') === 0) {
+		return;
+	}
+	// Skip logging for intro/title/manual/project text fields that aren't the main role assignment
+	if(strpos($meta_key,'_intro_role_') === 0 || strpos($meta_key,'_title_role_') === 0 || strpos($meta_key,'_manual_role_') === 0 || strpos($meta_key,'_project_role_') === 0 || strpos($meta_key,'_display_time_role_') === 0 || strpos($meta_key,'_maxtime_role_') === 0) {
+		return;
+	}
+	$was = get_post_meta($post_id,$meta_key,true);
+	if(empty($current_user->ID))
+		$by = isset($_GET['oneclick']) ? 'oneclick' : 'unknown';
+	else
+		$by = $current_user->ID;
+	update_post_meta($post_id,'_changed'.$meta_key,array('time' => time(), 'assigned_to' => $meta_value, 'by' => $by,'was' => $was));
+	$ts               = get_rsvpmaker_timestamp( $post_id );
+	$soon = ($ts < time() + DAY_IN_SECONDS);
+	if($soon && empty($didthis) && !wpt_exclude_agenda_functions()) {
+		wp_unschedule_hook( 'wp4t_log_notify'); //clear any that might be waiting
+		wp_schedule_single_event( time() + 1800, 'wp4t_log_notify', array($post_id));
+		$didthis = true;
+	}
 }
-
-
 
 function wpt_get_former_member_emails() {
 
@@ -6489,21 +6596,9 @@ function wpt_all_assignments($post_id) {
 
 
 function wpt_exclude_agenda_functions() {
-
-
-
 	if(!defined('EXCLUDE_AGENDA'))
-
-
-
 		return false;
-
-
-
 	return in_array(get_current_blog_id(),EXCLUDE_AGENDA);
-
-
-
 }
 
 
@@ -7139,5 +7234,92 @@ function wpt_sanitize_user_html( $description ) {
 	);
 
 	return wp_kses( $description, $allowed );
+}
+
+add_action( 'admin_init', 'wpt_cleanup_old_role_meta_keys' );
+/**
+ * Cleanup old role metadata format from _role_*_changed to _changed_role_*
+ * Runs once per site on admin_init. For multisite, runs independently on each site.
+ */
+function wpt_cleanup_old_role_meta_keys() {
+	global $wpdb;
+
+	// Use a blog-specific transient to track if cleanup has run for this site
+	$cleanup_flag = 'wpt_role_meta_cleanup_' . get_current_blog_id();
+	
+	if ( get_transient( $cleanup_flag ) ) {
+		return; // Cleanup already ran on this site
+	}
+
+	// Find all old-format meta keys: _role_*_changed
+	$old_format_pattern = $wpdb->esc_like( '_role_' ) . '%' . $wpdb->esc_like( '_changed' );
+	
+	$sql = $wpdb->prepare(
+		"SELECT meta_id, post_id, meta_key, meta_value FROM $wpdb->postmeta WHERE meta_key LIKE %s",
+		$old_format_pattern
+	);
+	
+	$old_meta = $wpdb->get_results( $sql );
+	
+	if ( empty( $old_meta ) ) {
+		// No old entries found, mark as done
+		set_transient( $cleanup_flag, 1, 0 );
+		return;
+	}
+
+	$updated = 0;
+	$deleted = 0;
+
+	foreach ( $old_meta as $meta ) {
+		// Extract role name from old format: _role_RoleName_changed -> RoleName
+		// Example: _role_Evaluator_changed -> Evaluator
+		$old_key = $meta->meta_key;
+		$role_part = str_replace( '_role_', '', $old_key );
+		$role_part = str_replace( '_changed', '', $role_part );
+
+		// New format: _changed_role_RoleName
+		$new_key = '_changed_role_' . $role_part;
+
+		// Only migrate if meta_value is not empty and looks like it was logged data
+		// (array or non-empty serialized data, not just user IDs)
+		if ( ! empty( $meta->meta_value ) ) {
+			$unserialized = maybe_unserialize( $meta->meta_value );
+			
+			// If it's an array with the expected structure, migrate it
+			if ( is_array( $unserialized ) && ( isset( $unserialized['time'] ) || isset( $unserialized['by'] ) ) ) {
+				// Update to new format
+				$wpdb->update(
+					$wpdb->postmeta,
+					array( 'meta_key' => $new_key ),
+					array( 'meta_id' => $meta->meta_id ),
+					array( '%s' ),
+					array( '%d' )
+				);
+				$updated++;
+				continue;
+			}
+		}
+
+		// If value is empty or doesn't match expected format, delete it
+		$wpdb->delete(
+			$wpdb->postmeta,
+			array( 'meta_id' => $meta->meta_id ),
+			array( '%d' )
+		);
+		$deleted++;
+	}
+
+	// Mark this site as cleaned up with a transient that lasts indefinitely
+	set_transient( $cleanup_flag, 1, 0 );
+
+	// Log the cleanup for debugging if needed
+	if ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
+		error_log( sprintf(
+			'wpt_cleanup_old_role_meta_keys: Site %d - Updated: %d, Deleted: %d',
+			get_current_blog_id(),
+			$updated,
+			$deleted
+		) );
+	}
 }
 

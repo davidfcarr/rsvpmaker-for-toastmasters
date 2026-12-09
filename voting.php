@@ -37,6 +37,7 @@ if(isset($_POST['switch_vote_counter']) && rsvpmaker_verify_nonce()) {
     }
 }
 if(isset($_POST['clearvotes']) && rsvpmaker_verify_nonce()) {
+    wptm_delete_votes_for_post($post->ID);
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s",
@@ -133,13 +134,12 @@ if(isset($_POST['custom_club_contests']) && rsvpmaker_verify_nonce())
         $key = sanitize_text_field($_POST['key']);
         $identifier = sanitize_text_field($_POST['identifier']);
         $metakey = 'myvote_'.$key.'_'.$identifier;
-        update_post_meta($post->ID,$metakey,$vote);
-        add_post_meta($post->ID,'audit_'.$metakey, $vote.' '.$_SERVER['REMOTE_ADDR'].' desktop '.date('r'));
+        $signature = '';
         if($_POST['signature']) {
             $signature = sanitize_text_field($_POST['signature']);
-            $metakey = 'signedvote_'.$key.'_'.$identifier;
-            update_post_meta($post->ID,$metakey,$signature);
         }
+        wptm_store_vote($post->ID, $key, $identifier, $vote, $signature);
+        add_post_meta($post->ID,'audit_'.$metakey, $vote.' '.$_SERVER['REMOTE_ADDR'].' desktop '.date('r'));
         printf(
             '<div style="border: thin solid red; padding: 10px; background-color:#ffe">%s %s</div>',
             esc_html__('Vote recorded:', 'rsvpmaker-for-toastmasters'),
@@ -447,7 +447,7 @@ if(is_array($open)) {
             $voting_link = $actionlink.'&key='.$v;
             $metakey = 'myvote_'.$v.'_'.$identifier;
             $label = get_post_meta($post->ID,'votelabel_'.$v,true);
-            if(get_post_meta($post->ID,$metakey,true))
+            if(wptm_get_vote($post->ID, $v, $identifier))
                 printf('<h3>%s</h3>', esc_html__('Vote recorded for', 'rsvpmaker-for-toastmasters') . ' ' . esc_html((string) $label));
             else
                 printf('<h3><a href="%s">%s</a></h3>', esc_url($voting_link), esc_html__('Vote for', 'rsvpmaker-for-toastmasters') . ' ' . esc_html((string) $label));

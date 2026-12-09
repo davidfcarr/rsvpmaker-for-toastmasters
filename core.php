@@ -2104,18 +2104,12 @@ function wp4t_speaker_details_agenda( $field, $assigned ) {
 
 	if ( ! empty( $speaker['project'] ) ) {
 
-		$project  = wp4t_get_project_text( $speaker['project'] );
-
+		$meta     = wp4t_get_project_meta( $speaker['project'] );
+		$project  = $meta ? $meta['title'] : $speaker['project'];
 		$project .= wp4t_evaluation_form_link( $assigned, $post->ID, $speaker['project'] );
-
 		$dt       = get_post_meta( $post->ID, '_display_time' . $field, true );
-
-		if ( empty( $dt ) ) {
-
-			$timing = wp4t_get_projects_array( 'display_times' );
-
-			$dt     = ( isset( $timing[ $project_index ] ) ) ? $timing[ $project_index ] : '';
-
+		if ( empty( $dt ) && $meta ) {
+			$dt = $meta['display_time'];
 		}
 
 		$dt      = apply_filters( 'agenda_time_display', $dt );
@@ -5807,28 +5801,7 @@ wp_nonce_field( RSVPMAKER_NONCE_ACTION, RSVPMAKER_NONCE_FIELD ); ?>
 
 <?php
 
-if(isset($_POST['wpt_notification_emails'])) {
-
-	update_option('wpt_notification_emails', sanitize_text_field($_POST['wpt_notification_emails']),false);
-
-	update_option('wpt_notification_leader', isset($_POST['wpt_notification_leader']),false);
-
-	if(isset($_POST['wpt_notification_titles'])) {
-
-		$titles = array_map('sanitize_text_field', $_POST['wpt_notification_titles']);
-
-		update_option('wpt_notification_titles',$titles, false);
-
-	}
-
-	else
-
-		update_option('wpt_notification_titles',array(), false);
-
-}
-
 $titles = get_option('wpt_notification_titles');
-
 printf('<form method="post" action="%s">',esc_url(admin_url('options-general.php?page=wp4toastmasters_settings')));
 
 echo '<input type="hidden" name="tab" value="notifications-agenda">';
@@ -5846,30 +5819,14 @@ if($wp4toastmasters_officer_titles)
 	foreach($wp4toastmasters_officer_titles as $title) {
 
 		if(empty($title))
-
 			continue;
-
-		$checked = '';
 
 		$email = toastmasters_officer_email_by_title( $title );
 
 		if(empty($email))
-
 			$email = esc_html__('member id / email not set','rsvpmaker-for-toastmasters');
 
-		if(is_array($titles)) {
-
-			if(in_array($title,$titles))
-
-			$checked = 'checked';
-
-		}
-
-		elseif(strpos($title,'Education') || strpos($title, esc_html__('Education','rsvpmaker-for-toastmasters')) )
-
-			$checked = 'checked';//defaults if this has not been set
-
-		printf('<div><input type="checkbox" name="wpt_notification_titles[]" value="%s" checked="%s">%s (%s)</div>',esc_attr($title),esc_attr($checked),esc_html($title),esc_html($email));
+		printf('<div><input type="checkbox" name="wpt_notification_titles[]" value="%s" %s>%s (%s)</div>',esc_attr($title),checked(in_array($title,$titles), true, false),esc_html($title),esc_html($email));
 
 	}
 
@@ -6295,7 +6252,7 @@ function register_wp4toastmasters_settings() {
 	register_setting( 'wp4toastmasters-settings-group', 'wpt_ical_message', array( 'sanitize_callback' => function( $input ) {
 		return wp_kses(wp_unslash( $input ) , dcarr_kses_form());
 	} ) );
-
+	
 	if ( isset( $_POST['wp4toast_reminder'] ) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
 
 				// clear cron
@@ -14019,11 +13976,17 @@ function wp4t_get_speaker_array_by_field( $field, $assigned, $post_id = 0 ) {
 
 	$speaker['project']      = get_post_meta( $post_id, '_project' . $field, true );
 
-	$speaker['project_text'] = ($speaker['project']) ? wp4t_get_project_text($speaker['project']) : '';
+	$meta = ( ! empty( $speaker['project'] ) ) ? wp4t_get_project_meta( $speaker['project'] ) : null;
 
+	$speaker['project_text'] = $meta ? $meta['title'] : '';
 	$speaker['maxtime']      = get_post_meta( $post_id, '_maxtime' . $field, true );
-
+	if ( empty( $speaker['maxtime'] ) ) {
+		$speaker['maxtime'] = $meta ? $meta['maxtime'] : 7;
+	}
 	$speaker['display_time'] = get_post_meta( $post_id, '_display_time' . $field, true );
+	if ( empty( $speaker['display_time'] ) ) {
+		$speaker['display_time'] = $meta ? $meta['display_time'] : '';
+	}
 
 	$speaker['title']        = get_post_meta( $post_id, '_title' . $field, true );
 
@@ -14064,16 +14027,19 @@ function wp4t_extract_speaker_array( $post_id, $field, $assigned, $all_assignmen
 	$key = '_project' . $field;
 
 	$speaker['project']      = empty($all_assignments[$key]) ? '' : $all_assignments[$key];
+	$meta = ( ! empty( $speaker['project'] ) ) ? wp4t_get_project_meta( $speaker['project'] ) : null;
 
-	$speaker['project_text'] = ($speaker['project']) ? wp4t_get_project_text($speaker['project']) : '';
-
+	$speaker['project_text'] = $meta ? $meta['title'] : '';
 	$key = '_maxtime' . $field;
-
 	$speaker['maxtime']      = empty($all_assignments[$key]) ? '' : $all_assignments[$key];
-
+	if ( empty( $speaker['maxtime'] ) ) {
+		$speaker['maxtime'] = $meta ? $meta['maxtime'] : 7;
+	}
 	$key = '_display_time' . $field;
-
 	$speaker['display_time'] = empty($all_assignments[$key]) ? '' : $all_assignments[$key];
+	if ( empty( $speaker['display_time'] ) ) {
+		$speaker['display_time'] = $meta ? $meta['display_time'] : '';
+	}
 
 	$key = '_title' . $field;
 
@@ -17416,6 +17382,26 @@ function rsvptoast_admin_notice() {
 
 		return;
 
+	if(isset($_POST['wpt_notification_emails']) && wp_verify_nonce( isset( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ RSVPMAKER_NONCE_FIELD ] ) ) : '',RSVPMAKER_NONCE_ACTION) ) {
+
+	update_option('wpt_notification_emails', sanitize_text_field($_POST['wpt_notification_emails']),false);
+
+	update_option('wpt_notification_leader', isset($_POST['wpt_notification_leader']),false);
+
+	if(!empty($_POST['wpt_notification_titles'])) {
+
+		$titles = array_map('sanitize_text_field', $_POST['wpt_notification_titles']);
+
+
+	}
+
+	else
+		$titles = array();
+	update_option('wpt_notification_titles',$titles, false);
+
+	printf('<div class="notice notice-success"><p>Agenda update notification settings updated: %s</p></div>', esc_html(implode(', ', $titles)));
+	}
+
 	global $wpdb;
 
 	global $current_user;
@@ -19219,18 +19205,12 @@ function wp4t_get_manuals_options( $manual = '' ) {
 
 }
 
-function wp4t_get_project_text( $slug ) {
-
-	$project = wp4t_get_projects_array();
-
-	if ( isset( $project[ $slug ] ) ) {
-
-		return $project[ $slug ];
-
+function wp4t_get_project_text( $project_key ) {
+	if ( empty( $project_key ) ) {
+		return '';
 	}
-
-	return;
-
+	$meta = wp4t_get_project_meta( $project_key );
+	return $meta ? $meta['title'] : $project_key;
 }
 
 function wp4t_get_project_key( $project ) {
@@ -19241,28 +19221,98 @@ function wp4t_get_project_key( $project ) {
 
 }
 
-function wp4t_get_projects_array( $choice = 'projects' ) {
-
-	include 'projects_array.php';
-
-	if ( $choice == 'projects' ) {
-
-		return $projects;
-
-	} elseif ( $choice == 'options' ) {
-
-		return $project_options;
-
-	} elseif ( $choice == 'display_times' ) {
-
-		return $display_times;
-
-	} else {
-
-		return $project_times;
-
+/**
+ * Load and memoize normalized project data.
+ *
+ * @return array{defs: array, levels: array, flat: array}
+ */
+function wp4t_get_normalized_projects_data() {
+	static $data = null;
+	if ( null !== $data ) {
+		return $data;
 	}
 
+	$raw  = require plugin_dir_path( __FILE__ ) . 'projects_normalized.php';
+	$flat = array();
+
+	foreach ( $raw['levels'] as $manual => $entries ) {
+		foreach ( $entries as $legacy_key => $slug ) {
+			$flat[ $legacy_key ] = $slug;
+		}
+	}
+
+	$data = array(
+		'defs'   => $raw['defs'],
+		'levels' => $raw['levels'],
+		'flat'   => $flat,
+	);
+
+	return $data;
+}
+
+/**
+ * Backward-compatible replacement for wp4t_get_projects_array().
+ *
+ * @param string $type '' | 'options' | 'times' | 'display_times'
+ * @return array
+ */
+function wp4t_get_projects_array( $type = '' ) {
+	static $cache = array();
+
+	if ( isset( $cache[ $type ] ) ) {
+		return $cache[ $type ];
+	}
+
+	$data = wp4t_get_normalized_projects_data();
+	$defs = $data['defs'];
+
+	if ( 'options' === $type ) {
+		// Cache compiled <option> HTML per locale in object cache
+		$locale    = determine_locale();
+		$cache_key = 'wp4t_proj_opts_' . $locale;
+		$cached    = wp_cache_get( $cache_key, 'rsvpmaker_tm' );
+		if ( is_array( $cached ) ) {
+			$cache[ $type ] = $cached;
+			return $cached;
+		}
+
+		$options = array();
+		foreach ( $data['levels'] as $manual => $entries ) {
+			$html = '';
+			foreach ( $entries as $legacy_key => $slug ) {
+				$html .= sprintf(
+					'<option value="%s">%s</option>',
+					esc_attr( $legacy_key ),
+					$defs[ $slug ]['title']
+				);
+			}
+			$options[ $manual ] = $html;
+		}
+
+		wp_cache_set( $cache_key, $options, 'rsvpmaker_tm', DAY_IN_SECONDS );
+		$cache[ $type ] = $options;
+		return $options;
+	}
+
+	$result = array();
+	foreach ( $data['flat'] as $legacy_key => $slug ) {
+		if ( 'times' === $type ) {
+			$result[ $legacy_key ] = $defs[ $slug ]['maxtime'];
+		} elseif ( 'display_times' === $type ) {
+			$result[ $legacy_key ] = $defs[ $slug ]['display_time'];
+		} else {
+			$result[ $legacy_key ] = $defs[ $slug ]['title'];
+		}
+	}
+
+	$cache[ $type ] = $result;
+	return $result;
+}
+
+function wp4t_get_project_meta( $legacy_key ) {
+	$data = wp4t_get_normalized_projects_data();
+	$slug = $data['flat'][ $legacy_key ] ?? null;
+	return $slug ? $data['defs'][ $slug ] : null;
 }
 
 function wp4t_timeplanner_option( $count ) {
@@ -22409,11 +22459,13 @@ class role_history {
 
 	}
 
-	function wp4t_clean_role( $role ) {
+	function wp4t_clean_role( $role, $preserve_numbers = false ) {
 
 		$role = str_replace('_role_','',$role);
 
-		$role = preg_replace( '/[0-9]/', '', $role );
+		if ( ! $preserve_numbers ) {
+			$role = preg_replace( '/[0-9]/', '', $role );
+		}
 
 		$role = str_replace( '_', ' ', $role );
 
@@ -23854,13 +23906,15 @@ function wp4t_log_notify($post_id, $test = false) {
 
 	$mail['html'] = '';
 
-	$sql = $wpdb->prepare("select meta_value from $wpdb->postmeta where meta_key='_activity' AND post_id=%d ORDER by meta_id DESC ", intval( $post_id ));
-
+	$sql = $wpdb->prepare("SELECT meta_key, meta_value FROM %i WHERE `post_id` = %d AND meta_key LIKE %s ORDER BY `meta_id` DESC;", $wpdb->postmeta, $post_id, '_changed_role_%');
 	$results = $wpdb->get_results($sql);
-
-	foreach($results as $row)
-
-		$mail['html'] .= '<div>'.$row->meta_value.'</div>'."\n";
+	foreach($results as $row) {
+		$mail['html'] .= toastmasters_activity_log_format($row);
+	}
+	$titles[] = ($leader_notify) ? 'Meeting Leader (Toastmaster or Contest Master)' : '';
+	$mail['html'] .= '<p>Sent to '.implode(', ', array_filter($titles)). ' / '.implode(', ', array_filter($send)). ' for updates within 24 hours of a meeting</p>';
+	$mail['html'] .= sprintf('<p><a href="%s">View Agenda</a></p>', add_query_arg(['show_agenda' => 1, 'showintros' => 1], get_permalink($post_id)));
+	$mail['html'] = wp_kses_post($mail['html']);
 
 	$hash = hash('crc32c',$mail['html']);
 

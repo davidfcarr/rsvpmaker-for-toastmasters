@@ -2,7 +2,7 @@ import apiClient from './http-common.js';
 
 import {useQuery, useMutation, useQueryClient} from 'react-query';
 
-export function useBlocks(post_id,mode='',admin = false) {
+export function useBlocks(post_id,mode='',admin = false,refetchInterval = 60000) {
 
     function fetchBlockData(queryobj) {
 
@@ -13,7 +13,7 @@ export function useBlocks(post_id,mode='',admin = false) {
 
     }
 
-    return useQuery(['blocks-data',post_id], fetchBlockData, { enabled: true, retry: 2, onSuccess, onError, refetchInterval: 60000, 'meta': mode });
+    return useQuery(['blocks-data',post_id], fetchBlockData, { enabled: true, retry: 2, onSuccess, onError, refetchInterval, 'meta': mode });
 
 }
 
