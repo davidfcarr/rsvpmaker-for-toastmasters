@@ -2420,7 +2420,25 @@ class WP4T_Mobile_Agenda extends WP_REST_Controller {
 		$agendadata['other_domains'] = toastmost_other_domains($current_user->ID);
 		$agendadata['user_id'] = $current_user->ID;
 		$agendadata['name'] = $current_user->display_name;
-		$agendadata['agendas'] = wpt_get_mobile_agendadata($current_user->ID);
+		
+		// Check if requesting lightweight mode (just dates/titles) for initial load
+		if(isset($_GET['lightweight']) && $_GET['lightweight'] == '1') {
+			$meetings = future_toastmaster_meetings( 4 );
+			$agendadata['meetings'] = [];
+			foreach($meetings as $meeting) {
+				$title = strlen($meeting->post_title) > 30 ? substr($meeting->post_title, 0, 27) . '...' : $meeting->post_title;
+				$agendadata['meetings'][] = array(
+					'post_id' => $meeting->ID,
+					'title' => rsvpmaker_date('M j', $meeting->ts_start) . ' ' . $title,
+					'timestamp' => $meeting->ts_start,
+				);
+			}
+			// Don't include full agendas in lightweight mode
+			$agendadata['agendas'] = array();
+		} else {
+			$agendadata['agendas'] = wpt_get_mobile_agendadata($current_user->ID);
+		}
+		
 		$agendadata['projects'] = wp4t_program();
 		$trans = wpt_mobile_translations();
 		$agendadata['translations'] = ($trans && !empty($trans['translations'])) ? $trans['translations'] : array();
@@ -2531,12 +2549,21 @@ function wp4t_clear_blocksdata_cache( $post_id, $post, $update ) {
 }
 
 add_action( 'save_post_rsvpmaker', 'wp4t_clear_blocksdata_cache', 10, 3 );
-function wpt_get_mobile_agendadata($user_id = 0) {
+function wpt_get_mobile_agendadata($user_id = 0, $specific_post_id = 0) {
     global $current_user, $post, $email_context;
     $email_context = true;
     $agendas = [];
     $post = false;
-    $meetings = future_toastmaster_meetings( 4 );
+    
+    // If specific_post_id is provided, only fetch that meeting; otherwise fetch the next 4
+    if($specific_post_id > 0) {
+        $meetings = array(get_post($specific_post_id));
+        if(!$meetings[0]) {
+            return $agendas;
+        }
+    } else {
+        $meetings = future_toastmaster_meetings( 4 );
+    }
     
     foreach($meetings as $meeting) {
         $post_id = $meeting->ID;
@@ -3694,6 +3721,171 @@ class WP4T_XX extends WP_REST_Controller {
 		);
 	}
 }
+
+/**
+ * Lightweight endpoint that returns just the meeting dates and IDs for lazy loading
+ */
+class WP4T_Mobile_Meetings_List extends WP_REST_Controller {
+	public function register_routes() {
+		$namespace = 'rsvptm/v1';
+		$path      = 'mobile_meetings/(?P<user_code>.+)';
+		register_rest_route(
+			$namespace,
+			'/' . $path,
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'handle' ),
+					'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				),
+			)
+		);
+	}
+	public function get_items_permissions_check( $request ) {
+		global $current_user;
+		$user_code = $request['user_code'];
+		$user_id = wpt_mobile_auth($user_code);
+		if(empty($user_id))
+			return false;
+		$stamp = date('r');
+		if(isset($_GET['mobileos'])) {
+			$mobileos = sanitize_text_field($_GET['mobileos']);
+			update_user_meta($user_id,'wpt_mobile_os_'.$mobileos,$stamp);
+		}
+		update_user_meta($user_id,'wpt_mobile_last_access',$stamp);
+		return true;
+	}
+	public function handle( $request ) {
+		rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
+		global $current_user;
+		$response = array();
+		$response['domain'] = $_SERVER['SERVER_NAME'];
+		$response['sitename'] = get_option('blogname');
+		$response['user_id'] = $current_user->ID;
+		$response['name'] = $current_user->display_name;
+		$response['other_domains'] = toastmost_other_domains($current_user->ID);
+		$response['userblogs'] = wpt_domains_of_mobile_user($current_user->ID);
+		$response['is_officer'] = wpt_is_officer($current_user->ID);
+		$response['is_editor'] = current_user_can('edit_others_posts');
+		$response['code'] = $request['user_code'];
+
+		// Return lightweight meeting list with just dates and IDs
+		$meetings = future_toastmaster_meetings( 4 );
+		$response['meetings'] = [];
+		
+		foreach($meetings as $meeting) {
+			$title = strlen($meeting->post_title) > 30 ? substr($meeting->post_title, 0, 27) . '...' : $meeting->post_title;
+			$response['meetings'][] = array(
+				'post_id' => $meeting->ID,
+				'title' => rsvpmaker_date('M j', $meeting->ts_start) . ' ' . $title,
+				'timestamp' => $meeting->ts_start,
+			);
+		}
+
+		// Include translations and projects for consistent UX
+		$trans = wpt_mobile_translations();
+		$response['translations'] = ($trans && !empty($trans['translations'])) ? $trans['translations'] : array();
+		$response['missedTranslation'] = ($trans && !empty($trans['missed'])) ? $trans['missed'] : array();
+		$response['projects'] = wp4t_program();
+
+		return new WP_REST_Response($response, 200);
+	}
+}
+
+/**
+ * Endpoint that returns detailed agenda data for a specific meeting
+ */
+class WP4T_Mobile_Agenda_Details extends WP_REST_Controller {
+	public function register_routes() {
+		$namespace = 'rsvptm/v1';
+		$path      = 'mobile_agenda/(?P<user_code>.+)/(?P<post_id>[0-9]+)';
+		register_rest_route(
+			$namespace,
+			'/' . $path,
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'handle' ),
+					'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				),
+			)
+		);
+	}
+	public function get_items_permissions_check( $request ) {
+		global $current_user;
+		$user_code = $request['user_code'];
+		$user_id = wpt_mobile_auth($user_code);
+		if(empty($user_id))
+			return false;
+		return true;
+	}
+	public function handle( $request ) {
+		rsvpmaker_debug_log($_SERVER['SERVER_NAME'].' '.$_SERVER['REQUEST_URI'],'rsvpmaker_api');
+		global $current_user;
+		$post_id = intval($request['post_id']);
+		
+		$response = array();
+		$response['post_id'] = $post_id;
+		$response['domain'] = $_SERVER['SERVER_NAME'];
+		$response['user_id'] = $current_user->ID;
+
+		// Return full agenda details for the specific meeting
+		$agendas = wpt_get_mobile_agendadata($current_user->ID, $post_id);
+		if(!empty($agendas)) {
+			$response['agenda'] = $agendas[0];
+		}
+
+		// Get member list
+		$memberlist = get_transient('wp4t_memberlist');
+		if(empty($memberlist) || !is_array($memberlist)) {
+			$memberlist = [];
+			$members = wp4t_get_club_members();
+			$absencesObject = wp4t_get_absences($post_id);
+			$absences = [];
+			foreach($absencesObject['absences'] as $absence) {
+				$absences[$absence['ID']] = $absence['dates'];
+			}
+			foreach($members as $member) {
+				$name = (!empty($member->first_name)) ? $member->first_name.' '.$member->last_name : $member->display_name;
+				if(isset($absences[$member->ID]))
+					$name .= esc_html__('Planned Absence','rsvpmaker-for-toastmasters') . ' ' . $absences[$member->ID];
+				$memberlist[] = array('name'=>$name,'ID'=>$member->ID);
+			}
+			$memberlist[] = array('name' => 'Open', 'ID' => 0);
+			$memberlist[] = array('name' =>  wp4t_get_member_name(-1), 'ID' => -1);
+			$memberlist[] = array('name' =>  wp4t_get_member_name(-2), 'ID' => -2);
+			$memberlist[] = array('name' =>  wp4t_get_member_name(-3), 'ID' => -3);
+			$memberlist[] = array('name' =>  wp4t_get_member_name(-4), 'ID' => -4);
+			if(!empty($agendas)) {
+				foreach($agendas as $agenda) {
+					if($agenda['post_id'] == $post_id && !empty($agenda['guests'])) {
+						foreach($agenda['guests'] as $guest) {
+							$memberlist[] = array('name'=>$guest,'ID'=>$guest);
+						}
+					}
+				}
+			}
+			$sql = $wpdb->prepare("SELECT first, last from {$wpdb->prefix}rsvpmaker WHERE event=%d ORDER BY first, last", $post_id);
+			$rsvps = $wpdb->get_results($sql);
+			if($rsvps) {
+				$names = array();
+				foreach($rsvps as $rsvp) {
+					$display_name = $rsvp->first.' '.$rsvp->last.' (guest)';
+					if(!in_array($display_name,$names)) {
+						$names[] = $display_name;
+						$memberlist[] = array('name'=>$display_name,'ID'=>$display_name);
+					}
+				}
+			}
+			set_transient('wp4t_memberlist',$memberlist,HOUR_IN_SECONDS);
+		}
+
+		$response['members'] = $memberlist;
+		return new WP_REST_Response($response, 200);
+	}
+}
+
+/*
 {'prompt':'You excelled at','choices':[],'choice':'','note':''},{'prompt':'You may want to work on','choices':[],'choice':'','note':''},{'prompt':'To challenge yourself','choices':[],'choice':'','note':''},{'prompt':'Clarity: Spoken language is clear and is easily understood','choices':[{'label':'5 (Exemplary)','value':'5 (Exemplary)'},{'label':'4 (Excels)','value':'4 (Excels)'},{'label':'3 (Accomplished)','value':'3 (Accomplished)'},{'label':'2 (Emerging)','value':'2 (Emerging)'},{'label':'1 (Developing)','value':'1 (Developing)'}],'choice':'','note':''}
 */
 add_action(
@@ -3775,5 +3967,9 @@ add_action(
 		$wptr->register_routes();
 		$wptm = new WP4T_Member_Profile();
 		$wptm->register_routes();
+		$mobilemeetings = new WP4T_Mobile_Meetings_List();
+		$mobilemeetings->register_routes();
+		$mobiledetails = new WP4T_Mobile_Agenda_Details();
+		$mobiledetails->register_routes();
 	}
 );
