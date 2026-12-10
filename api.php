@@ -2119,10 +2119,58 @@ function wpt_mobile_language_preference($language) {
 	return $language;
 }
 
-function wp4t_mobile_meeting_page( $offset = 0, $limit = 4 ) {
+function wp4t_mobile_meeting_has_roles( $meeting ) {
+	$post_id = is_object( $meeting ) && ! empty( $meeting->ID ) ? intval( $meeting->ID ) : intval( $meeting );
+	if ( empty( $post_id ) ) {
+		return false;
+	}
+
+	$post_content = is_object( $meeting ) && isset( $meeting->post_content ) ? $meeting->post_content : '';
+	if ( ! empty( $post_content ) && false !== strpos( $post_content, 'wp:wp4toastmasters/role' ) ) {
+		return true;
+	}
+
+	$meta_keys = get_post_custom_keys( $post_id );
+	if ( empty( $meta_keys ) || ! is_array( $meta_keys ) ) {
+		return false;
+	}
+
+	foreach ( $meta_keys as $meta_key ) {
+		if ( 0 === strpos( $meta_key, '_role_' ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+function wp4t_mobile_meeting_page( $offset = 0, $limit = 10 ) {
 	$offset = max( 0, intval( $offset ) );
 	$limit = max( 1, min( 20, intval( $limit ) ) );
-	$meetings = future_toastmaster_meetings( $limit + 1, $offset );
+	$batch_size = max( $limit + 10, 25 );
+	$scan_offset = 0;
+	$scanned = 0;
+	$max_scan = 500;
+	$agenda_meetings = array();
+
+	while ( count( $agenda_meetings ) < ( $offset + $limit + 1 ) && $scanned < $max_scan ) {
+		$candidates = future_toastmaster_meetings( $batch_size, $scan_offset );
+		if ( empty( $candidates ) ) {
+			break;
+		}
+		foreach ( $candidates as $candidate ) {
+			if ( wp4t_mobile_meeting_has_roles( $candidate ) ) {
+				$agenda_meetings[] = $candidate;
+			}
+		}
+		$scan_offset += count( $candidates );
+		$scanned += count( $candidates );
+		if ( count( $candidates ) < $batch_size ) {
+			break;
+		}
+	}
+
+	$meetings = array_slice( $agenda_meetings, $offset, $limit + 1 );
 	$has_more = count( $meetings ) > $limit;
 	if ( $has_more ) {
 		$meetings = array_slice( $meetings, 0, $limit );
@@ -2454,7 +2502,7 @@ class WP4T_Mobile_Agenda extends WP_REST_Controller {
 		// Check if requesting lightweight mode (just dates/titles) for initial load
 		if(isset($_GET['lightweight']) && $_GET['lightweight'] == '1') {
 			$meeting_offset = isset($_GET['meeting_offset']) ? intval($_GET['meeting_offset']) : 0;
-			$meeting_limit = isset($_GET['meeting_limit']) ? intval($_GET['meeting_limit']) : 4;
+			$meeting_limit = isset($_GET['meeting_limit']) ? intval($_GET['meeting_limit']) : 10;
 			$meeting_page = wp4t_mobile_meeting_page( $meeting_offset, $meeting_limit );
 			$agendadata['meetings'] = $meeting_page['meetings'];
 			$agendadata['meeting_offset'] = $meeting_page['meeting_offset'];
@@ -3800,7 +3848,7 @@ class WP4T_Mobile_Meetings_List extends WP_REST_Controller {
 
 		// Return lightweight meeting list with just dates and IDs
 		$meeting_offset = isset($_GET['meeting_offset']) ? intval($_GET['meeting_offset']) : 0;
-		$meeting_limit = isset($_GET['meeting_limit']) ? intval($_GET['meeting_limit']) : 4;
+		$meeting_limit = isset($_GET['meeting_limit']) ? intval($_GET['meeting_limit']) : 10;
 		$meeting_page = wp4t_mobile_meeting_page( $meeting_offset, $meeting_limit );
 		$response['meetings'] = $meeting_page['meetings'];
 		$response['meeting_offset'] = $meeting_page['meeting_offset'];
