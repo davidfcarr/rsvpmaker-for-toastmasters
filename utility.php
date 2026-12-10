@@ -579,40 +579,57 @@ function wp4t_clean_role( $role, $preserve_numbers = false ) {
 
 }
 
-function future_toastmaster_meetings( $limit = 10 ) {
+function future_toastmaster_meetings( $limit = 10, $offset = 0 ) {
 
 	global $wpdb;
 
 	$event_table = $wpdb->prefix.'rsvpmaker_event';
 
 	$t = time() - (HOUR_IN_SECONDS * 2);
-
-	// First try: get meetings with future dates, check content separately
-	$sql = $wpdb->prepare(
-		"SELECT p.*, e.date as datetime, e.ts_start, e.ts_end, p.ID as postID 
-		FROM {$wpdb->posts} p 
-		JOIN {$event_table} e ON p.ID = e.event 
-		WHERE p.post_status=%s AND (e.ts_start > %d OR e.ts_end > %d)
-		ORDER BY e.date 
-		LIMIT 0,%d",
-		'publish', $t, $t, $limit
-	);
-
-	$results = $wpdb->get_results( $sql );
-
-	error_log( 'future_toastmaster_meetings: Found ' . count( $results ) . ' future meetings' );
-
-	// Filter results to only include posts with Toastmasters content
+	$limit = max( 1, intval( $limit ) );
+	$offset = max( 0, intval( $offset ) );
+	$batch_size = max( $limit + 10, 25 );
+	$scan_offset = 0;
+	$scanned = 0;
+	$max_scan = 500;
 	$filtered = array();
-	foreach ( $results as $post ) {
-		if ( strpos( $post->post_content, 'wp:wp4toastmasters' ) !== false ) {
-			$filtered[] = $post;
+
+	while ( count( $filtered ) < ( $offset + $limit ) && $scanned < $max_scan ) {
+		$sql = $wpdb->prepare(
+			"SELECT p.*, e.date as datetime, e.ts_start, e.ts_end, p.ID as postID 
+			FROM {$wpdb->posts} p 
+			JOIN {$event_table} e ON p.ID = e.event 
+			WHERE p.post_status=%s AND (e.ts_start > %d OR e.ts_end > %d)
+			ORDER BY e.date 
+			LIMIT %d,%d",
+			'publish', $t, $t, $scan_offset, $batch_size
+		);
+
+		$results = $wpdb->get_results( $sql );
+		if ( empty( $results ) ) {
+			break;
+		}
+
+		error_log( 'future_toastmaster_meetings: Found batch of ' . count( $results ) . ' future meetings' );
+
+		foreach ( $results as $post ) {
+			if ( strpos( $post->post_content, 'wp:wp4toastmasters' ) !== false ) {
+				$filtered[] = $post;
+			}
+		}
+
+		$scan_offset += count( $results );
+		$scanned += count( $results );
+
+		if ( count( $results ) < $batch_size ) {
+			break;
 		}
 	}
 
-	error_log( 'future_toastmaster_meetings: After toastmasters filter: ' . count( $filtered ) . ' meetings' );
+	$sliced = array_slice( $filtered, $offset, $limit );
+	error_log( 'future_toastmaster_meetings: After toastmasters filter and slice: ' . count( $sliced ) . ' meetings (offset ' . $offset . ', limit ' . $limit . ')' );
 
-	return $filtered;
+	return $sliced;
 
 }
 

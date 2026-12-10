@@ -2118,6 +2118,36 @@ function wpt_mobile_language_preference($language) {
 	}
 	return $language;
 }
+
+function wp4t_mobile_meeting_page( $offset = 0, $limit = 4 ) {
+	$offset = max( 0, intval( $offset ) );
+	$limit = max( 1, min( 20, intval( $limit ) ) );
+	$meetings = future_toastmaster_meetings( $limit + 1, $offset );
+	$has_more = count( $meetings ) > $limit;
+	if ( $has_more ) {
+		$meetings = array_slice( $meetings, 0, $limit );
+	}
+
+	$payload = array();
+	foreach ( $meetings as $meeting ) {
+		$meeting_ts = !empty($meeting->ts_start) ? (int) $meeting->ts_start : get_rsvpmaker_timestamp($meeting->ID);
+		$title = strlen($meeting->post_title) > 30 ? substr($meeting->post_title, 0, 27) . '...' : $meeting->post_title;
+		$payload[] = array(
+			'post_id' => $meeting->ID,
+			'title' => rsvpmaker_date('M j', $meeting_ts) . ' ' . $title,
+			'timestamp' => $meeting_ts,
+		);
+	}
+
+	return array(
+		'meetings' => $payload,
+		'meeting_offset' => $offset,
+		'meeting_limit' => $limit,
+		'next_meeting_offset' => $offset + count( $payload ),
+		'has_more_meetings' => $has_more,
+	);
+}
+
 class WP4T_Mobile_Agenda extends WP_REST_Controller {
 	public function register_routes() {
 		$namespace = 'rsvptm/v1';
@@ -2423,16 +2453,14 @@ class WP4T_Mobile_Agenda extends WP_REST_Controller {
 		
 		// Check if requesting lightweight mode (just dates/titles) for initial load
 		if(isset($_GET['lightweight']) && $_GET['lightweight'] == '1') {
-			$meetings = future_toastmaster_meetings( 4 );
-			$agendadata['meetings'] = [];
-			foreach($meetings as $meeting) {
-				$title = strlen($meeting->post_title) > 30 ? substr($meeting->post_title, 0, 27) . '...' : $meeting->post_title;
-				$agendadata['meetings'][] = array(
-					'post_id' => $meeting->ID,
-					'title' => rsvpmaker_date('M j', $meeting->ts_start) . ' ' . $title,
-					'timestamp' => $meeting->ts_start,
-				);
-			}
+			$meeting_offset = isset($_GET['meeting_offset']) ? intval($_GET['meeting_offset']) : 0;
+			$meeting_limit = isset($_GET['meeting_limit']) ? intval($_GET['meeting_limit']) : 4;
+			$meeting_page = wp4t_mobile_meeting_page( $meeting_offset, $meeting_limit );
+			$agendadata['meetings'] = $meeting_page['meetings'];
+			$agendadata['meeting_offset'] = $meeting_page['meeting_offset'];
+			$agendadata['meeting_limit'] = $meeting_page['meeting_limit'];
+			$agendadata['next_meeting_offset'] = $meeting_page['next_meeting_offset'];
+			$agendadata['has_more_meetings'] = $meeting_page['has_more_meetings'];
 			// Don't include full agendas in lightweight mode
 			$agendadata['agendas'] = array();
 		} else {
@@ -2567,9 +2595,10 @@ function wpt_get_mobile_agendadata($user_id = 0, $specific_post_id = 0) {
     
     foreach($meetings as $meeting) {
         $post_id = $meeting->ID;
+        $meeting_ts = !empty($meeting->ts_start) ? (int) $meeting->ts_start : get_rsvpmaker_timestamp($post_id);
         $agenda['post_id'] = $post_id;
         $title = strlen($meeting->post_title) > 30 ? substr($meeting->post_title, 0, 27) . '...' : $meeting->post_title;
-        $agenda['title'] = rsvpmaker_date('M j', $meeting->ts_start) . ' ' . $title;
+        $agenda['title'] = rsvpmaker_date('M j', $meeting_ts) . ' ' . $title;
         $agenda['intros'] = wp4t_speech_intros($post_id);
         $agenda['html'] = wp4t_tm_agenda_content($post_id);
         $agenda['roles'] = [];
@@ -3770,17 +3799,14 @@ class WP4T_Mobile_Meetings_List extends WP_REST_Controller {
 		$response['code'] = $request['user_code'];
 
 		// Return lightweight meeting list with just dates and IDs
-		$meetings = future_toastmaster_meetings( 4 );
-		$response['meetings'] = [];
-		
-		foreach($meetings as $meeting) {
-			$title = strlen($meeting->post_title) > 30 ? substr($meeting->post_title, 0, 27) . '...' : $meeting->post_title;
-			$response['meetings'][] = array(
-				'post_id' => $meeting->ID,
-				'title' => rsvpmaker_date('M j', $meeting->ts_start) . ' ' . $title,
-				'timestamp' => $meeting->ts_start,
-			);
-		}
+		$meeting_offset = isset($_GET['meeting_offset']) ? intval($_GET['meeting_offset']) : 0;
+		$meeting_limit = isset($_GET['meeting_limit']) ? intval($_GET['meeting_limit']) : 4;
+		$meeting_page = wp4t_mobile_meeting_page( $meeting_offset, $meeting_limit );
+		$response['meetings'] = $meeting_page['meetings'];
+		$response['meeting_offset'] = $meeting_page['meeting_offset'];
+		$response['meeting_limit'] = $meeting_page['meeting_limit'];
+		$response['next_meeting_offset'] = $meeting_page['next_meeting_offset'];
+		$response['has_more_meetings'] = $meeting_page['has_more_meetings'];
 
 		// Include translations and projects for consistent UX
 		$trans = wpt_mobile_translations();
