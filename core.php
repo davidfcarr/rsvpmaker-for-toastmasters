@@ -627,7 +627,7 @@ echo '<p>'.wp_kses(wp4t_club_member_mailto(), dcarr_kses_form()).'</p>';
 
 				$permalink    = rsvpmaker_permalink_query( $row->postID );
 
-				$sql = $wpdb->prepare("SELECT * FROM `$wpdb->postmeta` where post_id=%d AND meta_value=%d AND meta_key LIKE %s ", $row->postID, $current_user->ID, $wpdb->esc_like('_role%'));
+				$sql = $wpdb->prepare("SELECT * FROM `$wpdb->postmeta` where post_id=%d AND meta_value=%d AND meta_key LIKE %s ", $row->postID, $current_user->ID, '_role%');
 
 				$role_results = $wpdb->get_results( $sql );
 
@@ -647,7 +647,7 @@ echo '<p>'.wp_kses(wp4t_club_member_mailto(), dcarr_kses_form()).'</p>';
 
 				foreach ( $role_results as $role_row ) {
 
-					$role            = trim( preg_replace( '/[^A-Za-z]/', ' ', $role_row->meta_key ) );
+					$role            = wp4t_clean_role( $role_row->meta_key );
 
 					$roles[]         = $role;
 
